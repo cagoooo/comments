@@ -30,6 +30,8 @@
   },
   "overrides": {
     "@grpc/grpc-js": "^1.13.6",
-    "dompurify": "^3.5.0"
+    "dompurify": "^3.5.0",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }
