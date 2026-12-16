@@ -365,6 +365,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                             onSave={handleSaveSharedApiKey}
                             onClear={handleClearSharedApiKey}
                             maskApiKey={maskApiKey}
+                            schools={schools}
                         />
 
                         {/* 待審核 */}
@@ -588,8 +589,15 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
 const SharedApiKeyPanel = ({
     sharedConfig, sharedApiKeyInput, setSharedApiKeyInput, isSavingSharedKey,
     authorizedCount, teacherUsers, isTogglingAuth, isUserAuthorized,
-    onToggleAuth, onSave, onClear, maskApiKey,
-}) => (
+    onToggleAuth, onSave, onClear, maskApiKey, schools = [],
+}) => {
+    // 學校是老師申請時自己填的，只用來提醒，不當安全判斷（真正的關卡是這份授權名單）
+    const schoolOf = (u) => {
+        const id = u.schoolId || u.requestedSchoolId || '';
+        const found = schools.find((sc) => sc.id === id);
+        return found?.name || u.schoolName || u.customSchoolName || u.requestedSchoolName || id.split('_').pop() || '';
+    };
+    return (
     <Card style={{ background: 'var(--honey-soft)' }} className="overflow-hidden">
         <div
             className="p-3 border-b-2 border-[var(--ink)] flex items-center gap-2"
@@ -696,6 +704,18 @@ const SharedApiKeyPanel = ({
                                     <div className="flex-1 min-w-0">
                                         <div className="font-bold text-[12.5px] truncate">{u.displayName}</div>
                                         <div className="text-[11px] text-[var(--ink-soft)] truncate font-mono">{u.email}</div>
+                                        {(() => {
+                                            const school = schoolOf(u);
+                                            const isShimen = school.includes('石門');
+                                            return (
+                                                <div
+                                                    className="text-[11px] font-bold truncate"
+                                                    style={{ color: isShimen ? 'var(--ink-soft)' : 'var(--coral)' }}
+                                                >
+                                                    🏫 {school || '未填學校'}{!isShimen && ' · 非石門國小，應使用自己的 Key'}
+                                                </div>
+                                            );
+                                        })()}
                                     </div>
                                     {authorized && (
                                         <Gift size={14} strokeWidth={1.8} style={{ color: 'var(--mint)' }} className="flex-shrink-0" />
@@ -705,7 +725,7 @@ const SharedApiKeyPanel = ({
                         })}
                     </div>
                     <p className="text-[11px] text-[var(--ink-mute)] mt-2">
-                        💡 勾選的教師將自動使用您的 API Key
+                        💡 勾選的教師將自動使用您的 API Key（只授權石門國小老師；其他學校請老師用自己的免費 Key）
                     </p>
                 </div>
             )}
@@ -722,7 +742,8 @@ const SharedApiKeyPanel = ({
             )}
         </div>
     </Card>
-);
+    );
+};
 
 // ── 編輯使用者面板 ─────────────────────
 const EditUserPanel = ({

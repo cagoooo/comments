@@ -186,3 +186,50 @@ export const fetchUsageHistory = async (days = 30) => {
 export const fetchAdminUsage = async () => {
     return await getApi('/usage/admin');
 };
+
+// ── 使用量回報 ────────────────────────────────────────────────
+// 評語是瀏覽器直接呼叫 Gemini 產生的，後端看不到，所以每次呼叫後在這裡記一筆，
+// 湊一小段時間再一次送給後端（批次產生 30 位學生不會打 30 次後端）。
+// 回報失敗只略過，不影響產生評語，也不重送（避免重複計算）。
+const USAGE_FLUSH_DELAY = 3000;
+const USAGE_FLUSH_AT = 20;
+let pendingUsage = { success: 0, failed: 0 };
+let usageTimer = null;
+
+const flushUsage = async () => {
+    clearTimeout(usageTimer);
+    usageTimer = null;
+    const batch = pendingUsage;
+    if (batch.success + batch.failed === 0) return;
+    pendingUsage = { success: 0, failed: 0 };
+    try {
+        const headers = await buildHeaders({ 'Content-Type': 'application/json' });
+        await fetch(`${getApiBaseUrl()}/usage/record`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(batch),
+            keepalive: true, // 關掉分頁時也盡量送出
+        });
+    } catch (error) {
+        console.warn('使用量回報失敗（不影響評語）:', error);
+    }
+};
+
+/**
+ * 記錄一次 Gemini 呼叫結果
+ * @param {boolean} ok - 是否成功產生內容
+ */
+export const reportGeminiUsage = (ok) => {
+    pendingUsage[ok ? 'success' : 'failed'] += 1;
+    if (pendingUsage.success + pendingUsage.failed >= USAGE_FLUSH_AT) {
+        flushUsage();
+        return;
+    }
+    if (!usageTimer) usageTimer = setTimeout(flushUsage, USAGE_FLUSH_DELAY);
+};
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushUsage();
+    });
+}

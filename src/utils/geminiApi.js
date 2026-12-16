@@ -1,4 +1,5 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
+import { reportGeminiUsage } from './cloudFunctionsApi';
 
 /**
  * 取得儲存的 API Key
@@ -24,7 +25,7 @@ export const hasApiKey = () => {
  * @param {object} extraSettings - 額外設定（語氣、字數）
  * @returns {Promise<string>} - 產生的評語
  */
-export const callGeminiAPI = async (name, combinedTraits, styles = [], extraSettings) => {
+const requestComment = async (name, combinedTraits, styles = [], extraSettings) => {
     const apiKey = getApiKey();
 
     if (!apiKey) {
@@ -140,7 +141,7 @@ ${styleInstructions}
  * @param {number} tone - 語氣程度：1(正式) - 5(親切)
  * @returns {Promise<string>} - 調整後的評語
  */
-export const adjustComment = async (originalComment, adjustType, tone = 3) => {
+const requestAdjust = async (originalComment, adjustType, tone = 3) => {
     const apiKey = getApiKey();
 
     if (!apiKey) {
@@ -228,5 +229,18 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
     }
 };
 
-export default callGeminiAPI;
+// ── 對外函式：呼叫 Gemini 後回報使用量給儀表板 ──────────────────
+// 沒設定金鑰、或評語本身不能調整時，根本沒有呼叫 Gemini，不記錄。
+const NOT_CALLED = ['尚未設定 API Key', '無法調整此評語'];
+const isFailure = (text) => !text || text.startsWith('❌') || text === '評語生成失敗，請稍後再試。';
 
+const withUsage = (request) => async (...args) => {
+    const text = await request(...args);
+    if (!NOT_CALLED.some((msg) => text?.includes(msg))) reportGeminiUsage(!isFailure(text));
+    return text;
+};
+
+export const callGeminiAPI = withUsage(requestComment);
+export const adjustComment = withUsage(requestAdjust);
+
+export default callGeminiAPI;

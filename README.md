@@ -2,7 +2,7 @@
 
 > 🎓 專為教師設計的學生評語智慧生成工具，讓撰寫評語變得輕鬆又高效！
 
-[![Version](https://img.shields.io/badge/version-2.17.1-blue.svg)](https://github.com/cagoooo/comments)
+[![Version](https://img.shields.io/badge/version-2.17.2-blue.svg)](https://github.com/cagoooo/comments)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.7-orange.svg)](https://firebase.google.com/)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-brightgreen.svg)](https://ai.google.dev/)
@@ -118,6 +118,7 @@ h:\comments\
 
 | 版本 | 日期 | 主要更新 |
 |------|------|----------|
+| v2.17.2 | 2026-12-16 | 🔐 後端產生評語入口改為只限管理員與被授權教師；使用量儀表板開始記錄網頁產生的次數；管理面板授權名單顯示學校 |
 | v2.17.1 | 2026-12-16 | 🔧 修正 Excel 匯入沒有作用、下載列的 XLSX 檔打不開、座號顯示成一長串數字、1024 寬頁首按鈕斷行 |
 | v2.17.0 | 2026-12-16 | 🧭 新增引導教學：首次登入自動導覽、快速上手步驟列、右上角「教學」可隨時重看；修正手機底部列多出的「0」 |
 | v2.16.0 | 2026-11-26 | 🔔 新版本通知加上版本比對（不再重複跳出）並顯示版本號、舊分頁自動載入最新版、登入頁桌機版面放大 |

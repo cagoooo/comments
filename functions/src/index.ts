@@ -4,10 +4,12 @@ import * as admin from 'firebase-admin';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { validateFirebaseIdToken } from './middleware/auth';
+import { requireSharedKeyAccess } from './middleware/sharedKeyAccess';
 import { handleGenerate } from './controllers/generate';
 import { handleAdjust } from './controllers/adjust';
 import { handleGetUsage, handleGetUsageHistory, handleGetAdminUsage } from './controllers/usage';
 import { handleCreateBatch, handleGetBatchStatus } from './controllers/batch';
+import { handleRecordUsage } from './controllers/usageRecord';
 
 // 定義 Secret
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
@@ -26,12 +28,13 @@ app.use(cors({ origin: true }));
 app.use(express.json());
 
 // API 路由（需要驗證）
-app.post('/generate', validateFirebaseIdToken, handleGenerate);
-app.post('/adjust', validateFirebaseIdToken, handleAdjust);
+app.post('/generate', validateFirebaseIdToken, requireSharedKeyAccess, handleGenerate);
+app.post('/adjust', validateFirebaseIdToken, requireSharedKeyAccess, handleAdjust);
 app.get('/usage', validateFirebaseIdToken, handleGetUsage);
 app.get('/usage/history', validateFirebaseIdToken, handleGetUsageHistory);
 app.get('/usage/admin', validateFirebaseIdToken, handleGetAdminUsage);
-app.post('/batch', validateFirebaseIdToken, handleCreateBatch);
+app.post('/usage/record', validateFirebaseIdToken, handleRecordUsage);
+app.post('/batch', validateFirebaseIdToken, requireSharedKeyAccess, handleCreateBatch);
 app.get('/batch/:jobId', validateFirebaseIdToken, handleGetBatchStatus);
 
 // 健康檢查端點（不需驗證）
