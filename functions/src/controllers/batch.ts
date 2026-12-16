@@ -32,7 +32,7 @@ export const handleCreateBatch = async (
         return;
     }
 
-    const { students, styles, tone, wordCount } = req.body as BatchRequest;
+    const { students, styles, tone, wordCount } = (req.body ?? {}) as BatchRequest;
 
     // 參數驗證
     if (!students || !Array.isArray(students) || students.length === 0) {

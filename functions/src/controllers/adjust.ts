@@ -20,7 +20,7 @@ export const handleAdjust = async (
         return;
     }
 
-    const { originalComment, adjustType, tone } = req.body as AdjustRequest;
+    const { originalComment, adjustType, tone } = (req.body ?? {}) as AdjustRequest;
 
     // 參數驗證
     if (!originalComment) {

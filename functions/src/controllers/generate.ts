@@ -70,7 +70,7 @@ export const handleGenerate = async (
         return;
     }
 
-    const { name, traits, styles, tone, wordCount } = req.body as GenerateRequest;
+    const { name, traits, styles, tone, wordCount } = (req.body ?? {}) as GenerateRequest;
 
     // 參數驗證
     if (!name) {
