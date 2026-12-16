@@ -176,6 +176,8 @@ const MobileTabBar = ({
                         onClick={handleIdioms}
                     />
                     <TabButton
+                        guide="api-key"
+                        guideWhere="右下角「更多」裡的「API 設定」"
                         Icon={MoreHorizontal}
                         label="更多"
                         active={isMoreOpen}
@@ -189,9 +191,11 @@ const MobileTabBar = ({
     );
 };
 
-const TabButton = ({ Icon, label, active, badge, pulse, onClick }) => (
+const TabButton = ({ Icon, label, active, badge, pulse, onClick, guide, guideWhere }) => (
     <button
         type="button"
+        data-guide={guide}
+        data-guide-where={guideWhere}
         onClick={onClick}
         aria-pressed={active}
         aria-label={label}
@@ -207,7 +211,7 @@ const TabButton = ({ Icon, label, active, badge, pulse, onClick }) => (
     >
         <Icon size={16} strokeWidth={1.8} />
         <span className="text-[10px] font-bold">{label}</span>
-        {badge && badge !== 0 && (
+        {!!badge && (
             <span
                 className="absolute -top-1 -right-0.5 min-w-[16px] h-[16px] px-1 b-ink rounded-full text-[9px] font-mono font-bold flex items-center justify-center"
                 style={{ background: 'var(--coral)', color: 'white' }}

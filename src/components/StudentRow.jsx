@@ -197,6 +197,7 @@ const StudentRow = ({
                         點了鎖定該生並打開右側成語庫，不必再捲到頁首 */}
                     <button
                         type="button"
+                        data-guide="tag-button"
                         onClick={(e) => {
                             e.stopPropagation();
                             onFocus(student.id);

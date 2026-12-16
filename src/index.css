@@ -266,3 +266,29 @@ body {
     scrollbar-width: none;
   }
 }
+
+/* ============================================================
+   引導教學（components/guide、utils/guide.js）
+   ============================================================ */
+.guide-spotlight {
+  position: fixed;
+  border: 3px solid #F4B826;
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax rgba(20, 16, 10, 0.68);
+  pointer-events: none;
+}
+
+.guide-flash {
+  animation: guide-flash 1.2s ease-out 2;
+  border-radius: 14px;
+}
+
+@keyframes guide-flash {
+  0% { outline: 4px solid #F4B826; outline-offset: 2px; }
+  60% { outline: 4px solid #F4B826; outline-offset: 8px; }
+  100% { outline: 4px solid transparent; outline-offset: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-flash { animation: none; outline: 4px solid #F4B826; outline-offset: 4px; }
+}

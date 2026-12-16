@@ -83,7 +83,7 @@ const InputPanel = ({
     }, []);
 
     return (
-        <div className="relative pt-4 flex-1 w-full">
+        <div className="relative pt-4 flex-1 w-full" data-guide="name-input">
             <Card className="overflow-visible">
                 <StickerTab color="peach" number="1">學生名單</StickerTab>
 

@@ -46,7 +46,7 @@ const GeneratePanel = ({
     const canGenerateAll = hasStudents && !isGenerating;
 
     return (
-        <div className="relative pt-4 flex-1 w-full">
+        <div className="relative pt-4 flex-1 w-full" data-guide="generate-panel">
             <Card className="overflow-visible">
                 <StickerTab color="honey" number="2">AI 魔法產生</StickerTab>
 
@@ -143,7 +143,7 @@ const GeneratePanel = ({
 
                     {/* ── 生成 ACTION ───────────────────── */}
                     {!isViewingMode ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr] gap-2 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr] gap-2 pt-1" data-guide="generate-actions">
                             <button
                                 onClick={onGenerateSelected}
                                 disabled={!canGenerateSelected}
@@ -184,7 +184,7 @@ const GeneratePanel = ({
                     )}
 
                     {/* ── 下載 + 全部清空 ───────────────────── */}
-                    <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold">
+                    <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold" data-guide="export">
                         <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-[var(--ink-soft)] mr-1">下載</span>
                             <button

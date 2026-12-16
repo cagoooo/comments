@@ -15,6 +15,8 @@ import { downloadComments } from './utils/downloadHelper';
 import { useDialog } from './hooks/useDialog';
 import { useStudents } from './hooks/useStudents';
 import { useTheme } from './hooks/useTheme';
+import { useGuide } from './hooks/useGuide';
+import { guideTo, guideToSoon } from './utils/guide';
 
 // Components (核心元件 - 同步載入)
 import Header from './components/Header';
@@ -31,6 +33,9 @@ import DataLoading from './components/DataLoading';
 import InstallPrompt from './components/InstallPrompt';
 import LazyLoading from './components/LazyLoading';
 import SearchBar from './components/SearchBar';
+import QuickStartBar from './components/guide/QuickStartBar';
+import GuidedTour from './components/guide/GuidedTour';
+import { buildTourSteps } from './components/guide/tourSteps';
 
 // Lazy Components (Modal 元件 - 動態載入)
 const StyleModal = lazy(() => import('./components/StyleModal'));
@@ -82,6 +87,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         removeTag,
         syncComment
     } = useStudents(currentUser?.uid);
+
+    // --- 引導教學（要放在 useStudents 後面，settings 需要先有使用者 ID） ---
+    const { state: guide, isReady: isGuideReady, update: updateGuide } = useGuide(currentUser?.uid);
+    const [isTourOpen, setIsTourOpen] = useState(false);
 
     // --- 本地狀態 ---
     const [rawInput, setRawInput] = useState("王小明\n李大華\n張美麗");
@@ -468,6 +477,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         if (!rawInput.trim()) return;
         generateStudents(rawInput);
         setRawInput("");
+        guideToSoon('student-list');
     };
 
     // 產生座號
@@ -605,6 +615,9 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         setIsGenerating(false);
         setProgress({ current: 0, total: 0 });
 
+        // 帶老師去看結果
+        if (successCount > 0) guideToSoon('student-list');
+
         // Toast 通知 - 根據結果顯示不同類型
         if (errorCount > 0 && successCount === 0) {
             // 全部失敗
@@ -622,7 +635,77 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const handleDownload = (format) => {
         // 使用 filteredStudents 以支援管理員查看其他用戶學生時的匯出
         downloadComments(filteredStudents, format);
+        markExported();
     };
+
+    // ===== 引導教學 =====
+    const markExported = () => {
+        if (!guide.exported) updateGuide({ exported: true });
+    };
+
+    const openTour = () => {
+        setIsSidebarOpen(false);
+        if (guide.hidden) updateGuide({ hidden: false });
+        setIsTourOpen(true);
+    };
+
+    const closeTour = () => {
+        setIsTourOpen(false);
+        updateGuide({ tourSeen: true });
+    };
+
+    const finishTour = () => {
+        closeTour();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // 第一次登入自動播放一次（等資料載完，畫面上的目標才找得到）
+    useEffect(() => {
+        if (!isGuideReady || isLoading || guide.tourSeen) return undefined;
+        const timer = window.setTimeout(() => setIsTourOpen(true), 600);
+        return () => window.clearTimeout(timer);
+    }, [isGuideReady, isLoading, guide.tourSeen]);
+
+    const hasComment = students.some(s => s.comment?.trim() && !s.comment.includes('❌'));
+    const quickSteps = [
+        {
+            id: 'api-key',
+            label: 'AI 金鑰',
+            hint: '先設定一次 AI 金鑰，之後就不用再設。',
+            done: apiKeyConfigured,
+            action: () => setIsApiKeyModalOpen(true),
+        },
+        {
+            id: 'names',
+            label: '學生名單',
+            hint: '在「學生名單」框裡一行打一位學生，按「加入名單」。',
+            done: students.length > 0,
+            action: () => guideTo('name-input', { focus: 'textarea' }),
+        },
+        {
+            id: 'tags',
+            label: '挑標籤',
+            hint: '在學生卡片按「開啟成語庫」，挑幾個符合的特質。',
+            done: students.some(s => s.selectedTags?.length > 0 || s.manualTraits?.trim()),
+            // 不挑標籤也能產生評語；已經產生過就不再卡在這一步
+            optional: hasComment,
+            action: () => (guideTo('tag-button') || guideTo('name-input')),
+        },
+        {
+            id: 'generate',
+            label: '產生評語',
+            hint: '選好語氣和字數，按「全部生成！」。',
+            done: hasComment,
+            action: () => guideTo('generate-actions'),
+        },
+        {
+            id: 'export',
+            label: '下載列印',
+            hint: '看過內容後，按 TXT、CSV 或 XLSX 把評語帶走。',
+            done: guide.exported,
+            action: () => guideTo('export'),
+        },
+    ];
 
     // 單一學生即時生成
     const handleSingleGenerate = async (studentId) => {
@@ -842,6 +925,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     onClose={() => {
                         setIsApiKeyModalOpen(false);
                         setApiKeyConfigured(hasApiKey());
+                        // 剛設定好金鑰 → 帶到下一步
+                        if (!apiKeyConfigured && hasApiKey() && students.length === 0) {
+                            guideToSoon('name-input');
+                        }
                     }}
                     currentUser={currentUser}
                 />
@@ -944,10 +1031,11 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 onOpenClasses={() => setIsClassModalOpen(true)}
                 onOpenAdmin={() => setIsAdminPanelOpen(true)}
                 onOpenImportExport={() => setIsImportExportOpen(true)}
-                onOpenPrint={() => setIsPrintModalOpen(true)}
+                onOpenPrint={() => { setIsPrintModalOpen(true); markExported(); }}
                 onOpenDashboard={() => setIsDashboardOpen(true)}
                 onOpenUsageDashboard={() => setIsUsageDashboardOpen(true)}
-                onOpenSemesterReport={() => setIsSemesterReportOpen(true)}
+                onOpenSemesterReport={() => { setIsSemesterReportOpen(true); markExported(); }}
+                onOpenGuide={openTour}
                 themePref={themePref}
                 effectiveMode={effectiveMode}
                 onSetTheme={setThemePref}
@@ -962,6 +1050,15 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             />
 
             <div className="flex flex-col flex-1 w-full mx-auto relative">
+
+                {/* 快速上手步驟列 */}
+                {isGuideReady && !isLoading && !guide.hidden && !viewingUser && (
+                    <QuickStartBar
+                        steps={quickSteps}
+                        onReplayTour={openTour}
+                        onHide={() => updateGuide({ hidden: true })}
+                    />
+                )}
 
                 {/* 操作面板 */}
                 <div className="px-3 pb-3 sm:px-6 sm:pb-6 pt-2 sm:pt-4 border-b-2 border-[var(--ink)] flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch" style={{ background: 'var(--paper-2)' }}>
@@ -1057,6 +1154,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     />
 
                     {/* 學生表格/卡片 */}
+                    <div data-guide="student-list">
                     <StudentTable
                         students={filteredStudents}
                         selectedIds={viewingUser ? viewingSelectedIds : selectedIds}
@@ -1081,6 +1179,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         onAdjustComment={viewingUser ? () => { } : handleAdjustComment}
                         adjustingStudentId={adjustingStudentId}
                     />
+                    </div>
                 </div>
 
                 {/* 成語庫側邊欄 */}
@@ -1105,10 +1204,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 onOpenTemplates={() => setIsTemplateModalOpen(true)}
                 onOpenDashboard={() => setIsDashboardOpen(true)}
                 onOpenUsageDashboard={() => setIsUsageDashboardOpen(true)}
-                onOpenSemesterReport={() => setIsSemesterReportOpen(true)}
+                onOpenSemesterReport={() => { setIsSemesterReportOpen(true); markExported(); }}
                 onOpenClasses={() => setIsClassModalOpen(true)}
                 onOpenImportExport={() => setIsImportExportOpen(true)}
-                onOpenPrint={() => setIsPrintModalOpen(true)}
+                onOpenPrint={() => { setIsPrintModalOpen(true); markExported(); }}
                 onOpenSettings={() => setIsApiKeyModalOpen(true)}
                 onOpenAdmin={() => setIsAdminPanelOpen(true)}
                 isAdmin={isAdmin}
@@ -1116,6 +1215,15 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 templateCount={templateCount}
                 pendingCount={pendingCount}
             />
+
+            {/* 教學導覽 */}
+            {isTourOpen && (
+                <GuidedTour
+                    steps={buildTourSteps({ hasApiKey: apiKeyConfigured })}
+                    onFinish={finishTour}
+                    onSkip={closeTour}
+                />
+            )}
 
             {/* PWA 安裝提示 */}
             <InstallPrompt />

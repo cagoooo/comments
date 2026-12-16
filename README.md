@@ -2,7 +2,7 @@
 
 > 🎓 專為教師設計的學生評語智慧生成工具，讓撰寫評語變得輕鬆又高效！
 
-[![Version](https://img.shields.io/badge/version-2.16.0-blue.svg)](https://github.com/cagoooo/comments)
+[![Version](https://img.shields.io/badge/version-2.17.0-blue.svg)](https://github.com/cagoooo/comments)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.7-orange.svg)](https://firebase.google.com/)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-brightgreen.svg)](https://ai.google.dev/)
@@ -118,6 +118,7 @@ h:\comments\
 
 | 版本 | 日期 | 主要更新 |
 |------|------|----------|
+| v2.17.0 | 2026-12-16 | 🧭 新增引導教學：首次登入自動導覽、快速上手步驟列、右上角「教學」可隨時重看；修正手機底部列多出的「0」 |
 | v2.16.0 | 2026-11-26 | 🔔 新版本通知加上版本比對（不再重複跳出）並顯示版本號、舊分頁自動載入最新版、登入頁桌機版面放大 |
 | v2.15.0 | 2026-01-27 | ⚡ 鍵盤快捷鍵、評語範本分類、循環依賴修復 |
 | v2.9.0 | 2026-01-27 | 🚀 註冊流程優化 (移除 API Key 必填)、自動審核與班級建立、API Key 來源限制修正 |

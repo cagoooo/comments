@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
     School, ChevronDown, Shield, Heart, FileSpreadsheet, Printer,
     BarChart3, Settings, BookOpen, X, MoreVertical, LogOut, Activity,
-    Sun, Moon, Monitor, FileText,
+    Sun, Moon, Monitor, FileText, HelpCircle,
 } from 'lucide-react';
 import { Btn, BeeMascot } from './atoms';
 
@@ -51,6 +51,7 @@ const Header = ({
     onOpenDashboard,
     onOpenUsageDashboard,
     onOpenSemesterReport,
+    onOpenGuide,
     themePref = 'system',
     effectiveMode = 'light',
     onSetTheme,
@@ -135,6 +136,22 @@ const Header = ({
                 */}
                 <nav className="flex items-center gap-1.5 sm:gap-2">
 
+                    {/* 教學：所有螢幕都顯示 */}
+                    {onOpenGuide && (
+                        <button
+                            type="button"
+                            onClick={onOpenGuide}
+                            data-guide="help"
+                            className="inline-flex h-10 px-2.5 sm:px-3 b-ink sh-btn r-btn items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            style={{ background: 'var(--sky-soft)', color: 'var(--ink)' }}
+                            title="教學導覽"
+                            aria-label="開啟教學導覽"
+                        >
+                            <HelpCircle size={15} strokeWidth={2} />
+                            <span className="md:hidden xl:inline">教學</span>
+                        </button>
+                    )}
+
                     {/* 管理（admin only，md+ 才顯示，< md 進 MobileTabBar 更多選單） */}
                     {isAdmin && (
                         <div className="hidden md:inline-flex">
@@ -186,21 +203,27 @@ const Header = ({
                             onClick={onOpenDashboard}
                             title="班級統計儀表板"
                         />
-                        <NavBtn
-                            icon={<Settings size={15} strokeWidth={1.8} />}
-                            color={hasApiKey ? 'honey' : 'coral'}
-                            label={hasApiKey ? 'API' : '設定'}
-                            onClick={onOpenSettings}
-                            pulse={!hasApiKey}
-                            title={hasApiKey ? 'API Key 已設定' : '請設定 API Key'}
-                        />
+                        <div className="inline-flex" data-guide="api-key" data-guide-where={`右上角的「${hasApiKey ? 'API' : '設定'}」按鈕`}>
+                            <NavBtn
+                                icon={<Settings size={15} strokeWidth={1.8} />}
+                                color={hasApiKey ? 'honey' : 'coral'}
+                                label={hasApiKey ? 'API' : '設定'}
+                                onClick={onOpenSettings}
+                                pulse={!hasApiKey}
+                                title={hasApiKey ? 'API Key 已設定' : '請設定 API Key'}
+                            />
+                        </div>
                     </div>
 
                     {/* 更多選單：md+ 全尺寸顯示
                           - md~lg：列出全部進階項（Excel / 列印 / 統計 / 使用量 / API）
                           - lg+：只列出未在主列出現的項目（使用量）
                         手機(< md) 整個 nav 收進 MobileTabBar，不渲染這個下拉 */}
-                    <div className="hidden md:inline-flex relative">
+                    <div
+                        className="hidden md:inline-flex relative"
+                        data-guide="api-key"
+                        data-guide-where="右上角「⋮ 更多」裡的「API 設定」"
+                    >
                         <Btn
                             color={hasApiKey ? 'paper' : 'coral'}
                             icon={<MoreVertical size={15} strokeWidth={1.8} />}
