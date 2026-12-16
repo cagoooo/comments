@@ -140,16 +140,11 @@ service cloud.firestore {
     }
 
     // ── 管理員共享設定（API Key 共享功能）─────────────────────
+    // v2.18.0 起只有管理員能讀寫。被授權的教師不再讀這份文件：
+    //   改由後端 GET /shared-key/status 查授權、POST /shared-key/generate 代為呼叫 Gemini，
+    //   共享金鑰不會下載到教師的瀏覽器。
     match /adminConfig/{docId} {
-      // 管理員：完整讀寫
       allow read, write: if isAdmin();
-
-      // 已授權的教師：可讀 shared doc（用於取得共享 API Key）
-      //   多加 list 類型檢查避免 authorizedUsers 不是 array 時 rule 評估 panic
-      allow read: if isApproved()
-                  && docId == 'shared'
-                  && resource.data.authorizedUsers is list
-                  && request.auth.uid in resource.data.authorizedUsers;
     }
 
     // ── 報告集合（server-only）─────────────────────────────────

@@ -1,21 +1,69 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
-import { reportGeminiUsage } from './cloudFunctionsApi';
+import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
+
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const SHARED_MODE_KEY = 'gemini_shared_mode';
 
 /**
- * 取得儲存的 API Key
+ * 取得老師自己的 API Key（共享模式下不會有值，共享金鑰只在後端）
  * @returns {string} API Key
  */
 export const getApiKey = () => {
     return localStorage.getItem('gemini_api_key') || '';
 };
 
+/** 是否由管理員授權、改走後端使用共享金鑰 */
+export const isSharedKeyMode = () => localStorage.getItem(SHARED_MODE_KEY) === '1';
+
+export const setSharedKeyMode = (on) => {
+    if (on) {
+        localStorage.setItem(SHARED_MODE_KEY, '1');
+        localStorage.removeItem('gemini_api_key');
+    } else {
+        localStorage.removeItem(SHARED_MODE_KEY);
+    }
+};
+
 /**
- * 檢查是否已設定 API Key
+ * 檢查是否可以產生評語（有自己的金鑰，或被授權使用共享金鑰）
  * @returns {boolean}
  */
 export const hasApiKey = () => {
-    return !!getApiKey();
+    return isSharedKeyMode() || !!getApiKey();
 };
+
+/**
+ * 送出一段提示詞，回傳 { ok, status, text, retryDelayMs, message }
+ * - 共享模式：交給後端代為呼叫，瀏覽器拿不到共享金鑰
+ * - 自己的金鑰：直接呼叫 Gemini（金鑰放標頭，不放網址）
+ * 網路斷線會丟出錯誤，由呼叫端重試。
+ */
+export const sendPrompt = async (prompt, { maxOutputTokens } = {}) => {
+    if (isSharedKeyMode()) return callSharedGemini(prompt, { maxOutputTokens });
+
+    const response = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': getApiKey() },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            ...(maxOutputTokens && { generationConfig: { maxOutputTokens } }),
+        }),
+    });
+    if (!response.ok) {
+        let retryDelayMs = null;
+        if (response.status === 429) {
+            const errorData = await response.json().catch(() => ({}));
+            const retryDelay = errorData?.error?.details?.find(d => d['@type']?.includes('RetryInfo'))?.retryDelay;
+            if (retryDelay) retryDelayMs = (parseInt(retryDelay) || 0) * 1000 || null;
+        }
+        return { ok: false, status: response.status, retryDelayMs };
+    }
+    const data = await response.json();
+    return { ok: true, status: 200, text: data.candidates?.[0]?.content?.parts?.[0]?.text || '' };
+};
+
+/** 共享模式的錯誤：老師不能自己換金鑰，照後端的說明顯示 */
+const sharedErrorText = (result) => `❌ ${result.message || '共享金鑰暫時無法使用，請稍後再試。'}`;
 
 /**
  * 呼叫 Gemini API 產生評語
@@ -26,13 +74,9 @@ export const hasApiKey = () => {
  * @returns {Promise<string>} - 產生的評語
  */
 const requestComment = async (name, combinedTraits, styles = [], extraSettings) => {
-    const apiKey = getApiKey();
-
-    if (!apiKey) {
+    if (!hasApiKey()) {
         return "❌ 尚未設定 API Key，請先點擊頁首的「⚙️」按鈕設定您的 Gemini API Key。";
     }
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     let styleInstructions = "";
     if (styles.length > 0) {
@@ -91,38 +135,29 @@ ${styleInstructions}
 
     while (retries <= maxRetries) {
         try {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
+            const result = await sendPrompt(prompt);
 
-            if (!response.ok) {
+            if (!result.ok) {
+                // 配額用完：有建議等待時間就等一下再試
+                if (result.status === 429 && result.retryDelayMs && retries < maxRetries) {
+                    await new Promise(r => setTimeout(r, Math.min(result.retryDelayMs, 10000)));
+                    retries++;
+                    continue;
+                }
+                if (isSharedKeyMode()) {
+                    return sharedErrorText(result);
+                }
                 // API Key 無效
-                if (response.status === 400 || response.status === 401 || response.status === 403) {
+                if (result.status === 400 || result.status === 401 || result.status === 403) {
                     return "❌ API Key 無效或已過期，請重新設定。";
                 }
-                // 配額用完
-                if (response.status === 429) {
-                    const errorData = await response.json().catch(() => ({}));
-                    const retryDelay = errorData?.error?.details?.find(d => d['@type']?.includes('RetryInfo'))?.retryDelay;
-
-                    if (retryDelay && retries < maxRetries) {
-                        // 有建議重試時間，等待後重試
-                        const delayMs = parseInt(retryDelay) * 1000 || backoff[retries];
-                        await new Promise(r => setTimeout(r, Math.min(delayMs, 10000)));
-                        retries++;
-                        continue;
-                    }
-
+                if (result.status === 429) {
                     return "❌ API 免費額度已用完，請明天再試或建立新的 API Key。";
                 }
-                throw new Error(`API Error: ${response.status}`);
+                throw new Error(`API Error: ${result.status}`);
             }
 
-            const data = await response.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            return text || "評語生成失敗，請稍後再試。";
+            return result.text || "評語生成失敗，請稍後再試。";
         } catch (error) {
             if (retries === maxRetries) {
                 console.error("Gemini API Failed:", error);
@@ -142,17 +177,13 @@ ${styleInstructions}
  * @returns {Promise<string>} - 調整後的評語
  */
 const requestAdjust = async (originalComment, adjustType, tone = 3) => {
-    const apiKey = getApiKey();
-
-    if (!apiKey) {
+    if (!hasApiKey()) {
         return "❌ 尚未設定 API Key，請先設定後再試。";
     }
 
     if (!originalComment || originalComment.includes('❌')) {
         return "❌ 無法調整此評語。";
     }
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     // 語氣對照表
     const toneDescriptions = {
@@ -199,25 +230,22 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 
     while (retries <= maxRetries) {
         try {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
+            const result = await sendPrompt(prompt);
 
-            if (!response.ok) {
-                if (response.status === 400 || response.status === 401 || response.status === 403) {
+            if (!result.ok) {
+                if (isSharedKeyMode()) {
+                    return sharedErrorText(result);
+                }
+                if (result.status === 400 || result.status === 401 || result.status === 403) {
                     return "❌ API Key 無效或已過期，請重新設定。";
                 }
-                if (response.status === 429) {
+                if (result.status === 429) {
                     return "❌ API 額度已用完，請稍後再試。";
                 }
-                throw new Error(`API Error: ${response.status}`);
+                throw new Error(`API Error: ${result.status}`);
             }
 
-            const data = await response.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            return text?.trim() || "❌ 調整失敗，請稍後再試。";
+            return result.text?.trim() || "❌ 調整失敗，請稍後再試。";
         } catch (error) {
             if (retries === maxRetries) {
                 console.error("Gemini API Adjust Failed:", error);
@@ -231,12 +259,13 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 
 // ── 對外函式：呼叫 Gemini 後回報使用量給儀表板 ──────────────────
 // 沒設定金鑰、或評語本身不能調整時，根本沒有呼叫 Gemini，不記錄。
+// 共享模式由後端代為呼叫，後端自己記帳，這裡不重複回報。
 const NOT_CALLED = ['尚未設定 API Key', '無法調整此評語'];
 const isFailure = (text) => !text || text.startsWith('❌') || text === '評語生成失敗，請稍後再試。';
 
 const withUsage = (request) => async (...args) => {
     const text = await request(...args);
-    if (!NOT_CALLED.some((msg) => text?.includes(msg))) reportGeminiUsage(!isFailure(text));
+    if (!isSharedKeyMode() && !NOT_CALLED.some((msg) => text?.includes(msg))) reportGeminiUsage(!isFailure(text));
     return text;
 };
 

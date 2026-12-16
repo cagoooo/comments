@@ -10,6 +10,7 @@ import { handleAdjust } from './controllers/adjust';
 import { handleGetUsage, handleGetUsageHistory, handleGetAdminUsage } from './controllers/usage';
 import { handleCreateBatch, handleGetBatchStatus } from './controllers/batch';
 import { handleRecordUsage } from './controllers/usageRecord';
+import { handleSharedKeyStatus, handleSharedGenerate } from './controllers/sharedGemini';
 
 // 定義 Secret
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
@@ -37,6 +38,10 @@ app.post('/usage/record', validateFirebaseIdToken, handleRecordUsage);
 app.post('/batch', validateFirebaseIdToken, requireSharedKeyAccess, handleCreateBatch);
 app.get('/batch/:jobId', validateFirebaseIdToken, handleGetBatchStatus);
 
+// 共享金鑰代理：被授權的老師由後端代為呼叫 Gemini，金鑰不送到瀏覽器
+app.get('/shared-key/status', validateFirebaseIdToken, handleSharedKeyStatus);
+app.post('/shared-key/generate', validateFirebaseIdToken, requireSharedKeyAccess, handleSharedGenerate);
+
 // 健康檢查端點（不需驗證）
 app.get('/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -46,7 +51,7 @@ app.get('/health', (_req: Request, res: Response) => {
 export const api = onRequest(
     {
         region: 'asia-east1',
-        timeoutSeconds: 60,
+        timeoutSeconds: 120,
         memory: '256MiB',
         secrets: [geminiApiKey, lineToken, lineAdminId, commentsGoogleChatWebhook]
     },

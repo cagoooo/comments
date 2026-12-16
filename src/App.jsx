@@ -5,7 +5,8 @@ import { IDIOM_CATEGORIES } from './data/idiomData';
 import { STYLE_DEFINITIONS } from './data/styleDefinitions';
 
 // Utils
-import { callGeminiAPI, hasApiKey, adjustComment } from './utils/geminiApi';
+import { callGeminiAPI, hasApiKey, adjustComment, setSharedKeyMode } from './utils/geminiApi';
+import { fetchSharedKeyStatus } from './utils/cloudFunctionsApi';
 
 // Context
 import { useToast } from './contexts/ToastContext';
@@ -207,45 +208,46 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         if (!currentUser) {
             // 用戶登出時清除 API Key
             localStorage.removeItem('gemini_api_key');
+            setSharedKeyMode(false);
             setApiKeyConfigured(false);
             return;
         }
 
         // 切換用戶時，先清除舊的 API Key，避免用到別人的
         localStorage.removeItem('gemini_api_key');
+        setSharedKeyMode(false);
         setApiKeyConfigured(false);
 
-        // 先檢查是否有共享 API Key 授權
-        const checkSharedApiKey = async () => {
-            try {
-                const sharedKey = await adminConfigService.getSharedApiKey(currentUser.uid);
-                if (sharedKey) {
-                    localStorage.setItem('gemini_api_key', sharedKey);
+        // 先問後端是否被授權使用共享金鑰（共享金鑰本身只在後端，不會下載到瀏覽器）
+        let cancelled = false;
+        let unsubscribe = null;
+        fetchSharedKeyStatus()
+            .catch((error) => {
+                console.error('檢查共享金鑰授權失敗:', error);
+                return false;
+            })
+            .then((authorized) => {
+                if (cancelled) return;
+                if (authorized) {
+                    setSharedKeyMode(true);
                     setApiKeyConfigured(true);
-                    return true;
+                    return;
                 }
-            } catch (error) {
-                console.error('檢查共享 API Key 失敗:', error);
-            }
-            return false;
-        };
-
-        checkSharedApiKey().then((hasShared) => {
-            // 如果沒有共享授權，則訂閱個人設定
-            if (!hasShared) {
-                const unsubscribe = settingsService.subscribe((settings) => {
+                // 沒有共享授權 → 使用老師自己的金鑰
+                unsubscribe = settingsService.subscribe((settings) => {
                     if (settings?.apiKey) {
                         localStorage.setItem('gemini_api_key', settings.apiKey);
                         setApiKeyConfigured(true);
                     } else {
-                        // 該用戶沒有設定 API Key
                         localStorage.removeItem('gemini_api_key');
                         setApiKeyConfigured(false);
                     }
                 });
-                return () => unsubscribe();
-            }
-        });
+            });
+        return () => {
+            cancelled = true;
+            if (unsubscribe) unsubscribe();
+        };
     }, [currentUser]);
 
     // 訂閱範本數量

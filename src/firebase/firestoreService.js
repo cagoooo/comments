@@ -809,34 +809,6 @@ export const adminConfigService = {
             console.error('檢查授權失敗:', error);
             return false;
         }
-    },
-
-    /**
-     * 取得共享 API Key（僅限已授權用戶）
-     * @param {string} userId - 用戶 UID
-     * @returns {Promise<string|null>}
-     */
-    getSharedApiKey: async (userId) => {
-        try {
-            const configRef = doc(db, COLLECTIONS.ADMIN_CONFIG, 'shared');
-            const docSnap = await getDoc(configRef);
-            if (!docSnap.exists()) return null;
-
-            const data = docSnap.data();
-            // 檢查是否已授權
-            if (!(data.authorizedUsers || []).includes(userId)) {
-                return null;
-            }
-
-            return data.sharedApiKey || null;
-        } catch (error) {
-            // 如果是權限不足（正常情況，代表非授權用戶），則不顯示錯誤
-            if (error.code === 'permission-denied') {
-                return null;
-            }
-            console.error('取得共享 API Key 失敗:', error);
-            return null;
-        }
     }
 };
 

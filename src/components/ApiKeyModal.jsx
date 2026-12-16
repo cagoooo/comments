@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift } from 'lucide-react';
-import { settingsService, adminConfigService } from '../firebase';
+import { settingsService } from '../firebase';
+import { fetchSharedKeyStatus } from '../utils/cloudFunctionsApi';
+import { sendPrompt, setSharedKeyMode } from '../utils/geminiApi';
 import ModalShell from './ui/ModalShell';
 import { Btn } from './atoms';
 
@@ -8,7 +10,7 @@ import { Btn } from './atoms';
  * API Key 設定 Modal
  *
  * Props 保留：isOpen / onClose / currentUser
- * Firebase: settingsService.subscribe/save + adminConfigService.getSharedApiKey
+ * Firebase: settingsService.subscribe/save；共享授權問後端（共享金鑰不會下載到瀏覽器）
  * 邏輯保留：共享授權檢查、test API quota 偵測、localStorage 自動同步、清除確認
  */
 const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
@@ -19,7 +21,6 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     const [savedKey, setSavedKey] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [hasSharedAccess, setHasSharedAccess] = useState(false);
-    const [sharedApiKey, setSharedApiKey] = useState('');
 
     useEffect(() => {
         if (!isOpen || !currentUser) return;
@@ -35,24 +36,18 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
 
     useEffect(() => {
         if (!isOpen || !currentUser) return;
-        const check = async () => {
-            try {
-                const sharedKey = await adminConfigService.getSharedApiKey(currentUser.uid);
-                if (sharedKey) {
-                    setHasSharedAccess(true);
-                    setSharedApiKey(sharedKey);
-                    setApiKey(sharedKey);
-                    localStorage.setItem('gemini_api_key', sharedKey);
-                } else {
-                    setHasSharedAccess(false);
-                    setSharedApiKey('');
-                }
-            } catch (error) {
+        let cancelled = false;
+        fetchSharedKeyStatus()
+            .catch((error) => {
                 console.error('檢查共享授權失敗:', error);
-                setHasSharedAccess(false);
-            }
-        };
-        check();
+                return false;
+            })
+            .then((authorized) => {
+                if (cancelled) return;
+                setHasSharedAccess(authorized);
+                setSharedKeyMode(authorized);
+            });
+        return () => { cancelled = true; };
     }, [isOpen, currentUser]);
 
     const handleSave = async () => {
@@ -87,29 +82,37 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     };
 
     const handleTest = async () => {
-        if (!apiKey.trim()) {
+        if (!hasSharedAccess && !apiKey.trim()) {
             setTestResult('error');
             return;
         }
         setIsTesting(true);
         setTestResult(null);
         try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: '回答「測試成功」這四個字' }] }],
-                    generationConfig: { maxOutputTokens: 10 },
-                }),
-            });
+            const testPrompt = '回答「測試成功」這四個字';
+            let response;
+            if (hasSharedAccess) {
+                // 共享金鑰：請後端代為測試
+                response = await sendPrompt(testPrompt, { maxOutputTokens: 10 });
+            } else {
+                // 自己的金鑰：直接測（金鑰放標頭，不放網址）
+                const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey.trim() },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: testPrompt }] }],
+                        generationConfig: { maxOutputTokens: 10 },
+                    }),
+                });
+                response = { ok: res.ok, status: res.status };
+            }
             if (response.ok) {
                 setTestResult('success');
                 if (!hasSharedAccess) {
                     await settingsService.save({ apiKey: apiKey.trim() });
                     setSavedKey(apiKey.trim());
+                    localStorage.setItem('gemini_api_key', apiKey.trim());
                 }
-                localStorage.setItem('gemini_api_key', apiKey.trim());
             } else if (response.status === 429) {
                 setTestResult('quota');
             } else {
@@ -348,7 +351,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                             <Btn
                                 color="sky"
                                 onClick={handleTest}
-                                disabled={!apiKey.trim() || isTesting || isSaving}
+                                disabled={(!hasSharedAccess && !apiKey.trim()) || isTesting || isSaving}
                                 className="flex-1"
                                 icon={isTesting
                                     ? <Loader2 size={15} strokeWidth={1.8} className="animate-spin" />

@@ -233,3 +233,41 @@ if (typeof document !== 'undefined') {
         if (document.visibilityState === 'hidden') flushUsage();
     });
 }
+
+// ── 共享金鑰（管理員授權的老師）─────────────────────────────────
+// 共享金鑰只在後端，老師的瀏覽器只送提示詞、拿回文字。
+
+/** 目前登入者是否被授權使用共享金鑰 → boolean（查不到一律當作沒有） */
+export const fetchSharedKeyStatus = async () => {
+    const headers = await buildHeaders();
+    const response = await fetch(`${getApiBaseUrl()}/shared-key/status`, { headers });
+    if (!response.ok) throw new Error(`查詢共享授權失敗（${response.status}）`);
+    const json = await response.json();
+    return Boolean(json?.data?.authorized);
+};
+
+/**
+ * 用共享金鑰產生內容 → { ok, status, text, retryDelayMs, message }
+ * 網路斷線會丟出錯誤，由呼叫端重試。
+ */
+export const callSharedGemini = async (prompt, { maxOutputTokens } = {}) => {
+    const headers = await buildHeaders({ 'Content-Type': 'application/json' });
+    const response = await fetch(`${getApiBaseUrl()}/shared-key/generate`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ prompt, ...(maxOutputTokens && { maxOutputTokens }) }),
+    });
+    const json = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const retryAfter = json?.retryAfterSeconds;
+        return {
+            ok: false,
+            status: response.status,
+            code: json?.code,
+            message: json?.error,
+            // 只有 Gemini 本身忙線才值得等；每日上限用完就不用等了
+            retryDelayMs: json?.code === 'gemini_rate_limited' && retryAfter ? retryAfter * 1000 : null,
+        };
+    }
+    return { ok: true, status: 200, text: json?.data?.text || '' };
+};

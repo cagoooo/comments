@@ -81,6 +81,7 @@ export const authService = {
         try {
             // 清除 localStorage 中的 API Key，確保帳號隔離
             localStorage.removeItem('gemini_api_key');
+            localStorage.removeItem('gemini_shared_mode');
 
             await firebaseSignOut(auth);
             return { success: true };
