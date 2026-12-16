@@ -125,8 +125,8 @@ const StudentRow = ({
                         aria-hidden="true"
                     >
                         <div className="text-[8px] font-mono leading-none text-[var(--ink-soft)]">NO.</div>
-                        <div className="text-[15px] font-mono leading-none mt-0.5">
-                            {String(student.id).padStart(2, '0').slice(-2)}
+                        <div className={`${String(student.number).length > 3 ? 'text-[10px]' : 'text-[15px]'} font-mono leading-none mt-0.5`}>
+                            {String(student.number).padStart(2, '0')}
                         </div>
                     </div>
                     <input
@@ -147,7 +147,7 @@ const StudentRow = ({
                     <div className="flex items-baseline gap-1.5">
                         <span className="font-mono text-[11px] text-[var(--ink-mute)] uppercase tracking-widest">No.</span>
                         <span className="font-mono text-[20px] font-black tracking-tight leading-none">
-                            {String(student.id).padStart(2, '0')}
+                            {String(student.number).padStart(2, '0')}
                         </span>
                     </div>
                     <div className="text-[20px] font-black tracking-tight mt-2 leading-tight">
@@ -360,6 +360,7 @@ const StudentRow = ({
 const areEqual = (prev, next) => {
     if (prev.student.id !== next.student.id) return false;
     if (prev.student.name !== next.student.name) return false;
+    if (prev.student.number !== next.student.number) return false;
     if (prev.student.comment !== next.student.comment) return false;
     if (prev.student.manualTraits !== next.student.manualTraits) return false;
     if (prev.student.selectedTags?.length !== next.student.selectedTags?.length) return false;

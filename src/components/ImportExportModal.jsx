@@ -5,6 +5,7 @@ import {
 import { parseExcelFile, guessColumnMapping, downloadExcel, downloadTemplate } from '../utils/excelHelper';
 import { useToast } from '../contexts/ToastContext';
 import ModalShell from './ui/ModalShell';
+import { buildImportedStudents } from '../utils/studentData';
 import { Btn } from './atoms';
 
 /**
@@ -72,36 +73,38 @@ const ImportExportModal = ({
         if (file) handleFileSelect(file);
     }, []);
 
-    const handleImport = () => {
+    const handleImport = async () => {
         if (!importData || columnMapping.name < 0) {
             toast.error('請至少指定姓名欄位');
             return;
         }
-        const newStudents = importData.rows.map((row, index) => {
-            const name = row[columnMapping.name] || '';
-            if (!name) return null;
-            return {
-                id: `import_${Date.now()}_${index}`,
-                number: columnMapping.number >= 0 ? row[columnMapping.number] : index + 1,
-                name: String(name).trim(),
-                traits: '',
-                selectedTags: columnMapping.traits >= 0
-                    ? String(row[columnMapping.traits] || '').split(/[、,，]/).filter(Boolean)
-                    : [],
-                manualTraits: '',
-                comment: columnMapping.comment >= 0 ? String(row[columnMapping.comment] || '') : '',
-            };
-        }).filter(Boolean);
-
+        if (!onImport) {
+            toast.warning('正在檢視其他老師的資料，不能匯入');
+            return;
+        }
+        const newStudents = buildImportedStudents(importData.rows, columnMapping);
         if (newStudents.length === 0) {
             toast.error('沒有有效的學生資料');
             return;
         }
-        onImport(newStudents, importMode);
-        toast.success(`已匯入 ${newStudents.length} 位學生`);
-        setImportData(null);
-        setColumnMapping({});
-        onClose();
+        // 「取代」會刪掉現有名單（含評語），按下去前再問一次
+        if (importMode === 'replace' && students.length > 0
+            && !window.confirm(`確定要用這 ${newStudents.length} 位取代目前的 ${students.length} 位學生嗎？\n舊名單的標籤與評語會一起刪除，無法復原。`)) {
+            return;
+        }
+        setIsProcessing(true);
+        try {
+            // 真的寫進去了才說成功
+            await onImport(newStudents, importMode);
+            toast.success(`已匯入 ${newStudents.length} 位學生`);
+            setImportData(null);
+            setColumnMapping({});
+            onClose();
+        } catch (error) {
+            console.error('匯入學生失敗:', error);
+            toast.error('匯入沒有完成，請看一下名單後再試一次');
+        }
+        setIsProcessing(false);
     };
 
     const handleExport = () => {
@@ -290,7 +293,8 @@ const ImportExportModal = ({
                                         {[
                                             { key: 'number', label: '座號', required: false },
                                             { key: 'name', label: '姓名', required: true },
-                                            { key: 'traits', label: '特質', required: false },
+                                            { key: 'traits', label: '特質標籤', required: false },
+                                            { key: 'manualTraits', label: '自訂特質', required: false },
                                             { key: 'comment', label: '評語', required: false },
                                         ].map(({ key, label, required }) => (
                                             <div key={key} className="flex items-center gap-3">
@@ -368,7 +372,7 @@ const ImportExportModal = ({
                                     <Btn
                                         color="coral"
                                         onClick={handleImport}
-                                        disabled={columnMapping.name < 0}
+                                        disabled={columnMapping.name < 0 || isProcessing}
                                         className="flex-1"
                                         icon={<Upload size={15} strokeWidth={1.8} />}
                                     >

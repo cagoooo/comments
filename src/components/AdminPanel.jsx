@@ -7,6 +7,7 @@ import {
 import {
     userService, USER_ROLES, classService, schoolService, adminConfigService, studentService,
 } from '../firebase';
+import { withSeatNumbers } from '../utils/studentData';
 import ModalShell from './ui/ModalShell';
 import { Btn, Chip, Card, KPI } from './atoms';
 
@@ -313,7 +314,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                 ) : viewingStudentsUser ? (
                     <ViewStudents
                         user={viewingStudentsUser}
-                        students={viewedStudents}
+                        students={withSeatNumbers(viewedStudents)}
                         isLoadingStudents={isLoadingStudents}
                         editingStudent={editingStudent}
                         isSavingStudent={isSavingStudent}
@@ -1019,7 +1020,7 @@ const ViewStudents = ({
                                         className="w-8 h-8 b-ink rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0"
                                         style={{ background: 'var(--honey-soft)' }}
                                     >
-                                        {String(s.id).slice(-2).padStart(2, '0')}
+                                        {String(s.number).padStart(2, '0')}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="font-bold text-[13px] mb-1">{s.name || '未命名'}</div>

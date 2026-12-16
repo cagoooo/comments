@@ -17,7 +17,7 @@ const NavBtn = ({ icon, color, label, onClick, badge, pulse, title, ariaLabel, h
         onClick={onClick}
         title={title}
         ariaLabel={ariaLabel || label}
-        className={['relative', pulse ? 'animate-pulse' : ''].filter(Boolean).join(' ')}
+        className={['relative app-nav-btn', pulse ? 'animate-pulse' : ''].filter(Boolean).join(' ')}
     >
         <span className={hideLabelBelow ? `hidden ${hideLabelBelow}:inline` : ''}>{label}</span>
         {badge ? (
@@ -134,7 +134,7 @@ const Header = ({
                     md ~ lg：管理 + 範本 + MoreMenu + 成語庫 + 頭像
                     ≥ lg：6 按鈕全展 + 成語庫 + 頭像
                 */}
-                <nav className="flex items-center gap-1.5 sm:gap-2">
+                <nav className="flex items-center gap-1.5 sm:gap-2 lg:gap-1.5 xl:gap-2">
 
                     {/* 教學：所有螢幕都顯示 */}
                     {onOpenGuide && (
@@ -142,7 +142,7 @@ const Header = ({
                             type="button"
                             onClick={onOpenGuide}
                             data-guide="help"
-                            className="inline-flex h-10 px-2.5 sm:px-3 b-ink sh-btn r-btn items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="app-nav-btn inline-flex h-10 px-2.5 sm:px-3 b-ink sh-btn r-btn items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             style={{ background: 'var(--sky-soft)', color: 'var(--ink)' }}
                             title="教學導覽"
                             aria-label="開啟教學導覽"
@@ -181,7 +181,7 @@ const Header = ({
                     </div>
 
                     {/* 桌面：Excel / 列印 / 統計 / API */}
-                    <div className="hidden lg:flex items-center gap-2">
+                    <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
                         <NavBtn
                             icon={<FileSpreadsheet size={15} strokeWidth={1.8} />}
                             color="sky"
@@ -230,7 +230,7 @@ const Header = ({
                             onClick={() => setIsMoreMenuOpen(v => !v)}
                             title="更多功能"
                             ariaLabel="更多功能"
-                            className={!hasApiKey ? 'animate-pulse' : ''}
+                            className={`app-nav-btn ${!hasApiKey ? 'animate-pulse' : ''}`}
                         >
                             <span className="hidden xl:inline">更多</span>
                         </Btn>
@@ -295,7 +295,7 @@ const Header = ({
                     {/* 成語庫 toggle（md+ 才顯示，< md 進 MobileTabBar） */}
                     <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="hidden md:inline-flex b-ink sh-btn r-btn h-10 px-2.5 sm:px-3 items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="app-nav-btn hidden md:inline-flex b-ink sh-btn r-btn h-10 px-2.5 sm:px-3 items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         style={{
                             background: isSidebarOpen ? 'var(--ink)' : 'var(--paper-2)',
                             color: isSidebarOpen ? 'var(--paper)' : 'var(--ink)',

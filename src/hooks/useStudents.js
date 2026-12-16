@@ -65,6 +65,18 @@ export const useStudents = (userId) => {
         return newStudents;
     }, []);
 
+    // 匯入學生（Excel）。先寫入新資料、成功後才刪舊的：中途失敗原本名單還在
+    const importStudents = useCallback(async (incoming, mode) => {
+        const oldIds = students.map(s => s.id);
+        const stamp = Date.now();
+        await studentService.addBatch(incoming.map((s, index) => ({ ...s, id: stamp + index })));
+
+        if (mode === 'replace' && oldIds.length > 0) {
+            await studentService.deleteBatch(oldIds);
+            setSelectedIds(new Set());
+        }
+    }, [students]);
+
     // 更新單一學生欄位
     const updateStudent = useCallback(async (id, field, value) => {
         // 先更新本地狀態（樂觀更新）
@@ -215,6 +227,7 @@ export const useStudents = (userId) => {
         isLoading,
         isSyncing,
         generateStudents,
+        importStudents,
         updateStudent,
         deleteStudent,
         deleteSelected,

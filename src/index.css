@@ -292,3 +292,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .guide-flash { animation: none; outline: 4px solid #F4B826; outline-offset: 4px; }
 }
+
+/* 頁首按鈕不可斷行（中文兩個字會被擠成直的）；1024～1279 寬放不下時縮內距 */
+.app-nav-btn {
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .app-nav-btn {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}

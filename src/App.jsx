@@ -17,6 +17,7 @@ import { useStudents } from './hooks/useStudents';
 import { useTheme } from './hooks/useTheme';
 import { useGuide } from './hooks/useGuide';
 import { guideTo, guideToSoon } from './utils/guide';
+import { withSeatNumbers } from './utils/studentData';
 
 // Components (核心元件 - 同步載入)
 import Header from './components/Header';
@@ -77,6 +78,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         selectedIds,
         isLoading,
         generateStudents,
+        importStudents,
         updateStudent,
         deleteStudent,
         deleteSelected,
@@ -160,11 +162,15 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         hasTag: null       // true: 有標籤, false: 無標籤, null: 不篩選
     });
 
+    // 顯示用名單（帶座號）：畫面、匯出、列印、報告都用這份
+    const displayStudents = useMemo(
+        () => withSeatNumbers(viewingUser ? viewingStudents : students),
+        [students, viewingStudents, viewingUser]
+    );
+
     // 計算篩選後的學生列表
     const filteredStudents = useMemo(() => {
-        const sourceStudents = viewingUser ? viewingStudents : students;
-
-        return sourceStudents.filter(student => {
+        return displayStudents.filter(student => {
             // 搜尋篩選
             if (searchQuery.trim()) {
                 const query = searchQuery.toLowerCase();
@@ -194,7 +200,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
             return true;
         });
-    }, [students, viewingStudents, viewingUser, searchQuery, searchFilters]);
+    }, [displayStudents, searchQuery, searchFilters]);
 
     // 從 Firebase 同步 API Key 到 localStorage（使用者隔離 + 共享 API Key 支援）
     useEffect(() => {
@@ -847,17 +853,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         }
     };
 
-    // 處理 Excel 匯入
+    // 處理 Excel 匯入（失敗時丟出錯誤，由匯入視窗顯示）
     const handleImportStudents = async (newStudents, mode) => {
-        if (mode === 'replace') {
-            // 取代模式：先清空再新增
-            await clearAllStudents();
-        }
-
-        // 批次新增學生
-        for (const student of newStudents) {
-            await addStudent(student.name, student.selectedTags, student.comment);
-        }
+        await importStudents(newStudents, mode);
+        guideToSoon('student-list');
     };
 
     // 全域搜尋 ref（給 ⌘K 用）
@@ -984,8 +983,8 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 <ImportExportModal
                     isOpen={isImportExportOpen}
                     onClose={() => setIsImportExportOpen(false)}
-                    students={viewingUser ? viewingStudents : students}
-                    onImport={viewingUser ? () => { } : handleImportStudents}
+                    students={displayStudents}
+                    onImport={viewingUser ? null : handleImportStudents}
                     currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
                 />
 
@@ -993,7 +992,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 <PrintModal
                     isOpen={isPrintModalOpen}
                     onClose={() => setIsPrintModalOpen(false)}
-                    students={viewingUser ? viewingStudents : students}
+                    students={displayStudents}
                     currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
                 />
 
@@ -1001,7 +1000,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 <DashboardModal
                     isOpen={isDashboardOpen}
                     onClose={() => setIsDashboardOpen(false)}
-                    students={viewingUser ? viewingStudents : students}
+                    students={displayStudents}
                     currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
                 />
 
@@ -1016,7 +1015,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 <SemesterReportModal
                     isOpen={isSemesterReportOpen}
                     onClose={() => setIsSemesterReportOpen(false)}
-                    students={viewingUser ? viewingStudents : students}
+                    students={displayStudents}
                     currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
                     currentUser={currentUser}
                 />

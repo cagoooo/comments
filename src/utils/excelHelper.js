@@ -58,7 +58,8 @@ export const guessColumnMapping = (headers) => {
     const mapping = {
         number: -1,  // 座號
         name: -1,    // 姓名
-        traits: -1,  // 特質
+        traits: -1,  // 特質標籤
+        manualTraits: -1, // 自訂特質
         comment: -1  // 評語
     };
 
@@ -72,6 +73,12 @@ export const guessColumnMapping = (headers) => {
     headers.forEach((header, index) => {
         if (!header) return;
         const lowerHeader = String(header).toLowerCase().trim();
+
+        // 「自訂特質」也含有「特質」兩個字，要先分出來，否則會蓋掉「特質標籤」
+        if (['自訂', '手動', '補充'].some(kw => lowerHeader.includes(kw))) {
+            mapping.manualTraits = index;
+            return;
+        }
 
         for (const [field, keywords] of Object.entries(patterns)) {
             if (keywords.some(kw => lowerHeader.includes(kw))) {

@@ -1,14 +1,22 @@
 /**
  * 下載輔助函數
- * 提供 TXT 與 CSV 格式的學生評語匯出功能
+ * 提供 TXT、CSV、XLSX 格式的學生評語匯出功能
  */
 
 /**
  * 下載學生評語資料
  * @param {Array} students - 學生資料陣列
- * @param {'txt'|'csv'} format - 下載格式
+ * @param {'txt'|'csv'|'xlsx'} format - 下載格式
  */
 export const downloadComments = (students, format) => {
+    // XLSX 是壓縮格式，不能用純文字改副檔名（Excel 會打不開），交給 SheetJS 產生
+    if (format === 'xlsx') {
+        const date = new Date().toLocaleDateString('zh-TW').replace(/\//g, '-');
+        import('./excelHelper').then(({ downloadExcel }) =>
+            downloadExcel(students, `學生評語_${date}`, { includeManualTraits: true }));
+        return;
+    }
+
     let content = "";
 
     if (format === 'csv') {
