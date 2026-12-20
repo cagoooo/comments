@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift } from 'lucide-react';
 import { settingsService } from '../firebase';
-import { fetchSharedKeyStatus } from '../utils/cloudFunctionsApi';
-import { sendPrompt, setSharedKeyMode } from '../utils/geminiApi';
+import { fetchSharedKeyStatus, reportKeyTest } from '../utils/cloudFunctionsApi';
+import { sendPrompt, setSharedKeyMode, toErrorCode } from '../utils/geminiApi';
+import { describeGeminiError } from '../utils/geminiErrorHints';
 import ModalShell from './ui/ModalShell';
 import { Btn } from './atoms';
 
@@ -18,6 +19,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     const [isTesting, setIsTesting] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [testResult, setTestResult] = useState(null);
+    const [testCode, setTestCode] = useState('');
     const [savedKey, setSavedKey] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [hasSharedAccess, setHasSharedAccess] = useState(false);
@@ -50,18 +52,77 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
         return () => { cancelled = true; };
     }, [isOpen, currentUser]);
 
+    /**
+     * 實際問一次 Gemini 看金鑰能不能用 → { result, code }
+     * result: success | quota | network | error；code: 例如 400:API_KEY_INVALID
+     */
+    const checkKey = async (key) => {
+        const testPrompt = '回答「測試成功」這四個字';
+        try {
+            if (hasSharedAccess) {
+                // 共享金鑰：請後端代為測試（後端自己記錄）
+                const r = await sendPrompt(testPrompt, { maxOutputTokens: 10 });
+                return { result: r.ok ? 'success' : r.status === 429 ? 'quota' : 'error', code: '' };
+            }
+            // 自己的金鑰：直接測（金鑰放標頭，不放網址）
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: testPrompt }] }],
+                    generationConfig: { maxOutputTokens: 10 },
+                }),
+            });
+            if (res.ok) return { result: 'success', code: '' };
+            const data = await res.json().catch(() => ({}));
+            return { result: res.status === 429 ? 'quota' : 'error', code: toErrorCode(res.status, data) };
+        } catch (error) {
+            console.error('API 測試失敗:', error);
+            return { result: 'network', code: 'network' };
+        }
+    };
+
+    const storeKey = async (key) => {
+        await settingsService.save({ apiKey: key });
+        setSavedKey(key);
+        localStorage.setItem('gemini_api_key', key);
+    };
+
+    /**
+     * 測試（必要時一起儲存）：
+     * - 成功 → 儲存
+     * - 金鑰錯誤／額度用完 → 不儲存，告訴老師原因
+     * - 網路失敗 → 無法確認，按「儲存」時仍先存起來（學校網路可能擋 Google）
+     * 自己金鑰的測試結果都回報給後端，管理員才知道誰卡在設定金鑰
+     */
+    const runCheck = async ({ saveOnNetworkError }) => {
+        const key = apiKey.trim();
+        if (!hasSharedAccess && !key) {
+            setTestResult('error');
+            setTestCode('');
+            return;
+        }
+        const { result, code } = await checkKey(key);
+        setTestResult(result);
+        setTestCode(code);
+        if (!hasSharedAccess) {
+            reportKeyTest(result === 'success', code || undefined);
+            if (result === 'success' || (result === 'network' && saveOnNetworkError)) {
+                try {
+                    await storeKey(key);
+                } catch (error) {
+                    console.error('儲存 API Key 失敗:', error);
+                    alert('儲存失敗，請稍後再試');
+                }
+            }
+        }
+    };
+
     const handleSave = async () => {
         if (!apiKey.trim() || hasSharedAccess) return;
         setIsSaving(true);
-        try {
-            await settingsService.save({ apiKey: apiKey.trim() });
-            setSavedKey(apiKey.trim());
-            setTestResult(null);
-            localStorage.setItem('gemini_api_key', apiKey.trim());
-        } catch (error) {
-            console.error('儲存 API Key 失敗:', error);
-            alert('儲存失敗，請稍後再試');
-        }
+        setTestResult(null);
+        await runCheck({ saveOnNetworkError: true });
         setIsSaving(false);
     };
 
@@ -82,46 +143,9 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     };
 
     const handleTest = async () => {
-        if (!hasSharedAccess && !apiKey.trim()) {
-            setTestResult('error');
-            return;
-        }
         setIsTesting(true);
         setTestResult(null);
-        try {
-            const testPrompt = '回答「測試成功」這四個字';
-            let response;
-            if (hasSharedAccess) {
-                // 共享金鑰：請後端代為測試
-                response = await sendPrompt(testPrompt, { maxOutputTokens: 10 });
-            } else {
-                // 自己的金鑰：直接測（金鑰放標頭，不放網址）
-                const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey.trim() },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: testPrompt }] }],
-                        generationConfig: { maxOutputTokens: 10 },
-                    }),
-                });
-                response = { ok: res.ok, status: res.status };
-            }
-            if (response.ok) {
-                setTestResult('success');
-                if (!hasSharedAccess) {
-                    await settingsService.save({ apiKey: apiKey.trim() });
-                    setSavedKey(apiKey.trim());
-                    localStorage.setItem('gemini_api_key', apiKey.trim());
-                }
-            } else if (response.status === 429) {
-                setTestResult('quota');
-            } else {
-                setTestResult('error');
-            }
-        } catch (error) {
-            console.error('API 測試失敗:', error);
-            setTestResult('network');
-        }
+        await runCheck({ saveOnNetworkError: false });
         setIsTesting(false);
     };
 
@@ -320,29 +344,27 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 {testResult === 'success' ? (
                                     <>
                                         <CheckCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--mint)' }} />
-                                        <span>連線測試成功！{hasSharedAccess ? '共享 Key 運作正常' : 'Key 已自動儲存'} ✨</span>
+                                        <span>連線測試成功！{hasSharedAccess ? '共享 Key 運作正常' : 'Key 已檢查並儲存'} ✨</span>
                                     </>
-                                ) : testResult === 'quota' ? (
-                                    <>
-                                        <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--peach)' }} />
-                                        <div>
-                                            <div>免費額度已用完</div>
-                                            <div className="text-[11px] font-normal mt-0.5 text-[var(--ink-soft)]">
-                                                請明天再試或用其他 Google 帳號申請新 Key
+                                ) : (() => {
+                                    const hint = describeGeminiError(testCode || (testResult === 'quota' ? '429' : testResult === 'network' ? 'network' : ''));
+                                    const savedAnyway = testResult === 'network' && isSaving === false && savedKey === apiKey.trim() && !hasSharedAccess;
+                                    return (
+                                        <>
+                                            <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: testResult === 'quota' ? 'var(--peach)' : 'var(--coral)' }} />
+                                            <div>
+                                                <div>{hint.title}{testResult !== 'network' && !hasSharedAccess ? '，這把金鑰沒有儲存' : ''}</div>
+                                                <div className="text-[11px] font-normal mt-0.5 text-[var(--ink-soft)]">
+                                                    {hint.tip}
+                                                    {savedAnyway ? '（目前無法確認金鑰，已先幫你存起來）' : ''}
+                                                </div>
+                                                {testCode && testCode !== 'network' && (
+                                                    <div className="text-[10px] font-mono font-normal mt-1 text-[var(--ink-soft)]">錯誤代碼：{testCode}</div>
+                                                )}
                                             </div>
-                                        </div>
-                                    </>
-                                ) : testResult === 'network' ? (
-                                    <>
-                                        <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--coral)' }} />
-                                        <span>網路連線失敗，請檢查網路狀態</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--coral)' }} />
-                                        <span>連線失敗，請檢查 API Key 是否正確</span>
-                                    </>
-                                )}
+                                        </>
+                                    );
+                                })()}
                             </div>
                         )}
 
@@ -370,7 +392,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         ? <Loader2 size={15} strokeWidth={1.8} className="animate-spin" />
                                         : null}
                                 >
-                                    {isSaving ? '儲存中…' : '💾 儲存'}
+                                    {isSaving ? '檢查中…' : '💾 檢查並儲存'}
                                 </Btn>
                             )}
                         </div>

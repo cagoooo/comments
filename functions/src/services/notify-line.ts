@@ -467,7 +467,7 @@ export async function notifyApiError(params: {
  * 每日使用量彙整報告
  *
  * 把當日 usage 統計用 Flex Message 推給管理員。
- * 由 dailyUsageReport Cloud Scheduler 每日 21:00 (Asia/Taipei) 觸發。
+ * 由 dailyUsageReport Cloud Scheduler 每日 07:30 (Asia/Taipei) 觸發，報告昨天一整天。
  */
 export async function notifyDailyReport(params: {
     dateLabel: string;          // 例：'5/18'
@@ -480,7 +480,8 @@ export async function notifyDailyReport(params: {
     newTeacherCount?: number;
     failReasons?: Record<string, number>;
     failCodes?: Record<string, number>;
-    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; mainReason?: string; mainCode?: string }>;
+    keyTestFailed?: number;   // 在「API 設定」按測試／儲存時失敗的次數（不算在評語生成裡）
+    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; keyTestOnly?: boolean; mainReason?: string; mainCode?: string }>;
 }): Promise<void> {
     const successRate = params.totalApiCalls > 0
         ? Math.round((params.successCount / params.totalApiCalls) * 100)
@@ -513,11 +514,16 @@ export async function notifyDailyReport(params: {
         if (codes) fields.push({ icon: '🔎', label: '錯誤代碼', value: codes });
     }
 
+    if (params.keyTestFailed && params.keyTestFailed > 0) {
+        fields.push({ icon: '🔑', label: '金鑰設定失敗', value: `${params.keyTestFailed} 次（在 API 設定測試金鑰時）` });
+    }
+
     const stuck = params.stuckTeachers || [];
     if (stuck.length > 0) {
         const list = stuck.slice(0, 3).map(t => {
             const tag = [
                 t.isNewToday ? '新老師' : '',
+                t.keyTestOnly ? '卡在設定金鑰' : '',
                 t.mainCode && t.mainCode !== 'unknown' ? t.mainCode : (t.mainReason ? failReasonZh(t.mainReason) : ''),
             ].filter(Boolean).join('·');
             return `${t.displayName} ${t.failedCount} 次${tag ? `（${tag}）` : ''}`;
@@ -534,21 +540,21 @@ export async function notifyDailyReport(params: {
     }
 
     // 失敗率 ≥ 20% 升級為 warning 狀態（深橘色 header）讓管理員容易注意到
-    const status: CardStatus = (params.totalApiCalls > 0 && params.failedCount / params.totalApiCalls >= 0.2)
+    const status: CardStatus = ((params.totalApiCalls > 0 && params.failedCount / params.totalApiCalls >= 0.2) || stuck.length > 0)
         ? 'warning'
         : 'success';
 
     // 失敗全部集中在「整天都沒成功」的老師身上 → 是個人設定問題，不是系統壞掉
     const allFromStuck = params.failedCount > 0 && stuck.reduce((s, t) => s + t.failedCount, 0) === params.failedCount;
-    const footerNote = params.totalApiCalls === 0
-        ? '今日無人使用 API'
+    const footerNote = params.totalApiCalls === 0 && stuck.length === 0
+        ? '當天無人使用 API'
         : allFromStuck && params.successCount > 0
             ? '失敗都集中在上面的老師，其他人正常，系統沒有壞'
             : undefined;
 
     await notifyAdminCard({
         status,
-        title: `${params.dateLabel} 使用日報`,
+        title: `${params.dateLabel} 使用日報（全天）`,
         appName: APP_NAME,
         fields,
         footerNote
@@ -556,7 +562,7 @@ export async function notifyDailyReport(params: {
 }
 
 /** 常見 Gemini 錯誤代碼的白話說明（管理員看卡片就知道要請老師做什麼） */
-function errorCodeHint(code: string): string {
+export function errorCodeHint(code: string): string {
     if (code.includes('API_KEY_INVALID')) return '金鑰打錯或已刪除';
     if (code.includes('API_KEY_SERVICE_BLOCKED') || code.includes('SERVICE_DISABLED')) return '金鑰的專案沒開 Gemini';
     if (code.includes('API_KEY_HTTP_REFERRER_BLOCKED')) return '金鑰有網域限制';

@@ -2,8 +2,18 @@ import { Response } from 'express';
 import * as admin from 'firebase-admin';
 import { AuthenticatedRequest, ApiResponse } from '../types';
 import { getUsageStats } from '../services/quota';
+import { taipeiDateKey, taipeiYearMonth, shiftDateKey } from '../utils/dateKey';
 
 const getDb = () => admin.firestore();
+
+/** 把 { 代碼: 次數 } 累加進 target（忽略非數字） */
+const addCounts = (target: Record<string, number>, source: unknown): void => {
+    if (!source || typeof source !== 'object') return;
+    for (const [k, v] of Object.entries(source as Record<string, unknown>)) {
+        const n = Number(v) || 0;
+        if (n > 0) target[k] = (target[k] || 0) + n;
+    }
+};
 
 /**
  * 使用量查詢控制器（今日 + 本月配額）
@@ -67,13 +77,8 @@ export const handleGetUsageHistory = async (
     try {
         const db = getDb();
 
-        const today = new Date();
-        const startDate = new Date(today);
-        startDate.setDate(today.getDate() - (days - 1));
-
-        const fmt = (d: Date) => d.toISOString().split('T')[0];
-        const startKey = fmt(startDate);
-        const endKey = fmt(today);
+        const endKey = taipeiDateKey();
+        const startKey = shiftDateKey(endKey, -(days - 1));
 
         const snap = await db
             .collection(`users/${userId}/usage`)
@@ -82,6 +87,7 @@ export const handleGetUsageHistory = async (
             .get();
 
         const map = new Map<string, { apiCalls: number; successCount: number; failedCount: number }>();
+        const failCodes: Record<string, number> = {};
         snap.forEach(doc => {
             const d = doc.data();
             map.set(doc.id, {
@@ -89,6 +95,8 @@ export const handleGetUsageHistory = async (
                 successCount: d.successCount || 0,
                 failedCount: d.failedCount || 0
             });
+            addCounts(failCodes, d.failCodes);
+            addCounts(failCodes, d.keyTestCodes);
         });
 
         // 補齊缺失的日期為 0
@@ -100,9 +108,7 @@ export const handleGetUsageHistory = async (
         }> = [];
 
         for (let i = 0; i < days; i++) {
-            const d = new Date(startDate);
-            d.setDate(startDate.getDate() + i);
-            const key = fmt(d);
+            const key = shiftDateKey(startKey, i);
             const existing = map.get(key) || { apiCalls: 0, successCount: 0, failedCount: 0 };
             history.push({ date: key, ...existing });
         }
@@ -124,6 +130,7 @@ export const handleGetUsageHistory = async (
                 days,
                 history,
                 totals,
+                failCodes,
                 lastUpdated: new Date().toISOString()
             }
         } as ApiResponse);
@@ -167,8 +174,7 @@ export const handleGetAdminUsage = async (
         }
 
         // 本月日期範圍
-        const now = new Date();
-        const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const yearMonth = taipeiYearMonth();
         const startKey = `${yearMonth}-01`;
         const endKey = `${yearMonth}-31`;
 
@@ -187,6 +193,9 @@ export const handleGetAdminUsage = async (
             monthlyApiCalls: number;
             monthlySuccess: number;
             monthlyFailed: number;
+            monthlyKeyTestFailed: number;
+            failCodes: Record<string, number>;
+            lastFailAt: string | null;
         }> = [];
 
         // 並行抓每位教師的本月 usage
@@ -204,12 +213,21 @@ export const handleGetAdminUsage = async (
                 let monthlyApiCalls = 0;
                 let monthlySuccess = 0;
                 let monthlyFailed = 0;
+                let monthlyKeyTestFailed = 0;
+                let lastFailAt: string | null = null;
+                const failCodes: Record<string, number> = {};
 
                 usageSnap.forEach(doc => {
                     const d = doc.data();
                     monthlyApiCalls += d.apiCalls || 0;
                     monthlySuccess += d.successCount || 0;
                     monthlyFailed += d.failedCount || 0;
+                    monthlyKeyTestFailed += d.keyTestFailed || 0;
+                    addCounts(failCodes, d.failCodes);
+                    addCounts(failCodes, d.keyTestCodes);
+                    if ((d.failedCount || 0) + (d.keyTestFailed || 0) > 0 && (!lastFailAt || doc.id > lastFailAt)) {
+                        lastFailAt = doc.id;
+                    }
                 });
 
                 teachers.push({
@@ -220,7 +238,10 @@ export const handleGetAdminUsage = async (
                     role: userData.role || 'teacher',
                     monthlyApiCalls,
                     monthlySuccess,
-                    monthlyFailed
+                    monthlyFailed,
+                    monthlyKeyTestFailed,
+                    failCodes,
+                    lastFailAt
                 });
             })
         );

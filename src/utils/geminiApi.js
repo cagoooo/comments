@@ -36,7 +36,7 @@ export const hasApiKey = () => {
  * 把 Google 回的錯誤整理成一個短代碼，例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED
  * 只取狀態碼與英文原因代號，不含金鑰或錯誤全文
  */
-const toErrorCode = (status, errorData) => {
+export const toErrorCode = (status, errorData) => {
     const err = errorData?.error || {};
     const reason = err.details?.find(d => d['@type']?.includes('ErrorInfo'))?.reason || err.status || '';
     const clean = String(reason).toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40);

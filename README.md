@@ -2,7 +2,7 @@
 
 > 🎓 專為教師設計的學生評語智慧生成工具，讓撰寫評語變得輕鬆又高效！
 
-[![Version](https://img.shields.io/badge/version-2.18.2-blue.svg)](https://github.com/cagoooo/comments)
+[![Version](https://img.shields.io/badge/version-2.19.0-blue.svg)](https://github.com/cagoooo/comments)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.7-orange.svg)](https://firebase.google.com/)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-brightgreen.svg)](https://ai.google.dev/)
@@ -118,6 +118,7 @@ h:\comments\
 
 | 版本 | 日期 | 主要更新 |
 |------|------|----------|
+| v2.19.0 | 2026-12-20 | 🕘 使用紀錄改用台灣時間換日，日報改為每天早上 07:30 報告昨天一整天（以前晚上 9 點到隔天早上 8 點的使用不會出現在日報）；🔑 API 設定按儲存會先檢查金鑰，失敗不儲存並說明原因與錯誤代碼，測試結果也會記錄；🆘 老師同一天卡住 5 次（金鑰無效／額度用完／金鑰測試失敗）立即通知管理員；📊 使用儀表板顯示失敗原因與「需要關心的老師」 |
 | v2.18.2 | 2026-12-20 | 🔎 使用量多記 Google 回的原始錯誤代碼（例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED），自己的金鑰與共享金鑰都有；每日報告顯示前三名錯誤代碼與白話說明，卡住的老師旁邊標出主要錯誤代碼 |
 | v2.18.1 | 2026-12-20 | 🩺 批次產生遇到金鑰無效或額度用完會立刻停下，不再整班白跑，失敗時保留原本評語；使用量會記錄失敗原因，每日報告顯示失敗原因、今日新老師與「整天都沒成功」的老師，最高使用改以成功次數排名 |
 | v2.18.0 | 2026-12-16 | 🔐 被授權的老師改由後端代為呼叫 Gemini，共享金鑰不再下載到老師的瀏覽器；資料庫規則改為只有管理員能讀共享設定；共享模式每日上限 100 次 |

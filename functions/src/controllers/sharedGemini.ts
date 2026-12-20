@@ -1,5 +1,7 @@
 import { Response } from 'express';
 import * as admin from 'firebase-admin';
+import { taipeiDateKey } from '../utils/dateKey';
+import { maybeAlertStuckTeacher } from '../services/stuckAlert';
 import { AuthenticatedRequest } from '../types';
 import { checkQuota } from '../services/quota';
 
@@ -43,7 +45,7 @@ const toErrorCode = (status: number, data: GeminiErrorBody): string => {
 
 const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'other', code = 'unknown'): Promise<void> => {
     try {
-        const today = new Date().toISOString().split('T')[0];
+        const today = taipeiDateKey();
         const { increment, serverTimestamp } = admin.firestore.FieldValue;
         await admin.firestore().doc(`users/${userId}/usage/${today}`).set({
             apiCalls: increment(1),
@@ -52,6 +54,7 @@ const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'ot
             ...(!ok && { failReasons: { [reason]: increment(1) }, failCodes: { [code]: increment(1) } }),
             updatedAt: serverTimestamp(),
         }, { merge: true });
+        if (!ok) await maybeAlertStuckTeacher(userId);
     } catch (error) {
         console.error('[共享金鑰] 記錄使用量失敗:', error);
     }

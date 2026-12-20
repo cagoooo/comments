@@ -4,6 +4,7 @@ import { generateComment } from '../services/gemini';
 import { checkQuota } from '../services/quota';
 import { notifyApiError } from '../services/notify-line';
 import * as admin from 'firebase-admin';
+import { taipeiDateKey } from '../utils/dateKey';
 
 /**
  * 取得 Firestore 實例（懶載入）
@@ -15,7 +16,7 @@ const getDb = () => admin.firestore();
  */
 const recordUsage = async (userId: string, success: boolean): Promise<void> => {
     const db = getDb();
-    const today = new Date().toISOString().split('T')[0];
+    const today = taipeiDateKey();
     const usageRef = db.doc(`users/${userId}/usage/${today}`);
 
     await db.runTransaction(async (transaction) => {

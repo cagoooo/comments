@@ -237,6 +237,26 @@ export const reportGeminiUsage = (ok, reason, code) => {
     if (!usageTimer) usageTimer = setTimeout(flushUsage, USAGE_FLUSH_DELAY);
 };
 
+/**
+ * 回報一次「API 設定」裡的金鑰測試結果（不算進評語生成次數）
+ * 讓管理員知道誰卡在設定金鑰這一步；失敗達一定次數後端會即時通知管理員
+ * @param {boolean} ok
+ * @param {string} [code] - 錯誤代碼，例如 400:API_KEY_INVALID
+ */
+export const reportKeyTest = async (ok, code) => {
+    try {
+        const headers = await buildHeaders({ 'Content-Type': 'application/json' });
+        await fetch(`${getApiBaseUrl()}/usage/record`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ success: 0, failed: 0, keyTest: { ok, ...(code && { code }) } }),
+            keepalive: true,
+        });
+    } catch (error) {
+        console.warn('金鑰測試結果回報失敗（不影響設定）:', error);
+    }
+};
+
 if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') flushUsage();

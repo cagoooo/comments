@@ -3,6 +3,18 @@ import { Activity, TrendingUp, PieChart as PieIcon, Users, RefreshCw, AlertCircl
 import ModalShell from './ui/ModalShell';
 import { Card, KPI, Btn, Chip } from './atoms';
 import { fetchUsageQuota, fetchUsageHistory, fetchAdminUsage } from '../utils/cloudFunctionsApi';
+import { describeGeminiError } from '../utils/geminiErrorHints';
+
+/** { 代碼: 次數 } → 依次數排好的前三名 [[代碼, 次數], …] */
+const topCodes = (codes) => Object.entries(codes || {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+
+/** 本月有失敗（含金鑰設定失敗）的老師，失敗多的排前面 */
+const troubledTeachers = (teachers = []) => teachers
+    .filter(t => (t.monthlyFailed || 0) + (t.monthlyKeyTestFailed || 0) > 0)
+    .sort((a, b) => ((b.monthlyFailed || 0) + (b.monthlyKeyTestFailed || 0)) - ((a.monthlyFailed || 0) + (a.monthlyKeyTestFailed || 0)));
 
 /**
  * 使用量儀表板 — 顯示 Cloud Functions 後端記錄的 API 呼叫量。
@@ -299,6 +311,27 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                         活躍日平均 {stats.avgPerActiveDay} 次
                                     </Chip>
                                 </div>
+
+                                {/* 失敗原因（v2.18.2 起才有錯誤代碼） */}
+                                {topCodes(history.failCodes).length > 0 && (
+                                    <div className="mt-3 b-soft r-card p-3 bg-[var(--paper-2)]">
+                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                            失敗原因
+                                        </div>
+                                        <ul className="space-y-1.5 text-[12px]">
+                                            {topCodes(history.failCodes).map(([code, n]) => {
+                                                const hint = describeGeminiError(code);
+                                                return (
+                                                    <li key={code}>
+                                                        <span className="font-bold">{hint.title}</span>
+                                                        <span className="text-[var(--ink-soft)]"> ×{n}</span>
+                                                        <div className="text-[11px] text-[var(--ink-soft)]">{hint.tip}</div>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                )}
                             </>
                         ) : (
                             <div className="text-center py-8 text-[var(--ink-soft)]">
@@ -352,6 +385,52 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                         ) : (
                             <div className="text-[12px] text-[var(--ink-soft)] py-3">
                                 本月還沒有教師使用 API。
+                            </div>
+                        )}
+
+                        {/* 需要關心的老師：本月有失敗（含金鑰設定失敗），依失敗多寡排序 */}
+                        {troubledTeachers(adminData.teachers).length > 0 && (
+                            <div className="b-soft r-card p-3 bg-white/60 mt-3">
+                                <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                    需要關心的老師（本月有失敗）
+                                </div>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-[12px] min-w-[480px]">
+                                        <thead>
+                                            <tr className="text-left text-[var(--ink-soft)]">
+                                                <th className="py-1 pr-2 font-bold">老師</th>
+                                                <th className="py-1 pr-2 font-bold">成功／失敗</th>
+                                                <th className="py-1 pr-2 font-bold">主要原因</th>
+                                                <th className="py-1 font-bold">最近失敗</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {troubledTeachers(adminData.teachers).slice(0, 15).map((t) => {
+                                                const [code] = topCodes(t.failCodes)[0] || [];
+                                                const hint = code ? describeGeminiError(code) : null;
+                                                const failed = (t.monthlyFailed || 0) + (t.monthlyKeyTestFailed || 0);
+                                                return (
+                                                    <tr key={t.uid} className="border-t border-[var(--ink)]/10 align-top">
+                                                        <td className="py-1.5 pr-2 font-bold">
+                                                            {t.displayName}
+                                                            {t.monthlySuccess === 0 && <span className="ml-1 text-[10px] text-[var(--coral)]">🆘 從沒成功</span>}
+                                                        </td>
+                                                        <td className="py-1.5 pr-2 font-mono">{t.monthlySuccess}／{failed}</td>
+                                                        <td className="py-1.5 pr-2">
+                                                            {hint ? (
+                                                                <>
+                                                                    <div>{hint.title}</div>
+                                                                    <div className="text-[10px] font-mono text-[var(--ink-soft)]">{code}</div>
+                                                                </>
+                                                            ) : <span className="text-[var(--ink-soft)]">未分類（舊紀錄）</span>}
+                                                        </td>
+                                                        <td className="py-1.5 font-mono">{t.lastFailAt ? t.lastFailAt.slice(5).replace('-', '/') : '—'}</td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         )}
                     </Card>

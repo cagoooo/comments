@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import { taipeiDateKey, taipeiYearMonth } from '../utils/dateKey';
 
 /**
  * 配額設定
@@ -31,7 +32,7 @@ const getUserRole = async (userId: string): Promise<string> => {
  */
 export const getDailyUsage = async (userId: string): Promise<number> => {
     const db = getDb();
-    const today = new Date().toISOString().split('T')[0];
+    const today = taipeiDateKey();
     const usageDoc = await db.doc(`users/${userId}/usage/${today}`).get();
     return usageDoc.data()?.apiCalls || 0;
 };
@@ -41,8 +42,7 @@ export const getDailyUsage = async (userId: string): Promise<number> => {
  */
 export const getMonthlyUsage = async (userId: string): Promise<number> => {
     const db = getDb();
-    const now = new Date();
-    const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const yearMonth = taipeiYearMonth();
 
     // 查詢本月所有日期的使用量
     const usageSnapshot = await db

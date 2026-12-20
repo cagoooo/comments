@@ -4,6 +4,7 @@ import { generateComment } from '../services/gemini';
 import { checkQuota } from '../services/quota';
 import { notifyApiError } from '../services/notify-line';
 import * as admin from 'firebase-admin';
+import { taipeiDateKey } from '../utils/dateKey';
 
 /**
  * 取得 Firestore 實例（懶載入）
@@ -141,7 +142,7 @@ const processBatchJob = async (
 ): Promise<void> => {
     const db = getDb();
     const jobRef = db.doc(`batchJobs/${jobId}`);
-    const today = new Date().toISOString().split('T')[0];
+    const today = taipeiDateKey();
     const usageRef = db.doc(`users/${userId}/usage/${today}`);
 
     let completedCount = 0;
