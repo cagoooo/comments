@@ -29,7 +29,19 @@ const getSharedKey = async (): Promise<string> => {
 
 type FailReason = 'key' | 'quota' | 'network' | 'other';
 
-const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'other'): Promise<void> => {
+type GeminiErrorBody = {
+    error?: { status?: string; details?: Array<{ '@type'?: string; reason?: string; retryDelay?: string }> };
+};
+
+/** 把 Google 回的錯誤整理成短代碼，例如 400:API_KEY_INVALID（不含金鑰或全文） */
+const toErrorCode = (status: number, data: GeminiErrorBody): string => {
+    const err = data.error || {};
+    const reason = err.details?.find((d) => d['@type']?.includes('ErrorInfo'))?.reason || err.status || '';
+    const clean = String(reason).toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40);
+    return clean ? `${status}:${clean}` : String(status);
+};
+
+const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'other', code = 'unknown'): Promise<void> => {
     try {
         const today = new Date().toISOString().split('T')[0];
         const { increment, serverTimestamp } = admin.firestore.FieldValue;
@@ -37,7 +49,7 @@ const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'ot
             apiCalls: increment(1),
             successCount: increment(ok ? 1 : 0),
             failedCount: increment(ok ? 0 : 1),
-            ...(!ok && { failReasons: { [reason]: increment(1) } }),
+            ...(!ok && { failReasons: { [reason]: increment(1) }, failCodes: { [code]: increment(1) } }),
             updatedAt: serverTimestamp(),
         }, { merge: true });
     } catch (error) {
@@ -121,11 +133,10 @@ export const handleSharedGenerate = async (req: AuthenticatedRequest, res: Respo
         if (!response.ok) {
             const reason: FailReason = response.status === 429 ? 'quota'
                 : [400, 401, 403].includes(response.status) ? 'key' : 'other';
-            await recordUsage(uid, false, reason);
+            const data = await response.json().catch(() => ({})) as GeminiErrorBody;
+            const errorCode = toErrorCode(response.status, data);
+            await recordUsage(uid, false, reason, errorCode);
             if (response.status === 429) {
-                const data = await response.json().catch(() => ({})) as {
-                    error?: { details?: Array<{ '@type'?: string; retryDelay?: string }> };
-                };
                 const retryDelay = data.error?.details?.find((d) => d['@type']?.includes('RetryInfo'))?.retryDelay;
                 fail(res, 429, 'gemini_rate_limited', '共享金鑰的額度暫時用完了，請稍後再試', {
                     retryAfterSeconds: retryDelay ? parseInt(retryDelay, 10) || null : null,
@@ -133,21 +144,21 @@ export const handleSharedGenerate = async (req: AuthenticatedRequest, res: Respo
                 return;
             }
             if (response.status === 400 || response.status === 401 || response.status === 403) {
-                console.error('[共享金鑰] Gemini 拒絕共享金鑰，狀態碼', response.status);
+                console.error('[共享金鑰] Gemini 拒絕共享金鑰，錯誤代碼', errorCode);
                 fail(res, 502, 'shared_key_rejected', '共享金鑰目前無法使用，請聯絡管理員');
                 return;
             }
-            console.error('[共享金鑰] Gemini 回應錯誤，狀態碼', response.status);
+            console.error('[共享金鑰] Gemini 回應錯誤，錯誤代碼', errorCode);
             fail(res, 502, 'gemini_error', `AI 服務暫時出錯（${response.status}），請稍後再試`);
             return;
         }
 
         const data = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        await recordUsage(uid, Boolean(text));
+        await recordUsage(uid, Boolean(text), 'other', 'empty');
         res.json({ success: true, data: { text } });
     } catch (error) {
-        await recordUsage(uid, false, 'network');
+        await recordUsage(uid, false, 'network', 'network');
         const aborted = error instanceof Error && error.name === 'AbortError';
         console.error('[共享金鑰] 呼叫 Gemini 失敗:', aborted ? '逾時' : error);
         fail(res, 504, aborted ? 'timeout' : 'network', 'AI 服務連線逾時，請稍後再試');

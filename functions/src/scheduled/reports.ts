@@ -69,6 +69,7 @@ export const dailyUsageReport = onSchedule(
                         successCount: d.successCount || 0,
                         failedCount: d.failedCount || 0,
                         failReasons: (d.failReasons || {}) as Record<string, number>,
+                        failCodes: (d.failCodes || {}) as Record<string, number>,
                         // 今天才註冊的新老師（全部失敗多半是金鑰還沒設好）
                         isNewToday: createdAt ? createdAt.toISOString().split('T')[0] === todayKey : false,
                     };
@@ -91,6 +92,16 @@ export const dailyUsageReport = onSchedule(
                 }
                 if (u.failedCount > known) failReasons.unknown = (failReasons.unknown || 0) + (u.failedCount - known);
             }
+
+            // Google 回的錯誤代碼加總（v2.18.2 起才有）
+            const failCodes: Record<string, number> = {};
+            for (const u of activeTeachers) {
+                for (const [k, n] of Object.entries(u.failCodes)) {
+                    failCodes[k] = (failCodes[k] || 0) + (Number(n) || 0);
+                }
+            }
+            const topEntry = (m: Record<string, number>) =>
+                Object.entries(m).sort((a, b) => b[1] - a[1])[0]?.[0];
 
             // 一整天都沒成功過的老師（卡住了，管理員可能要主動關心）
             const stuckTeachers = activeTeachers
@@ -115,6 +126,7 @@ export const dailyUsageReport = onSchedule(
                 totalFailedCount: totalFailed,
                 newTeacherCount,
                 failReasons,
+                failCodes,
                 topUser: topUser ? {
                     userId: topUser.userId,
                     displayName: topUser.displayName,
@@ -128,6 +140,7 @@ export const dailyUsageReport = onSchedule(
                     successCount: u.successCount,
                     failedCount: u.failedCount,
                     failReasons: u.failReasons,
+                    failCodes: u.failCodes,
                     isNewToday: u.isNewToday
                 }))
             });
@@ -149,11 +162,13 @@ export const dailyUsageReport = onSchedule(
                 totalTeachers: usersSnapshot.size,
                 newTeacherCount,
                 failReasons,
+                failCodes,
                 stuckTeachers: stuckTeachers.map(u => ({
                     displayName: u.displayName,
                     failedCount: u.failedCount,
                     isNewToday: u.isNewToday,
-                    mainReason: Object.entries(u.failReasons).sort((a, b) => b[1] - a[1])[0]?.[0]
+                    mainReason: topEntry(u.failReasons),
+                    mainCode: topEntry(u.failCodes)
                 }))
             });
 

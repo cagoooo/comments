@@ -8,6 +8,9 @@ const MAX_PER_REQUEST = 100;
 /** 失敗原因分類：key 金鑰無效、quota 額度用完、network 連線逾時、other 其他 */
 export const FAIL_REASONS = ['key', 'quota', 'network', 'other'] as const;
 
+/** 錯誤代碼格式：400、400:API_KEY_INVALID、network、empty、unknown */
+const ERROR_CODE_PATTERN = /^(\d{3}(:[A-Z_]{1,40})?|network|empty|unknown|other)$/;
+
 const toCount = (value: unknown): number | null => {
     const n = Number(value ?? 0);
     return Number.isInteger(n) && n >= 0 && n <= MAX_PER_REQUEST ? n : null;
@@ -30,7 +33,7 @@ export const handleRecordUsage = async (
         return;
     }
 
-    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown; reasons?: unknown };
+    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown; reasons?: unknown; codes?: unknown };
     const success = toCount(body.success);
     const failed = toCount(body.failed);
     if (success === null || failed === null || success + failed === 0) {
@@ -52,6 +55,19 @@ export const handleRecordUsage = async (
         }
     }
 
+    // Google 回的錯誤代碼（選填）：只收「三位數狀態碼[:英文原因代號]」或幾個固定字，最多 5 種
+    const failCodes: Record<string, admin.firestore.FieldValue> = {};
+    if (body.codes && typeof body.codes === 'object') {
+        let total = 0;
+        for (const [code, value] of Object.entries(body.codes as Record<string, unknown>).slice(0, 5)) {
+            const n = toCount(value);
+            if (n && total + n <= failed && ERROR_CODE_PATTERN.test(code)) {
+                failCodes[code] = increment(n);
+                total += n;
+            }
+        }
+    }
+
     try {
         const today = new Date().toISOString().split('T')[0];
         await admin.firestore().doc(`users/${userId}/usage/${today}`).set({
@@ -59,6 +75,7 @@ export const handleRecordUsage = async (
             successCount: increment(success),
             failedCount: increment(failed),
             ...(Object.keys(failReasons).length > 0 && { failReasons }),
+            ...(Object.keys(failCodes).length > 0 && { failCodes }),
             updatedAt: serverTimestamp()
         }, { merge: true });
 

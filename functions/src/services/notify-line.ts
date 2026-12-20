@@ -479,7 +479,8 @@ export async function notifyDailyReport(params: {
     totalTeachers: number;
     newTeacherCount?: number;
     failReasons?: Record<string, number>;
-    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; mainReason?: string }>;
+    failCodes?: Record<string, number>;
+    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; mainReason?: string; mainCode?: string }>;
 }): Promise<void> {
     const successRate = params.totalApiCalls > 0
         ? Math.round((params.successCount / params.totalApiCalls) * 100)
@@ -502,12 +503,23 @@ export async function notifyDailyReport(params: {
             .map(([k, n]) => `${failReasonZh(k)} ${n}`)
             .join('、');
         fields.push({ icon: '❌', label: '失敗', value: reasons ? `${params.failedCount} 次（${reasons}）` : `${params.failedCount} 次` });
+
+        const codes = Object.entries(params.failCodes || {})
+            .filter(([, n]) => n > 0)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([k, n]) => `${k}${errorCodeHint(k) ? `（${errorCodeHint(k)}）` : ''} ×${n}`)
+            .join('、');
+        if (codes) fields.push({ icon: '🔎', label: '錯誤代碼', value: codes });
     }
 
     const stuck = params.stuckTeachers || [];
     if (stuck.length > 0) {
         const list = stuck.slice(0, 3).map(t => {
-            const tag = [t.isNewToday ? '新老師' : '', t.mainReason ? failReasonZh(t.mainReason) : ''].filter(Boolean).join('·');
+            const tag = [
+                t.isNewToday ? '新老師' : '',
+                t.mainCode && t.mainCode !== 'unknown' ? t.mainCode : (t.mainReason ? failReasonZh(t.mainReason) : ''),
+            ].filter(Boolean).join('·');
             return `${t.displayName} ${t.failedCount} 次${tag ? `（${tag}）` : ''}`;
         }).join('、');
         fields.push({ icon: '🆘', label: '整天都沒成功', value: stuck.length > 3 ? `${list} 等 ${stuck.length} 位` : list });
@@ -541,6 +553,21 @@ export async function notifyDailyReport(params: {
         fields,
         footerNote
     });
+}
+
+/** 常見 Gemini 錯誤代碼的白話說明（管理員看卡片就知道要請老師做什麼） */
+function errorCodeHint(code: string): string {
+    if (code.includes('API_KEY_INVALID')) return '金鑰打錯或已刪除';
+    if (code.includes('API_KEY_SERVICE_BLOCKED') || code.includes('SERVICE_DISABLED')) return '金鑰的專案沒開 Gemini';
+    if (code.includes('API_KEY_HTTP_REFERRER_BLOCKED')) return '金鑰有網域限制';
+    if (code.includes('FAILED_PRECONDITION')) return '所在地區或帳號不能用免費額度';
+    if (code.startsWith('429')) return '額度用完';
+    if (code.startsWith('403')) return '金鑰沒有權限';
+    if (code.startsWith('400')) return '請求被拒';
+    if (code.startsWith('5')) return 'Google 端暫時出錯';
+    if (code === 'network') return '連線逾時';
+    if (code === 'empty') return 'AI 回了空白內容';
+    return '';
 }
 
 function failReasonZh(reason: string): string {

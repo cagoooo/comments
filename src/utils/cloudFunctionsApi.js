@@ -193,7 +193,7 @@ export const fetchAdminUsage = async () => {
 // 回報失敗只略過，不影響產生評語，也不重送（避免重複計算）。
 const USAGE_FLUSH_DELAY = 3000;
 const USAGE_FLUSH_AT = 20;
-const emptyUsage = () => ({ success: 0, failed: 0, reasons: {} });
+const emptyUsage = () => ({ success: 0, failed: 0, reasons: {}, codes: {} });
 let pendingUsage = emptyUsage();
 let usageTimer = null;
 
@@ -220,12 +220,15 @@ const flushUsage = async () => {
  * 記錄一次 Gemini 呼叫結果
  * @param {boolean} ok - 是否成功產生內容
  * @param {'key'|'quota'|'network'|'other'} [reason] - 失敗原因
+ * @param {string} [code] - Google 回的錯誤代碼，例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED、network
  */
-export const reportGeminiUsage = (ok, reason) => {
+export const reportGeminiUsage = (ok, reason, code) => {
     pendingUsage[ok ? 'success' : 'failed'] += 1;
     if (!ok) {
         const k = reason || 'other';
         pendingUsage.reasons[k] = (pendingUsage.reasons[k] || 0) + 1;
+        const c = code || 'unknown';
+        pendingUsage.codes[c] = (pendingUsage.codes[c] || 0) + 1;
     }
     if (pendingUsage.success + pendingUsage.failed >= USAGE_FLUSH_AT) {
         flushUsage();

@@ -33,7 +33,21 @@ export const hasApiKey = () => {
 };
 
 /**
- * 送出一段提示詞，回傳 { ok, status, text, retryDelayMs, message }
+ * 把 Google 回的錯誤整理成一個短代碼，例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED
+ * 只取狀態碼與英文原因代號，不含金鑰或錯誤全文
+ */
+const toErrorCode = (status, errorData) => {
+    const err = errorData?.error || {};
+    const reason = err.details?.find(d => d['@type']?.includes('ErrorInfo'))?.reason || err.status || '';
+    const clean = String(reason).toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40);
+    return clean ? `${status}:${clean}` : String(status);
+};
+
+// 最近一次失敗的錯誤代碼，給使用量回報用（每次產生前清掉）
+let lastErrorCode = '';
+
+/**
+ * 送出一段提示詞，回傳 { ok, status, text, retryDelayMs, message, errorCode }
  * - 共享模式：交給後端代為呼叫，瀏覽器拿不到共享金鑰
  * - 自己的金鑰：直接呼叫 Gemini（金鑰放標頭，不放網址）
  * 網路斷線會丟出錯誤，由呼叫端重試。
@@ -51,12 +65,12 @@ export const sendPrompt = async (prompt, { maxOutputTokens } = {}) => {
     });
     if (!response.ok) {
         let retryDelayMs = null;
+        const errorData = await response.json().catch(() => ({}));
         if (response.status === 429) {
-            const errorData = await response.json().catch(() => ({}));
             const retryDelay = errorData?.error?.details?.find(d => d['@type']?.includes('RetryInfo'))?.retryDelay;
             if (retryDelay) retryDelayMs = (parseInt(retryDelay) || 0) * 1000 || null;
         }
-        return { ok: false, status: response.status, retryDelayMs };
+        return { ok: false, status: response.status, retryDelayMs, errorCode: toErrorCode(response.status, errorData) };
     }
     const data = await response.json();
     return { ok: true, status: 200, text: data.candidates?.[0]?.content?.parts?.[0]?.text || '' };
@@ -138,6 +152,7 @@ ${styleInstructions}
             const result = await sendPrompt(prompt);
 
             if (!result.ok) {
+                lastErrorCode = result.errorCode || String(result.status || 'other');
                 // 配額用完：有建議等待時間就等一下再試
                 if (result.status === 429 && result.retryDelayMs && retries < maxRetries) {
                     await new Promise(r => setTimeout(r, Math.min(result.retryDelayMs, 10000)));
@@ -159,6 +174,7 @@ ${styleInstructions}
 
             return result.text || "評語生成失敗，請稍後再試。";
         } catch (error) {
+            if (!String(error?.message).startsWith('API Error')) lastErrorCode = 'network';
             if (retries === maxRetries) {
                 console.error("Gemini API Failed:", error);
                 return "❌ 生成連線逾時，請檢查網路或稍後再試。";
@@ -233,6 +249,7 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
             const result = await sendPrompt(prompt);
 
             if (!result.ok) {
+                lastErrorCode = result.errorCode || String(result.status || 'other');
                 if (isSharedKeyMode()) {
                     return sharedErrorText(result);
                 }
@@ -247,6 +264,7 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 
             return result.text?.trim() || "❌ 調整失敗，請稍後再試。";
         } catch (error) {
+            if (!String(error?.message).startsWith('API Error')) lastErrorCode = 'network';
             if (retries === maxRetries) {
                 console.error("Gemini API Adjust Failed:", error);
                 return "❌ 連線逾時，請檢查網路或稍後再試。";
@@ -287,10 +305,12 @@ export const isFatalFailure = (text) => {
 };
 
 const withUsage = (request) => async (...args) => {
+    lastErrorCode = '';
     const text = await request(...args);
     if (!isSharedKeyMode() && !NOT_CALLED.some((msg) => text?.includes(msg))) {
         const failed = isFailure(text);
-        reportGeminiUsage(!failed, failed ? classifyFailure(text) : undefined);
+        // 有回應但內容是空的 → empty
+        reportGeminiUsage(!failed, failed ? classifyFailure(text) : undefined, failed ? (lastErrorCode || 'empty') : undefined);
     }
     return text;
 };

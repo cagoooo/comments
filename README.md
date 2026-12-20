@@ -2,7 +2,7 @@
 
 > 🎓 專為教師設計的學生評語智慧生成工具，讓撰寫評語變得輕鬆又高效！
 
-[![Version](https://img.shields.io/badge/version-2.18.1-blue.svg)](https://github.com/cagoooo/comments)
+[![Version](https://img.shields.io/badge/version-2.18.2-blue.svg)](https://github.com/cagoooo/comments)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.7-orange.svg)](https://firebase.google.com/)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-brightgreen.svg)](https://ai.google.dev/)
@@ -118,6 +118,7 @@ h:\comments\
 
 | 版本 | 日期 | 主要更新 |
 |------|------|----------|
+| v2.18.2 | 2026-12-20 | 🔎 使用量多記 Google 回的原始錯誤代碼（例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED），自己的金鑰與共享金鑰都有；每日報告顯示前三名錯誤代碼與白話說明，卡住的老師旁邊標出主要錯誤代碼 |
 | v2.18.1 | 2026-12-20 | 🩺 批次產生遇到金鑰無效或額度用完會立刻停下，不再整班白跑，失敗時保留原本評語；使用量會記錄失敗原因，每日報告顯示失敗原因、今日新老師與「整天都沒成功」的老師，最高使用改以成功次數排名 |
 | v2.18.0 | 2026-12-16 | 🔐 被授權的老師改由後端代為呼叫 Gemini，共享金鑰不再下載到老師的瀏覽器；資料庫規則改為只有管理員能讀共享設定；共享模式每日上限 100 次 |
 | v2.17.2 | 2026-12-16 | 🔐 後端產生評語入口改為只限管理員與被授權教師；使用量儀表板開始記錄網頁產生的次數；管理面板授權名單顯示學校 |
