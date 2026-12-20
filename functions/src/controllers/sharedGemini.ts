@@ -27,7 +27,9 @@ const getSharedKey = async (): Promise<string> => {
     return key;
 };
 
-const recordUsage = async (userId: string, ok: boolean): Promise<void> => {
+type FailReason = 'key' | 'quota' | 'network' | 'other';
+
+const recordUsage = async (userId: string, ok: boolean, reason: FailReason = 'other'): Promise<void> => {
     try {
         const today = new Date().toISOString().split('T')[0];
         const { increment, serverTimestamp } = admin.firestore.FieldValue;
@@ -35,6 +37,7 @@ const recordUsage = async (userId: string, ok: boolean): Promise<void> => {
             apiCalls: increment(1),
             successCount: increment(ok ? 1 : 0),
             failedCount: increment(ok ? 0 : 1),
+            ...(!ok && { failReasons: { [reason]: increment(1) } }),
             updatedAt: serverTimestamp(),
         }, { merge: true });
     } catch (error) {
@@ -116,7 +119,9 @@ export const handleSharedGenerate = async (req: AuthenticatedRequest, res: Respo
         });
 
         if (!response.ok) {
-            await recordUsage(uid, false);
+            const reason: FailReason = response.status === 429 ? 'quota'
+                : [400, 401, 403].includes(response.status) ? 'key' : 'other';
+            await recordUsage(uid, false, reason);
             if (response.status === 429) {
                 const data = await response.json().catch(() => ({})) as {
                     error?: { details?: Array<{ '@type'?: string; retryDelay?: string }> };
@@ -142,7 +147,7 @@ export const handleSharedGenerate = async (req: AuthenticatedRequest, res: Respo
         await recordUsage(uid, Boolean(text));
         res.json({ success: true, data: { text } });
     } catch (error) {
-        await recordUsage(uid, false);
+        await recordUsage(uid, false, 'network');
         const aborted = error instanceof Error && error.name === 'AbortError';
         console.error('[共享金鑰] 呼叫 Gemini 失敗:', aborted ? '逾時' : error);
         fail(res, 504, aborted ? 'timeout' : 'network', 'AI 服務連線逾時，請稍後再試');

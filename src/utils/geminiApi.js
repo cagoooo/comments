@@ -263,9 +263,35 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 const NOT_CALLED = ['尚未設定 API Key', '無法調整此評語'];
 const isFailure = (text) => !text || text.startsWith('❌') || text === '評語生成失敗，請稍後再試。';
 
+/**
+ * 失敗原因分類（給使用量儀表板與每日報告看是哪一種問題）
+ * key：金鑰無效／過期　quota：額度用完　network：連線逾時　other：其他
+ */
+export const classifyFailure = (text) => {
+    if (!text) return 'other';
+    if (text.includes('API Key 無效')) return 'key';
+    if (text.includes('額度')) return 'quota';
+    if (text.includes('逾時')) return 'network';
+    return 'other';
+};
+
+/**
+ * 這種失敗再試下一位學生也一樣會失敗（金鑰壞了、額度用完），批次產生應該立刻停下
+ */
+export const isFatalFailure = (text) => {
+    if (!isFailure(text)) return false;
+    const reason = classifyFailure(text);
+    if (reason === 'network') return false; // 連線問題可能下一位就好了
+    if (isSharedKeyMode()) return true;     // 共享模式的其他錯誤（額度、金鑰、權限）老師無法自行排除
+    return reason === 'key' || reason === 'quota';
+};
+
 const withUsage = (request) => async (...args) => {
     const text = await request(...args);
-    if (!isSharedKeyMode() && !NOT_CALLED.some((msg) => text?.includes(msg))) reportGeminiUsage(!isFailure(text));
+    if (!isSharedKeyMode() && !NOT_CALLED.some((msg) => text?.includes(msg))) {
+        const failed = isFailure(text);
+        reportGeminiUsage(!failed, failed ? classifyFailure(text) : undefined);
+    }
     return text;
 };
 

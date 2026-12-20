@@ -475,28 +475,49 @@ export async function notifyDailyReport(params: {
     totalApiCalls: number;
     successCount: number;
     failedCount: number;
-    topUser?: { displayName: string; calls: number } | null;
+    topUser?: { displayName: string; calls: number } | null;   // calls = 成功產生次數
     totalTeachers: number;
+    newTeacherCount?: number;
+    failReasons?: Record<string, number>;
+    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; mainReason?: string }>;
 }): Promise<void> {
     const successRate = params.totalApiCalls > 0
         ? Math.round((params.successCount / params.totalApiCalls) * 100)
         : 0;
 
+    const teacherValue = params.newTeacherCount
+        ? `${params.activeTeacherCount} / ${params.totalTeachers} 位（今日新加入 ${params.newTeacherCount} 位）`
+        : `${params.activeTeacherCount} / ${params.totalTeachers} 位`;
+
     const fields: CardField[] = [
-        { icon: '👥', label: '活躍教師', value: `${params.activeTeacherCount} / ${params.totalTeachers} 位` },
+        { icon: '👥', label: '活躍教師', value: teacherValue },
         { icon: '✍️', label: '評語生成', value: `${params.totalApiCalls} 次` },
         { icon: '✅', label: '成功率', value: `${successRate}%（${params.successCount} 次）` },
     ];
 
     if (params.failedCount > 0) {
-        fields.push({ icon: '❌', label: '失敗', value: `${params.failedCount} 次` });
+        const reasons = Object.entries(params.failReasons || {})
+            .filter(([, n]) => n > 0)
+            .sort((a, b) => b[1] - a[1])
+            .map(([k, n]) => `${failReasonZh(k)} ${n}`)
+            .join('、');
+        fields.push({ icon: '❌', label: '失敗', value: reasons ? `${params.failedCount} 次（${reasons}）` : `${params.failedCount} 次` });
+    }
+
+    const stuck = params.stuckTeachers || [];
+    if (stuck.length > 0) {
+        const list = stuck.slice(0, 3).map(t => {
+            const tag = [t.isNewToday ? '新老師' : '', t.mainReason ? failReasonZh(t.mainReason) : ''].filter(Boolean).join('·');
+            return `${t.displayName} ${t.failedCount} 次${tag ? `（${tag}）` : ''}`;
+        }).join('、');
+        fields.push({ icon: '🆘', label: '整天都沒成功', value: stuck.length > 3 ? `${list} 等 ${stuck.length} 位` : list });
     }
 
     if (params.topUser && params.topUser.calls > 0) {
         fields.push({
             icon: '🏆',
             label: '最高使用',
-            value: `${params.topUser.displayName} · ${params.topUser.calls} 次`
+            value: `${params.topUser.displayName} · 成功 ${params.topUser.calls} 次`
         });
     }
 
@@ -505,13 +526,31 @@ export async function notifyDailyReport(params: {
         ? 'warning'
         : 'success';
 
+    // 失敗全部集中在「整天都沒成功」的老師身上 → 是個人設定問題，不是系統壞掉
+    const allFromStuck = params.failedCount > 0 && stuck.reduce((s, t) => s + t.failedCount, 0) === params.failedCount;
+    const footerNote = params.totalApiCalls === 0
+        ? '今日無人使用 API'
+        : allFromStuck && params.successCount > 0
+            ? '失敗都集中在上面的老師，其他人正常，系統沒有壞'
+            : undefined;
+
     await notifyAdminCard({
         status,
         title: `${params.dateLabel} 使用日報`,
         appName: APP_NAME,
         fields,
-        footerNote: params.totalApiCalls === 0 ? '今日無人使用 API' : undefined
+        footerNote
     });
+}
+
+function failReasonZh(reason: string): string {
+    switch (reason) {
+        case 'key': return '金鑰無效';
+        case 'quota': return '額度用完';
+        case 'network': return '連線逾時';
+        case 'other': return '其他';
+        default: return '未分類';
+    }
 }
 
 function roleToZh(role: string): string {

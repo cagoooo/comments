@@ -5,6 +5,9 @@ import { AuthenticatedRequest, ApiResponse } from '../types';
 /** 一次回報最多幾次，避免被灌數字 */
 const MAX_PER_REQUEST = 100;
 
+/** 失敗原因分類：key 金鑰無效、quota 額度用完、network 連線逾時、other 其他 */
+export const FAIL_REASONS = ['key', 'quota', 'network', 'other'] as const;
+
 const toCount = (value: unknown): number | null => {
     const n = Number(value ?? 0);
     return Number.isInteger(n) && n >= 0 && n <= MAX_PER_REQUEST ? n : null;
@@ -27,7 +30,7 @@ export const handleRecordUsage = async (
         return;
     }
 
-    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown };
+    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown; reasons?: unknown };
     const success = toCount(body.success);
     const failed = toCount(body.failed);
     if (success === null || failed === null || success + failed === 0) {
@@ -35,13 +38,27 @@ export const handleRecordUsage = async (
         return;
     }
 
+    // 失敗原因（選填，舊版網頁不會送）：只收認得的分類，總數不超過失敗次數
+    const { increment, serverTimestamp } = admin.firestore.FieldValue;
+    const failReasons: Record<string, admin.firestore.FieldValue> = {};
+    if (body.reasons && typeof body.reasons === 'object') {
+        let total = 0;
+        for (const key of FAIL_REASONS) {
+            const n = toCount((body.reasons as Record<string, unknown>)[key]);
+            if (n && total + n <= failed) {
+                failReasons[key] = increment(n);
+                total += n;
+            }
+        }
+    }
+
     try {
         const today = new Date().toISOString().split('T')[0];
-        const { increment, serverTimestamp } = admin.firestore.FieldValue;
         await admin.firestore().doc(`users/${userId}/usage/${today}`).set({
             apiCalls: increment(success + failed),
             successCount: increment(success),
             failedCount: increment(failed),
+            ...(Object.keys(failReasons).length > 0 && { failReasons }),
             updatedAt: serverTimestamp()
         }, { merge: true });
 

@@ -193,7 +193,8 @@ export const fetchAdminUsage = async () => {
 // 回報失敗只略過，不影響產生評語，也不重送（避免重複計算）。
 const USAGE_FLUSH_DELAY = 3000;
 const USAGE_FLUSH_AT = 20;
-let pendingUsage = { success: 0, failed: 0 };
+const emptyUsage = () => ({ success: 0, failed: 0, reasons: {} });
+let pendingUsage = emptyUsage();
 let usageTimer = null;
 
 const flushUsage = async () => {
@@ -201,7 +202,7 @@ const flushUsage = async () => {
     usageTimer = null;
     const batch = pendingUsage;
     if (batch.success + batch.failed === 0) return;
-    pendingUsage = { success: 0, failed: 0 };
+    pendingUsage = emptyUsage();
     try {
         const headers = await buildHeaders({ 'Content-Type': 'application/json' });
         await fetch(`${getApiBaseUrl()}/usage/record`, {
@@ -218,9 +219,14 @@ const flushUsage = async () => {
 /**
  * 記錄一次 Gemini 呼叫結果
  * @param {boolean} ok - 是否成功產生內容
+ * @param {'key'|'quota'|'network'|'other'} [reason] - 失敗原因
  */
-export const reportGeminiUsage = (ok) => {
+export const reportGeminiUsage = (ok, reason) => {
     pendingUsage[ok ? 'success' : 'failed'] += 1;
+    if (!ok) {
+        const k = reason || 'other';
+        pendingUsage.reasons[k] = (pendingUsage.reasons[k] || 0) + 1;
+    }
     if (pendingUsage.success + pendingUsage.failed >= USAGE_FLUSH_AT) {
         flushUsage();
         return;

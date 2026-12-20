@@ -60,6 +60,7 @@ export const dailyUsageReport = onSchedule(
                         .doc(`users/${userDoc.id}/usage/${todayKey}`)
                         .get();
                     const d = usageDoc.data() || {};
+                    const createdAt = userData.createdAt?.toDate?.() as Date | undefined;
                     return {
                         userId: userDoc.id,
                         displayName: userData.displayName || userData.email || '(未具名)',
@@ -67,6 +68,9 @@ export const dailyUsageReport = onSchedule(
                         apiCalls: d.apiCalls || 0,
                         successCount: d.successCount || 0,
                         failedCount: d.failedCount || 0,
+                        failReasons: (d.failReasons || {}) as Record<string, number>,
+                        // 今天才註冊的新老師（全部失敗多半是金鑰還沒設好）
+                        isNewToday: createdAt ? createdAt.toISOString().split('T')[0] === todayKey : false,
                     };
                 })
             );
@@ -75,10 +79,28 @@ export const dailyUsageReport = onSchedule(
             const totalApiCalls = userStats.reduce((sum, u) => sum + u.apiCalls, 0);
             const totalSuccess = userStats.reduce((sum, u) => sum + u.successCount, 0);
             const totalFailed = userStats.reduce((sum, u) => sum + u.failedCount, 0);
+            const newTeacherCount = userStats.filter(u => u.isNewToday).length;
 
-            // Top user
-            const topUser = activeTeachers
-                .sort((a, b) => b.apiCalls - a.apiCalls)[0];
+            // 失敗原因加總（v2.18.1 起才有，舊紀錄算在「未分類」）
+            const failReasons: Record<string, number> = {};
+            for (const u of activeTeachers) {
+                let known = 0;
+                for (const [k, n] of Object.entries(u.failReasons)) {
+                    failReasons[k] = (failReasons[k] || 0) + (Number(n) || 0);
+                    known += Number(n) || 0;
+                }
+                if (u.failedCount > known) failReasons.unknown = (failReasons.unknown || 0) + (u.failedCount - known);
+            }
+
+            // 一整天都沒成功過的老師（卡住了，管理員可能要主動關心）
+            const stuckTeachers = activeTeachers
+                .filter(u => u.successCount === 0 && u.failedCount > 0)
+                .sort((a, b) => b.failedCount - a.failedCount);
+
+            // 最高使用：以成功產生的次數排名，避免把「一直失敗的人」當成最活躍
+            const topUser = [...activeTeachers]
+                .filter(u => u.successCount > 0)
+                .sort((a, b) => b.successCount - a.successCount)[0];
 
             // 寫進 reports/daily_YYYY-MM-DD（保留歷史，後台可查）
             const reportId = `daily_${todayKey}`;
@@ -91,17 +113,22 @@ export const dailyUsageReport = onSchedule(
                 totalApiCalls,
                 totalSuccessCount: totalSuccess,
                 totalFailedCount: totalFailed,
+                newTeacherCount,
+                failReasons,
                 topUser: topUser ? {
                     userId: topUser.userId,
                     displayName: topUser.displayName,
-                    apiCalls: topUser.apiCalls
+                    apiCalls: topUser.apiCalls,
+                    successCount: topUser.successCount
                 } : null,
                 userStats: activeTeachers.map(u => ({
                     userId: u.userId,
                     displayName: u.displayName,
                     apiCalls: u.apiCalls,
                     successCount: u.successCount,
-                    failedCount: u.failedCount
+                    failedCount: u.failedCount,
+                    failReasons: u.failReasons,
+                    isNewToday: u.isNewToday
                 }))
             });
 
@@ -118,8 +145,16 @@ export const dailyUsageReport = onSchedule(
                 totalApiCalls,
                 successCount: totalSuccess,
                 failedCount: totalFailed,
-                topUser: topUser ? { displayName: topUser.displayName, calls: topUser.apiCalls } : null,
-                totalTeachers: usersSnapshot.size
+                topUser: topUser ? { displayName: topUser.displayName, calls: topUser.successCount } : null,
+                totalTeachers: usersSnapshot.size,
+                newTeacherCount,
+                failReasons,
+                stuckTeachers: stuckTeachers.map(u => ({
+                    displayName: u.displayName,
+                    failedCount: u.failedCount,
+                    isNewToday: u.isNewToday,
+                    mainReason: Object.entries(u.failReasons).sort((a, b) => b[1] - a[1])[0]?.[0]
+                }))
             });
 
             logger.info('日報 LINE 推播完成');

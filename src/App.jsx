@@ -5,7 +5,7 @@ import { IDIOM_CATEGORIES } from './data/idiomData';
 import { STYLE_DEFINITIONS } from './data/styleDefinitions';
 
 // Utils
-import { callGeminiAPI, hasApiKey, adjustComment, setSharedKeyMode } from './utils/geminiApi';
+import { callGeminiAPI, hasApiKey, adjustComment, setSharedKeyMode, isFatalFailure } from './utils/geminiApi';
 import { fetchSharedKeyStatus } from './utils/cloudFunctionsApi';
 
 // Context
@@ -586,11 +586,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         let successCount = 0;
         let errorCount = 0;
+        let fatalMessage = '';
 
         for (let i = 0; i < total; i++) {
             const student = studentsToProcess[i];
+            const previousComment = student.comment || '';
 
-            // 清空當前評語
+            // 清空當前評語（顯示產生中）
             setStudents(prev => prev.map(s =>
                 s.id === student.id ? { ...s, comment: "" } : s
             ));
@@ -601,20 +603,25 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             ].filter(Boolean).join("、");
 
             const aiComment = await callGeminiAPI(student.name, combinedTraits, globalStyles, extraSettings);
+            const failed = aiComment.includes("❌");
 
-            // 更新本地狀態
-            setStudents(prev => prev.map(s =>
-                s.id === student.id ? { ...s, comment: aiComment } : s
-            ));
-
-            // 同步評語到 Firebase
-            await syncComment(student.id, aiComment);
-
-            // 統計成功與失敗
-            if (aiComment.includes("❌")) {
+            if (failed) {
                 errorCount++;
+                // 失敗時保留原本的評語，不把錯誤訊息寫進雲端蓋掉老師之前的成果
+                setStudents(prev => prev.map(s =>
+                    s.id === student.id ? { ...s, comment: previousComment || aiComment } : s
+                ));
+                // 金鑰無效、額度用完：下一位一樣會失敗，直接停下來，不要白跑整班
+                if (isFatalFailure(aiComment)) {
+                    fatalMessage = aiComment.replace(/^❌\s*/, '');
+                    break;
+                }
             } else {
                 successCount++;
+                setStudents(prev => prev.map(s =>
+                    s.id === student.id ? { ...s, comment: aiComment } : s
+                ));
+                await syncComment(student.id, aiComment);
             }
 
             setProgress(prev => ({ ...prev, current: i + 1 }));
@@ -627,9 +634,12 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         if (successCount > 0) guideToSoon('student-list');
 
         // Toast 通知 - 根據結果顯示不同類型
-        if (errorCount > 0 && successCount === 0) {
-            // 全部失敗
-            toast.error(`生成失敗，請先設定 API Key`);
+        if (fatalMessage) {
+            const done = successCount > 0 ? `已完成 ${successCount} 位，` : '';
+            toast.error(`${done}已暫停批次產生：${fatalMessage}`);
+        } else if (errorCount > 0 && successCount === 0) {
+            // 全部失敗（多半是連線問題）
+            toast.error(`生成失敗，請檢查網路後再試一次`);
         } else if (errorCount > 0) {
             // 部分失敗
             toast.warning(`完成 ${successCount} 位，${errorCount} 位失敗`);
