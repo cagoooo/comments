@@ -3,9 +3,9 @@ import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
 
 /**
  * 依序嘗試的型號：前一個回 404（型號停用、或新金鑰的專案不能用）就換下一個。
- * gemini-2.5-flash 已於 2026/12/1 停用，新申請的金鑰一律 404，只留在最後當備援。
+ * gemini-2.5-flash 已於 2026/12/1 停用，新申請的金鑰一律 404，已移除。
  */
-export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const MODEL_CACHE_KEY = 'gemini_working_model';
 const modelUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 

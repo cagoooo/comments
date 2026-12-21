@@ -1,9 +1,9 @@
 /**
  * Gemini 型號備援：前一個回 404（型號停用、或金鑰的專案不能用）就換下一個。
- * gemini-2.5-flash 已於 2026/12/1 停用，新申請的金鑰一律 404，只留在最後當備援。
+ * gemini-2.5-flash 已於 2026/12/1 停用，新申請的金鑰一律 404，已移除。
  * 前端 src/utils/geminiApi.js 的 GEMINI_MODELS 要一起改。
  */
-export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 let workingModel: string | null = null;
 
