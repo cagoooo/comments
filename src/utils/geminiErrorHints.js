@@ -25,6 +25,9 @@ export const describeGeminiError = (code = '') => {
     if (code.startsWith('400') || code.startsWith('401')) {
         return { title: '金鑰無效', tip: '請到 Google AI Studio 重新複製金鑰再貼上' };
     }
+    if (code.startsWith('404')) {
+        return { title: 'AI 型號暫時找不到（不是金鑰的問題）', tip: '請重新整理網頁取得最新版再試；仍失敗請通知管理員' };
+    }
     if (code.startsWith('5')) {
         return { title: 'Google 那邊暫時出錯', tip: '金鑰本身可能沒問題，請過幾分鐘再試一次' };
     }

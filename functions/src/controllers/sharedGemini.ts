@@ -4,6 +4,7 @@ import { taipeiDateKey } from '../utils/dateKey';
 import { maybeAlertStuckTeacher } from '../services/stuckAlert';
 import { AuthenticatedRequest } from '../types';
 import { checkQuota } from '../services/quota';
+import { geminiFetch } from '../utils/geminiModels';
 
 /**
  * 共享金鑰代理：被授權的老師把「提示詞」交給後端，後端用管理員的共享金鑰呼叫 Gemini，
@@ -13,7 +14,6 @@ import { checkQuota } from '../services/quota';
  * 權限由路由前的 requireSharedKeyAccess 把關（管理員或授權名單裡的教師）。
  */
 
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 const MAX_PROMPT_CHARS = 20000;
 const GEMINI_TIMEOUT_MS = 90_000;
 const KEY_CACHE_MS = 60_000;
@@ -125,13 +125,11 @@ export const handleSharedGenerate = async (req: AuthenticatedRequest, res: Respo
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
     try {
-        const response = await fetch(GEMINI_URL, {
-            method: 'POST',
-            // 金鑰放在標頭，不放網址，避免出現在任何紀錄裡
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...(generationConfig && { generationConfig }) }),
-            signal: controller.signal,
-        });
+        const response = await geminiFetch(
+            key,
+            { contents: [{ parts: [{ text: prompt }] }], ...(generationConfig && { generationConfig }) },
+            controller.signal,
+        );
 
         if (!response.ok) {
             const reason: FailReason = response.status === 429 ? 'quota'

@@ -1,7 +1,37 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
 import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
 
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+/**
+ * 依序嘗試的型號：前一個回 404（型號停用、或新金鑰的專案不能用）就換下一個。
+ * gemini-2.5-flash 已於 2026/12/1 停用，新申請的金鑰一律 404，只留在最後當備援。
+ */
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+const MODEL_CACHE_KEY = 'gemini_working_model';
+const modelUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+/**
+ * 用指定金鑰呼叫 Gemini，遇到 404 自動換下一個型號；成功的型號記起來，下次直接用
+ * 回傳最後一次的 Response（呼叫端自己判斷 ok）
+ */
+export const geminiFetch = async (key, body) => {
+    const cached = localStorage.getItem(MODEL_CACHE_KEY);
+    const order = cached && GEMINI_MODELS.includes(cached)
+        ? [cached, ...GEMINI_MODELS.filter((m) => m !== cached)]
+        : GEMINI_MODELS;
+    let response;
+    for (const model of order) {
+        response = await fetch(modelUrl(model), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body),
+        });
+        if (response.status !== 404) {
+            if (response.ok) localStorage.setItem(MODEL_CACHE_KEY, model);
+            return response;
+        }
+    }
+    return response;
+};
 const SHARED_MODE_KEY = 'gemini_shared_mode';
 
 /**
@@ -55,13 +85,9 @@ let lastErrorCode = '';
 export const sendPrompt = async (prompt, { maxOutputTokens } = {}) => {
     if (isSharedKeyMode()) return callSharedGemini(prompt, { maxOutputTokens });
 
-    const response = await fetch(GEMINI_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': getApiKey() },
-        body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            ...(maxOutputTokens && { generationConfig: { maxOutputTokens } }),
-        }),
+    const response = await geminiFetch(getApiKey(), {
+        contents: [{ parts: [{ text: prompt }] }],
+        ...(maxOutputTokens && { generationConfig: { maxOutputTokens } }),
     });
     if (!response.ok) {
         let retryDelayMs = null;

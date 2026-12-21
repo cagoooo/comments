@@ -1,3 +1,5 @@
+import { geminiFetch } from '../utils/geminiModels';
+
 // 語氣對照表
 const toneMap: Record<string, string> = {
     'normal': '標準',
@@ -43,7 +45,6 @@ export const generateComment = async (
     wordCount: number
 ): Promise<string> => {
     const apiKey = getApiKey();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     const styleInstructions = styles.length > 0
         ? styles.map(s => `風格【${s}】`).join('、')
@@ -76,11 +77,7 @@ ${styleInstructions}
 4. 所有文字必須是繁體中文
 `;
 
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
+    const response = await geminiFetch(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
 
     if (!response.ok) {
         if (response.status === 429) {
@@ -117,7 +114,6 @@ export const adjustComment = async (
     tone: number
 ): Promise<string> => {
     const apiKey = getApiKey();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     const prompt = `你是一位專業的文字編輯。請根據以下要求調整這段學期評語。
 
@@ -142,11 +138,7 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 4. 所有文字必須是繁體中文
 `;
 
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
+    const response = await geminiFetch(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
 
     if (!response.ok) {
         if (response.status === 429) {

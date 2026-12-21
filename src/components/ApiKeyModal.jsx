@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift } from 'lucide-react';
 import { settingsService } from '../firebase';
 import { fetchSharedKeyStatus, reportKeyTest } from '../utils/cloudFunctionsApi';
-import { sendPrompt, setSharedKeyMode, toErrorCode } from '../utils/geminiApi';
+import { sendPrompt, setSharedKeyMode, toErrorCode, geminiFetch } from '../utils/geminiApi';
 import { describeGeminiError } from '../utils/geminiErrorHints';
 import ModalShell from './ui/ModalShell';
 import { Btn } from './atoms';
@@ -65,13 +65,9 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                 return { result: r.ok ? 'success' : r.status === 429 ? 'quota' : 'error', code: '' };
             }
             // 自己的金鑰：直接測（金鑰放標頭，不放網址）
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: testPrompt }] }],
-                    generationConfig: { maxOutputTokens: 10 },
-                }),
+            const res = await geminiFetch(key, {
+                contents: [{ parts: [{ text: testPrompt }] }],
+                generationConfig: { maxOutputTokens: 10 },
             });
             if (res.ok) return { result: 'success', code: '' };
             const data = await res.json().catch(() => ({}));

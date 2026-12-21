@@ -488,7 +488,7 @@ export async function notifyDailyReport(params: {
         : 0;
 
     const teacherValue = params.newTeacherCount
-        ? `${params.activeTeacherCount} / ${params.totalTeachers} 位（今日新加入 ${params.newTeacherCount} 位）`
+        ? `${params.activeTeacherCount} / ${params.totalTeachers} 位（當天新加入 ${params.newTeacherCount} 位）`
         : `${params.activeTeacherCount} / ${params.totalTeachers} 位`;
 
     const fields: CardField[] = [
@@ -570,6 +570,7 @@ export function errorCodeHint(code: string): string {
     if (code.startsWith('429')) return '額度用完';
     if (code.startsWith('403')) return '金鑰沒有權限';
     if (code.startsWith('400')) return '請求被拒';
+    if (code.startsWith('404')) return 'AI 型號停用或新金鑰不能用，請確認網站已換新型號';
     if (code.startsWith('5')) return 'Google 端暫時出錯';
     if (code === 'network') return '連線逾時';
     if (code === 'empty') return 'AI 回了空白內容';
