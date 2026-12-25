@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift, Eye, EyeOff, ClipboardPaste } from 'lucide-react';
 import { settingsService } from '../firebase';
 import { fetchSharedKeyStatus, reportKeyTest } from '../utils/cloudFunctionsApi';
 import { sendPrompt, setSharedKeyMode, toErrorCode, geminiFetch } from '../utils/geminiApi';
@@ -22,13 +22,18 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     const [testResult, setTestResult] = useState(null);
     const [testCode, setTestCode] = useState('');
     const [formatError, setFormatError] = useState('');
+    const [showKey, setShowKey] = useState(false);
+    const [pasteNote, setPasteNote] = useState('');
     const [savedKey, setSavedKey] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [hasSharedAccess, setHasSharedAccess] = useState(false);
+    const inputRef = useRef(null);
 
     useEffect(() => {
         if (!isOpen || !currentUser) return;
         setIsLoading(true);
+        setShowKey(false);
+        setPasteNote('');
         const unsub = settingsService.subscribe((settings) => {
             const stored = settings?.apiKey || '';
             setSavedKey(stored);
@@ -95,6 +100,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
      */
     const runCheck = async ({ saveOnNetworkError }) => {
         setFormatError('');
+        setPasteNote('');
         let key = apiKey.trim();
         if (!hasSharedAccess) {
             const parsed = parseGeminiApiKey(apiKey);
@@ -152,6 +158,35 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
         setTestResult(null);
         await runCheck({ saveOnNetworkError: false });
         setIsTesting(false);
+    };
+
+    const handlePasteKey = async () => {
+        setPasteNote('');
+        try {
+            if (!navigator.clipboard?.readText) {
+                throw new Error('clipboard_unavailable');
+            }
+            const raw = await navigator.clipboard.readText();
+            if (!raw || !raw.trim()) {
+                setPasteNote('剪貼簿目前沒有文字，請先回 AI Studio 點金鑰旁的「複製圖示」');
+                return;
+            }
+            const parsed = parseGeminiApiKey(raw);
+            if (parsed.error) {
+                setApiKey(raw.trim().slice(0, 300));
+                setTestResult('format');
+                setTestCode('');
+                setFormatError(parsed.error);
+                return;
+            }
+            setApiKey(parsed.key);
+            setTestResult(null);
+            setFormatError('');
+            setPasteNote('已貼上金鑰，按下方「💾 檢查並儲存」即可啟用');
+        } catch {
+            setPasteNote('瀏覽器未允許自動讀取剪貼簿，請直接點擊下方輸入框貼上（手機長按、電腦 Ctrl+V）');
+            inputRef.current?.focus();
+        }
     };
 
     const maskKey = (key) => {
@@ -292,28 +327,58 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                             3
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <label
-                                                htmlFor="api-key-input"
-                                                className="block font-bold text-[13px] mb-1.5"
-                                            >
-                                                🔑 貼上你的 API Key
-                                            </label>
-                                            <input
-                                                id="api-key-input"
-                                                type="password"
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                                value={apiKey}
-                                                onChange={(e) => {
-                                                    setApiKey(e.target.value);
-                                                    setTestResult(null);
-                                                    setFormatError('');
-                                                }}
-                                                placeholder="貼上 AQ. 或 AIza 開頭的金鑰"
-                                                className="w-full px-3 h-11 b-ink r-btn bg-white font-mono text-[13px] outline-none focus:ring-2 focus:ring-honey-soft placeholder:text-[var(--ink-mute)]"
-                                            />
+                                            <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                                                <label
+                                                    htmlFor="api-key-input"
+                                                    className="block font-bold text-[13px]"
+                                                >
+                                                    🔑 貼上你的 API Key
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={handlePasteKey}
+                                                    disabled={isTesting || isSaving}
+                                                    className="inline-flex items-center gap-1 px-2.5 h-7 b-ink r-btn text-[11.5px] font-bold btn-press disabled:opacity-50"
+                                                    style={{ background: 'var(--sky-soft)' }}
+                                                >
+                                                    <ClipboardPaste size={13} strokeWidth={2} />
+                                                    一鍵貼上
+                                                </button>
+                                            </div>
+                                            <div className="relative">
+                                                <input
+                                                    ref={inputRef}
+                                                    id="api-key-input"
+                                                    type={showKey ? 'text' : 'password'}
+                                                    autoComplete="off"
+                                                    spellCheck={false}
+                                                    value={apiKey}
+                                                    onChange={(e) => {
+                                                        setApiKey(e.target.value);
+                                                        setTestResult(null);
+                                                        setFormatError('');
+                                                        setPasteNote('');
+                                                    }}
+                                                    placeholder="貼上 AQ. 或 AIza 開頭的金鑰"
+                                                    className="w-full pl-3 pr-11 h-11 b-ink r-btn bg-white font-mono text-[13px] outline-none focus:ring-2 focus:ring-honey-soft placeholder:text-[var(--ink-mute)]"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowKey((v) => !v)}
+                                                    aria-label={showKey ? '隱藏 API Key' : '顯示 API Key'}
+                                                    title={showKey ? '隱藏金鑰' : '顯示金鑰'}
+                                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 r-btn flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:bg-[var(--paper-2)] transition-colors"
+                                                >
+                                                    {showKey ? <EyeOff size={16} strokeWidth={1.8} /> : <Eye size={16} strokeWidth={1.8} />}
+                                                </button>
+                                            </div>
+                                            {pasteNote && (
+                                                <p className="mt-1.5 text-[11.5px] font-bold text-[var(--sky)]">
+                                                    💡 {pasteNote}
+                                                </p>
+                                            )}
                                             <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
-                                                Google 新發的金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AQ.</span> 開頭、舊金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AIza</span> 開頭，<strong>兩種都可以用</strong>，整串貼上即可
+                                                Google 新發的金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AQ.</span> 開頭、舊金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AIza</span> 開頭，<strong>兩種都可以用</strong>，點眼睛可檢查有沒有貼錯
                                             </p>
                                         </div>
                                     </div>

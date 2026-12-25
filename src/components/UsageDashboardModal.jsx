@@ -5,11 +5,27 @@ import { Card, KPI, Btn, Chip } from './atoms';
 import { fetchUsageQuota, fetchUsageHistory, fetchAdminUsage } from '../utils/cloudFunctionsApi';
 import { describeGeminiError } from '../utils/geminiErrorHints';
 
-/** { 代碼: 次數 } → 依次數排好的前三名 [[代碼, 次數], …] */
-const topCodes = (codes) => Object.entries(codes || {})
+/** { 代碼: 次數 } → 依次數排好的前 N 名 [[代碼, 次數], …] */
+const topCodes = (codes, limit = 3) => Object.entries(codes || {})
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
+    .slice(0, limit);
+
+/** 管理員全站本月錯誤代碼排行（優先吃後端彙整，舊回應則由每位老師加總當備援） */
+const adminErrorRanking = (adminData) => {
+    const src = adminData?.failCodes;
+    if (src && Object.keys(src).length > 0) {
+        return topCodes(src, 10);
+    }
+    const merged = {};
+    for (const t of adminData?.teachers || []) {
+        for (const [k, v] of Object.entries(t.failCodes || {})) {
+            const n = Number(v) || 0;
+            if (n > 0) merged[k] = (merged[k] || 0) + n;
+        }
+    }
+    return topCodes(merged, 10);
+};
 
 /** 本月有失敗（含金鑰設定失敗）的老師，失敗多的排前面 */
 const troubledTeachers = (teachers = []) => teachers
@@ -388,6 +404,65 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                             </div>
                         )}
 
+                        {/* 全站本月錯誤代碼排行（合併評語生成＋金鑰測試） */}
+                        {(() => {
+                            const ranking = adminErrorRanking(adminData);
+                            const totalErrors = (adminData.totals?.failed || 0) + (adminData.totals?.keyTestFailed || 0);
+                            return (
+                                <div className="b-soft r-card p-3 bg-white/60 mt-3">
+                                    <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider">
+                                            🔎 本月錯誤代碼排行（含金鑰測試）
+                                        </div>
+                                        {totalErrors > 0 && (
+                                            <span className="text-[11px] font-mono text-[var(--ink-soft)]">
+                                                生成失敗 {adminData.totals?.failed || 0} 次 · 金鑰測試失敗 {adminData.totals?.keyTestFailed || 0} 次
+                                            </span>
+                                        )}
+                                    </div>
+                                    {ranking.length > 0 ? (
+                                        <ol className="space-y-1.5 text-[12px]">
+                                            {ranking.map(([code, count], idx) => {
+                                                const hint = describeGeminiError(code);
+                                                return (
+                                                    <li
+                                                        key={code}
+                                                        className="flex items-start justify-between gap-3 border-t first:border-t-0 border-[var(--ink)]/10 pt-1.5 first:pt-0"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--ink)] text-[var(--paper)] font-mono font-bold text-[10px] shrink-0">
+                                                                    {idx + 1}
+                                                                </span>
+                                                                <span className="font-bold">{hint.title}</span>
+                                                                <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--paper-2)] text-[var(--ink-soft)]">
+                                                                    {code}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-[11px] text-[var(--ink-soft)] mt-0.5 pl-6">
+                                                                {hint.tip}
+                                                            </div>
+                                                        </div>
+                                                        <span className="font-mono font-black text-[13px] shrink-0" style={{ color: 'var(--coral)' }}>
+                                                            ×{count}
+                                                        </span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
+                                    ) : totalErrors > 0 ? (
+                                        <div className="text-[12px] text-[var(--ink-soft)]">
+                                            本月失敗皆為未記錄錯誤代碼的舊版紀錄（共 {totalErrors} 次）
+                                        </div>
+                                    ) : (
+                                        <div className="text-[12px] font-bold" style={{ color: 'var(--mint)' }}>
+                                            ✅ 本月零錯誤紀錄，系統運作順暢
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })()}
+
                         {/* 需要關心的老師：本月有失敗（含金鑰設定失敗），依失敗多寡排序 */}
                         {troubledTeachers(adminData.teachers).length > 0 && (
                             <div className="b-soft r-card p-3 bg-white/60 mt-3">
@@ -398,7 +473,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                     <table className="w-full text-[12px] min-w-[480px]">
                                         <thead>
                                             <tr className="text-left text-[var(--ink-soft)]">
-                                                <th className="py-1 pr-2 font-bold">老師</th>
+                                                <th className="py-1 pr-2 font-bold">老師 / 學校</th>
                                                 <th className="py-1 pr-2 font-bold">成功／失敗</th>
                                                 <th className="py-1 pr-2 font-bold">主要原因</th>
                                                 <th className="py-1 font-bold">最近失敗</th>
@@ -411,9 +486,16 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                 const failed = (t.monthlyFailed || 0) + (t.monthlyKeyTestFailed || 0);
                                                 return (
                                                     <tr key={t.uid} className="border-t border-[var(--ink)]/10 align-top">
-                                                        <td className="py-1.5 pr-2 font-bold">
-                                                            {t.displayName}
-                                                            {t.monthlySuccess === 0 && <span className="ml-1 text-[10px] text-[var(--coral)]">🆘 從沒成功</span>}
+                                                        <td className="py-1.5 pr-2">
+                                                            <div className="font-bold">
+                                                                {t.displayName}
+                                                                {t.monthlySuccess === 0 && <span className="ml-1 text-[10px] text-[var(--coral)]">🆘 從沒成功</span>}
+                                                            </div>
+                                                            {t.schoolName && (
+                                                                <div className="text-[10.5px] text-[var(--ink-soft)] mt-0.5">
+                                                                    🏫 {t.schoolName}
+                                                                </div>
+                                                            )}
                                                         </td>
                                                         <td className="py-1.5 pr-2 font-mono">{t.monthlySuccess}／{failed}</td>
                                                         <td className="py-1.5 pr-2">

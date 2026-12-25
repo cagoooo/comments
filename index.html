@@ -12,7 +12,7 @@
         (function () {
             var ua = navigator.userAgent || "";
             var isLine = /\bLine\//i.test(ua);
-            var isOtherInApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|KAKAOTALK/i.test(ua);
+            var isOtherInApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Barcelona|Threads|MicroMessenger|KAKAOTALK/i.test(ua);
             var isAndroid = /Android/i.test(ua);
 
             if (isLine && location.search.indexOf("openExternalBrowser=1") === -1) {
@@ -52,7 +52,7 @@
                 d.innerHTML = '<div style="max-width:420px;width:100%;box-sizing:border-box;text-align:center;background:#1e293b;border-radius:16px;padding:32px 26px;">'
                     + '<div style="font-size:52px;">🌐</div>'
                     + '<h4 style="font-weight:800;margin:14px 0 10px;">請改用瀏覽器開啟</h4>'
-                    + '<p style="font-size:15px;line-height:1.8;color:#cbd5e1;margin:0;">您目前在 <b style="color:#fbbf24;">App 內建瀏覽器</b>（LINE／FB 等）中開啟本頁，Google 基於安全政策<b>禁止在此環境登入</b>。</p>'
+                    + '<p style="font-size:15px;line-height:1.8;color:#cbd5e1;margin:0;">您目前在 <b style="color:#fbbf24;">App 內建瀏覽器</b>（LINE／FB／Threads 等）中開啟本頁，Google 基於安全政策<b>禁止在此環境登入</b>。</p>'
                     + chromeBtn
                     + '<p style="font-size:15px;line-height:1.8;color:#cbd5e1;margin:' + (chromeIntent ? "0" : "14px 0 0") + ';">請點右上／右下角「<b>⋯</b>」→ 選「<b style="color:#4ade80;">用預設瀏覽器開啟</b>」。<br><br>💡 也可以把本站「加入主畫面」，之後從桌面圖示開啟最穩定。</p>'
                     + '</div>';

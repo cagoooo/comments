@@ -3,6 +3,7 @@ import * as admin from 'firebase-admin';
 import { AuthenticatedRequest, ApiResponse } from '../types';
 import { getUsageStats } from '../services/quota';
 import { taipeiDateKey, taipeiYearMonth, shiftDateKey } from '../utils/dateKey';
+import { loadSchoolMap, formatSchoolFromMap } from '../utils/schoolName';
 
 const getDb = () => admin.firestore();
 
@@ -178,11 +179,11 @@ export const handleGetAdminUsage = async (
         const startKey = `${yearMonth}-01`;
         const endKey = `${yearMonth}-31`;
 
-        // 抓所有已審核教師
-        const usersSnap = await db
-            .collection('users')
-            .where('role', 'in', ['admin', 'teacher'])
-            .get();
+        // 並行抓所有已審核教師與學校對照表（schools 一次查完，避免每位老師重複查）
+        const [usersSnap, schoolMap] = await Promise.all([
+            db.collection('users').where('role', 'in', ['admin', 'teacher']).get(),
+            loadSchoolMap()
+        ]);
 
         const teachers: Array<{
             uid: string;
@@ -234,7 +235,7 @@ export const handleGetAdminUsage = async (
                     uid,
                     displayName: userData.displayName || userData.email || '(未具名)',
                     email: userData.email || '',
-                    schoolName: userData.schoolName || '',
+                    schoolName: formatSchoolFromMap(userData, schoolMap),
                     role: userData.role || 'teacher',
                     monthlyApiCalls,
                     monthlySuccess,
@@ -249,15 +250,18 @@ export const handleGetAdminUsage = async (
         // 降序排序
         teachers.sort((a, b) => b.monthlyApiCalls - a.monthlyApiCalls);
 
-        // 彙整全局數據
+        // 彙整全局數據與全站本月錯誤代碼排行（含金鑰測試）
+        const globalFailCodes: Record<string, number> = {};
         const totals = teachers.reduce(
             (acc, t) => {
                 acc.apiCalls += t.monthlyApiCalls;
                 acc.success += t.monthlySuccess;
                 acc.failed += t.monthlyFailed;
+                acc.keyTestFailed += t.monthlyKeyTestFailed;
+                addCounts(globalFailCodes, t.failCodes);
                 return acc;
             },
-            { apiCalls: 0, success: 0, failed: 0 }
+            { apiCalls: 0, success: 0, failed: 0, keyTestFailed: 0 }
         );
 
         res.json({
@@ -266,6 +270,7 @@ export const handleGetAdminUsage = async (
                 yearMonth,
                 teachers,
                 totals,
+                failCodes: globalFailCodes,
                 activeTeacherCount: teachers.filter(t => t.monthlyApiCalls > 0).length,
                 lastUpdated: new Date().toISOString()
             }

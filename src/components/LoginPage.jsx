@@ -9,7 +9,7 @@ import { DISPLAY_VERSION } from '../utils/appVersion';
  */
 const detectInAppBrowser = () => {
     const ua = navigator.userAgent || navigator.vendor || window.opera;
-    const inAppPatterns = ['Line/', 'FBAN', 'FBAV', 'Instagram', 'Twitter', 'MicroMessenger', 'WebView', 'wv)'];
+    const inAppPatterns = ['Line/', 'FBAN', 'FBAV', 'Instagram', 'Barcelona', 'Threads', 'Twitter', 'MicroMessenger', 'WebView', 'wv)'];
     const isInApp = inAppPatterns.some(p => ua.includes(p));
     const isIOS = /iPad|iPhone|iPod/.test(ua);
     const isAndroid = /Android/.test(ua);

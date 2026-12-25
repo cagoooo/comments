@@ -8,9 +8,9 @@
  */
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { defineSecret } from 'firebase-functions/params';
-import * as admin from 'firebase-admin';
 import * as logger from 'firebase-functions/logger';
 import { notifyUserCreated, notifyApplicationSubmitted } from '../services/notify-line';
+import { resolveSchoolDisplay } from '../utils/schoolName';
 
 const lineToken = defineSecret('COMMENTS_LINE_CHANNEL_ACCESS_TOKEN');
 const lineAdminId = defineSecret('COMMENTS_LINE_ADMIN_USER_ID');
@@ -18,35 +18,6 @@ const commentsGoogleChatWebhook = defineSecret('COMMENTS_GOOGLE_CHAT_WEBHOOK');
 
 const REGION = 'asia-east1';
 const TRIGGER_SECRETS = [lineToken, lineAdminId, commentsGoogleChatWebhook];
-
-/**
- * 撈學校名稱 (best-effort, 失敗回 fallback)
- */
-async function resolveSchoolDisplay(
-    schoolId: string | null | undefined,
-    customSchoolName?: string | null,
-    customSchoolCity?: string | null
-): Promise<{ name: string; city: string }> {
-    if (customSchoolName) {
-        return { name: customSchoolName, city: customSchoolCity || '' };
-    }
-    if (!schoolId) {
-        return { name: '—', city: '' };
-    }
-    try {
-        const snap = await admin.firestore().doc(`schools/${schoolId}`).get();
-        if (snap.exists) {
-            const data = snap.data() || {};
-            return { name: data.name || schoolId, city: data.city || '' };
-        }
-    } catch (err) {
-        logger.warn('[userEvents] 查學校名稱失敗', {
-            schoolId,
-            msg: err instanceof Error ? err.message : String(err)
-        });
-    }
-    return { name: schoolId, city: '' };
-}
 
 /**
  * 新使用者註冊: users/{uid} 文件被建立時觸發
@@ -105,7 +76,7 @@ export const onUserUpdated = onDocumentUpdated(
                     uid: event.params.userId,
                     email: after.email || '—',
                     displayName: after.displayName || '未命名',
-                    schoolName: school.name,
+                    schoolName: school.name || '—',
                     schoolCity: school.city,
                     requestedClasses: requested,
                     autoApproved: after.approvedBy === 'system_auto'

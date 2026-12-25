@@ -2,10 +2,10 @@
 
 > 🎓 專為教師設計的學生評語智慧生成工具，讓撰寫評語變得輕鬆又高效！
 
-[![Version](https://img.shields.io/badge/version-2.19.3-blue.svg)](https://github.com/cagoooo/comments)
+[![Version](https://img.shields.io/badge/version-2.20.0-blue.svg)](https://github.com/cagoooo/comments)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.7-orange.svg)](https://firebase.google.com/)
-[![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-brightgreen.svg)](https://ai.google.dev/)
+[![Gemini](https://img.shields.io/badge/Gemini-3.5_Flash_Lite-brightgreen.svg)](https://ai.google.dev/)
 
 ![Demo](https://img.shields.io/badge/Demo-Live-success.svg)
 
@@ -16,7 +16,7 @@
 ## ✨ 功能特色
 
 ### 🤖 AI 智慧生成
-- **Gemini 2.5 Flash API** - 採用最新 Google Gemini 模型生成高品質評語
+- **Gemini 3.5 Flash Lite API** - 採用最新 Google Gemini 模型生成高品質評語（自動備援 `gemini-3.1-flash-lite`）
 - **多元風格選擇** - 支援「質性描述」、「量化分析」、「鼓勵激勵」等多種評語風格
 - **字數與語氣調整** - 可自訂評語長度與正式程度
 

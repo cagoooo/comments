@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import * as logger from 'firebase-functions/logger';
 import { notifyAdminCard, errorCodeHint } from './notify-line';
 import { taipeiDateKey } from '../utils/dateKey';
+import { resolveSchoolDisplay } from '../utils/schoolName';
 
 /**
  * 老師「卡住了」就立刻通知管理員（Google Chat），不用等隔天早上的日報
@@ -36,6 +37,12 @@ export const maybeAlertStuckTeacher = async (userId: string): Promise<void> => {
 
         const userDoc = await db.doc(`users/${userId}`).get();
         const user = userDoc.data() || {};
+        const school = await resolveSchoolDisplay(
+            user.schoolId,
+            user.customSchoolName,
+            user.customSchoolCity,
+            user.schoolName
+        );
         const createdAt = user.createdAt?.toDate?.() as Date | undefined;
         const isNewToday = createdAt ? taipeiDateKey(createdAt) === dateKey : false;
 
@@ -52,7 +59,7 @@ export const maybeAlertStuckTeacher = async (userId: string): Promise<void> => {
             appName: '評語產生器',
             fields: [
                 { icon: '👤', label: '老師', value: `${user.displayName || '(未具名)'}${isNewToday ? '（今天新加入）' : ''}` },
-                ...(user.schoolName ? [{ icon: '🏫', label: '學校', value: String(user.schoolName) }] : []),
+                ...(school.fullName ? [{ icon: '🏫', label: '學校', value: school.fullName }] : []),
                 { icon: '❌', label: '今天失敗', value: `${failed} 次，一次都沒成功` },
                 ...(mainCode ? [{ icon: '🔎', label: '主要錯誤', value: `${mainCode}${errorCodeHint(mainCode) ? `（${errorCodeHint(mainCode)}）` : ''}` }] : []),
                 ...((usage.keyTestFailed || 0) > 0 ? [{ icon: '🔑', label: '金鑰測試', value: `失敗 ${usage.keyTestFailed} 次` }] : []),

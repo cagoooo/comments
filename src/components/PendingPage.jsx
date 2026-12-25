@@ -10,6 +10,9 @@ const CITIES = [
     '台東縣', '澎湖縣', '金門縣', '連江縣',
 ];
 
+// 常用班級快捷選項（想先體驗的老師點一下就能進系統，之後隨時可改）
+const QUICK_CLASSES = ['試用班', '一年一班', '三年一班', '五年一班', '六年一班'];
+
 /**
  * 待審核頁面 — 填寫學校 + 班級的申請表
  *
@@ -36,6 +39,15 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
 
     const handleRemoveClass = (className) => {
         setClassList(classList.filter(c => c !== className));
+    };
+
+    const handleToggleQuickClass = (className) => {
+        setValidationError(null);
+        if (classList.includes(className)) {
+            setClassList(classList.filter(c => c !== className));
+        } else {
+            setClassList([...classList, className]);
+        }
     };
 
     const getSchoolInfo = () => {
@@ -178,8 +190,8 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                 >
                     <div className="text-[16px] leading-none mt-0.5" aria-hidden="true">📝</div>
                     <div className="text-[12.5px] leading-[1.7] text-[var(--ink)]">
-                        填寫<span className="font-bold">學校 & 班級</span>後即可
-                        <span className="font-bold">立即開通</span>，無需等待管理員審核。
+                        只要 <span className="font-bold">10 秒</span>！填寫<span className="font-bold">學校 & 一個班級</span>即可
+                        <span className="font-bold">立即開通</span>（無需等待審核），進入後隨時都能增刪修改。
                     </div>
                 </div>
 
@@ -317,6 +329,30 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                         >
                             <span className="hidden sm:inline">新增</span>
                         </Btn>
+                    </div>
+
+                    <div className="mt-2.5 pt-2.5 border-t border-[var(--ink)]/10">
+                        <div className="text-[11px] font-bold text-[var(--ink-soft)] mb-1.5">
+                            想先試用？點一下快速帶入（之後都能改）：
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {QUICK_CLASSES.map((name) => {
+                                const active = classList.includes(name);
+                                return (
+                                    <button
+                                        key={name}
+                                        type="button"
+                                        onClick={() => handleToggleQuickClass(name)}
+                                        style={{ background: active ? 'var(--mint)' : 'var(--paper-2)' }}
+                                        className="px-2.5 h-7 b-ink r-btn text-[11.5px] font-bold inline-flex items-center gap-1 btn-press"
+                                        aria-pressed={active}
+                                    >
+                                        {active ? <Check size={11} strokeWidth={2.4} /> : <Plus size={11} strokeWidth={2.2} />}
+                                        {name}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
 
