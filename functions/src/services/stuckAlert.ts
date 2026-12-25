@@ -58,6 +58,7 @@ export const maybeAlertStuckTeacher = async (userId: string): Promise<void> => {
                 ...((usage.keyTestFailed || 0) > 0 ? [{ icon: '🔑', label: '金鑰測試', value: `失敗 ${usage.keyTestFailed} 次` }] : []),
             ],
             footerNote: '同一位老師每天只通知一次，可以主動私訊協助設定金鑰',
+            chatChannel: 'smallTools',
         });
         logger.info('已通知管理員：老師卡住', { userId: userId.substring(0, 8), mainCode, failed });
     } catch (error) {

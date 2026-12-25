@@ -7,12 +7,15 @@
  * Secrets:
  *   - COMMENTS_LINE_CHANNEL_ACCESS_TOKEN  Bot Channel long-lived token
  *   - COMMENTS_LINE_ADMIN_USER_ID         管理員 LINE userId (U + 32 hex)
+ *   - COMMENTS_GOOGLE_CHAT_WEBHOOK        原共用聊天室（新使用者註冊、申請通知）
+ *   - SMALL_TOOLS_CHAT_WEBHOOK_URL        小工具專屬聊天室（錯誤告警、老師卡住通知、每日使用日報）
  *
  * 失敗策略: best-effort, 任何錯誤皆吞掉, 不影響使用者主流程。
  *
  * 2026-11-18 起: 多個網站共用同一個 LINE 官方帳號 (免費方案每月 200 則),
  * LINE 只推「失敗」卡片 (API 錯誤) 或明確標 alwaysLine 的卡片;
  * 註冊、申請、每日日報等一般事件只發 Google Chat。
+ * 2026-12-25 起: 錯誤告警、老師卡住與每日使用日報改送小工具專屬聊天室，避免被原共用聊天室淹沒。
  */
 import * as logger from 'firebase-functions/logger';
 
@@ -32,6 +35,9 @@ const CARD_THEMES: Record<CardStatus, { headerBg: string; headerSubColor: string
 
 export type CardField = { icon?: string; label: string; value: string };
 
+/** Google Chat 目標聊天室：default＝原共用聊天室、smallTools＝小工具專屬聊天室 */
+export type ChatChannel = 'default' | 'smallTools';
+
 export type CardSpec = {
     status: CardStatus;
     title: string;
@@ -40,6 +46,8 @@ export type CardSpec = {
     footerNote?: string;
     /** 非失敗卡也要推 LINE。預設只有 status === 'failed' 會推 LINE。 */
     alwaysLine?: boolean;
+    /** Google Chat 推送目標。預設 'default'（註冊／申請）；錯誤、卡住、日報使用 'smallTools'。 */
+    chatChannel?: ChatChannel;
 };
 
 /**
@@ -109,10 +117,20 @@ async function notifyLineCard(card: CardSpec): Promise<void> {
 }
 
 /**
+ * 取得目標聊天室對應的機密名稱
+ */
+export function getGoogleChatSecretName(channel: ChatChannel = 'default'): string {
+    return channel === 'smallTools'
+        ? 'SMALL_TOOLS_CHAT_WEBHOOK_URL'
+        : 'COMMENTS_GOOGLE_CHAT_WEBHOOK';
+}
+
+/**
  * 取得 Google Chat Webhook URL (best-effort)
  */
-function getGoogleChatWebhook(): string | null {
-    const url = process.env.COMMENTS_GOOGLE_CHAT_WEBHOOK?.trim();
+export function getGoogleChatWebhook(channel: ChatChannel = 'default'): string | null {
+    const secretName = getGoogleChatSecretName(channel);
+    const url = process.env[secretName]?.trim();
     if (!url || url === 'DISABLED') {
         return null;
     }
@@ -123,9 +141,11 @@ function getGoogleChatWebhook(): string | null {
  * 推送卡片到 Google Chat
  */
 async function notifyGoogleChatCard(card: CardSpec): Promise<void> {
-    const webhookUrl = getGoogleChatWebhook();
+    const channel: ChatChannel = card.chatChannel || 'default';
+    const secretName = getGoogleChatSecretName(channel);
+    const webhookUrl = getGoogleChatWebhook(channel);
     if (!webhookUrl) {
-        logger.info('[notify-google-chat] 未設定 COMMENTS_GOOGLE_CHAT_WEBHOOK，跳過 Google Chat 通知');
+        logger.info(`[notify-google-chat] 未設定 ${secretName}，跳過 Google Chat 通知`, { channel });
         return;
     }
 
@@ -202,11 +222,13 @@ async function notifyGoogleChatCard(card: CardSpec): Promise<void> {
         if (!res.ok) {
             const errBody = await res.text().catch(() => '');
             logger.warn('[notify-google-chat] 卡片發送失敗，改試純文字', {
+                channel,
+                secretName,
                 status: res.status,
                 body: errBody.substring(0, 300)
             });
 
-            await fetch(webhookUrl, {
+            const fallbackRes = await fetch(webhookUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json; charset=utf-8'
@@ -215,10 +237,28 @@ async function notifyGoogleChatCard(card: CardSpec): Promise<void> {
                     text: cardToPlainText(card)
                 })
             });
+            const fallbackData = await fallbackRes.json().catch(() => null) as { name?: string } | null;
+            const fallbackMessage = fallbackData?.name || '';
+            logger.info(`[notify-google-chat] 純文字備援推送完成 message=${fallbackMessage}`, {
+                channel,
+                secretName,
+                status: fallbackRes.status,
+                chatMessage: fallbackMessage
+            });
+            return;
         }
+
+        const resData = await res.json().catch(() => null) as { name?: string } | null;
+        const chatMessage = resData?.name || '';
+        logger.info(`[notify-google-chat] 推送成功 message=${chatMessage}`, {
+            channel,
+            secretName,
+            status: res.status,
+            chatMessage
+        });
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        logger.warn('[notify-google-chat] 推送失敗', { msg });
+        logger.warn('[notify-google-chat] 推送失敗', { channel, secretName, msg });
     }
 }
 
@@ -459,7 +499,8 @@ export async function notifyApiError(params: {
         title: 'API 使用障礙',
         appName: APP_NAME,
         fields,
-        footerNote: '同類錯誤 60 秒內只推一次'
+        footerNote: '同類錯誤 60 秒內只推一次',
+        chatChannel: 'smallTools'
     });
 }
 
@@ -557,7 +598,8 @@ export async function notifyDailyReport(params: {
         title: `${params.dateLabel} 使用日報（全天）`,
         appName: APP_NAME,
         fields,
-        footerNote
+        footerNote,
+        chatChannel: 'smallTools'
     });
 }
 

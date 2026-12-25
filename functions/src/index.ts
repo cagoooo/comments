@@ -16,7 +16,7 @@ import { handleSharedKeyStatus, handleSharedGenerate } from './controllers/share
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
 const lineToken = defineSecret('COMMENTS_LINE_CHANNEL_ACCESS_TOKEN');
 const lineAdminId = defineSecret('COMMENTS_LINE_ADMIN_USER_ID');
-const commentsGoogleChatWebhook = defineSecret('COMMENTS_GOOGLE_CHAT_WEBHOOK');
+const smallToolsChatWebhook = defineSecret('SMALL_TOOLS_CHAT_WEBHOOK_URL');
 
 // 初始化 Firebase Admin
 admin.initializeApp();
@@ -53,7 +53,7 @@ export const api = onRequest(
         region: 'asia-east1',
         timeoutSeconds: 120,
         memory: '256MiB',
-        secrets: [geminiApiKey, lineToken, lineAdminId, commentsGoogleChatWebhook]
+        secrets: [geminiApiKey, lineToken, lineAdminId, smallToolsChatWebhook]
     },
     app
 );

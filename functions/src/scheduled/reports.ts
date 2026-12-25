@@ -20,10 +20,10 @@ const mergeCounts = (...sources: unknown[]): Record<string, number> => {
     return out;
 };
 
-// LINE secrets — daily report 需要拿到才能推卡
+// 通知 secrets — 每日使用日報送小工具專屬聊天室
 const lineToken = defineSecret('COMMENTS_LINE_CHANNEL_ACCESS_TOKEN');
 const lineAdminId = defineSecret('COMMENTS_LINE_ADMIN_USER_ID');
-const commentsGoogleChatWebhook = defineSecret('COMMENTS_GOOGLE_CHAT_WEBHOOK');
+const smallToolsChatWebhook = defineSecret('SMALL_TOOLS_CHAT_WEBHOOK_URL');
 
 /**
  * 每日使用量彙整報告（取代 v2.10 之前的 weeklyUsageReport）
@@ -42,7 +42,7 @@ export const dailyUsageReport = onSchedule(
         schedule: '30 7 * * *',           // 每天 07:30 台灣時間，報告昨天一整天
         timeZone: 'Asia/Taipei',
         region: 'asia-east1',
-        secrets: [lineToken, lineAdminId, commentsGoogleChatWebhook]
+        secrets: [lineToken, lineAdminId, smallToolsChatWebhook]
     },
     async () => {
         logger.info('開始生成每日使用量報告');
