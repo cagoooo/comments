@@ -12,8 +12,8 @@
         margin: 16mm 14mm 18mm 14mm;
     }
 
-    /* 隱藏所有 body 直系子元素，只留 #semester-report */
-    body > *:not(#semester-report) {
+    /* 隱藏所有 body 直系子元素，只留可列印主體 */
+    body > *:not(#semester-report):not(#comments-print-sheet) {
         display: none !important;
     }
 

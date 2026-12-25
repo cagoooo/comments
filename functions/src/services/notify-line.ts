@@ -522,7 +522,7 @@ export async function notifyDailyReport(params: {
     failReasons?: Record<string, number>;
     failCodes?: Record<string, number>;
     keyTestFailed?: number;   // 在「API 設定」按測試／儲存時失敗的次數（不算在評語生成裡）
-    stuckTeachers?: Array<{ displayName: string; failedCount: number; isNewToday: boolean; keyTestOnly?: boolean; mainReason?: string; mainCode?: string }>;
+    stuckTeachers?: Array<{ displayName: string; schoolName?: string; failedCount: number; isNewToday: boolean; keyTestOnly?: boolean; mainReason?: string; mainCode?: string }>;
 }): Promise<void> {
     const successRate = params.totalApiCalls > 0
         ? Math.round((params.successCount / params.totalApiCalls) * 100)
@@ -563,6 +563,7 @@ export async function notifyDailyReport(params: {
     if (stuck.length > 0) {
         const list = stuck.slice(0, 3).map(t => {
             const tag = [
+                t.schoolName || '',
                 t.isNewToday ? '新老師' : '',
                 t.keyTestOnly ? '卡在設定金鑰' : '',
                 t.mainCode && t.mainCode !== 'unknown' ? t.mainCode : (t.mainReason ? failReasonZh(t.mainReason) : ''),

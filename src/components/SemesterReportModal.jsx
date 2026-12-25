@@ -3,6 +3,7 @@ import { FileText, Printer, Settings, Eye, EyeOff } from 'lucide-react';
 import ModalShell from './ui/ModalShell';
 import { Card, Btn, Chip } from './atoms';
 import { useToast } from '../contexts/ToastContext';
+import { getAcademicTerm } from '../utils/academicTerm';
 import SemesterReportPrintable from './semester-report/SemesterReportPrintable';
 import './semester-report/semester-report-print.css';
 
@@ -22,15 +23,8 @@ const SemesterReportModal = ({
 }) => {
     const { toast } = useToast();
 
-    // 推算預設值
-    const defaultTerm = useMemo(() => {
-        const now = new Date();
-        const year = now.getFullYear() - 1911; // 民國
-        const month = now.getMonth() + 1;
-        // 上學期：8月-1月，下學期：2月-7月
-        const semester = (month >= 8 || month === 1) ? '上學期' : '下學期';
-        return `${year} 學年度 ${semester}`;
-    }, []);
+    // 推算預設學年度（台灣學制 8 月～隔年 7 月為同一學年度）
+    const defaultTerm = useMemo(() => getAcademicTerm(), []);
 
     const [term, setTerm] = useState(defaultTerm);
     const [schoolName, setSchoolName] = useState('');

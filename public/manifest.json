@@ -2,23 +2,30 @@
     "name": "點石成金蜂",
     "short_name": "金蜂評語",
     "description": "AI 學生評語產生器 - 點石成金蜂🐝",
-    "start_url": "/",
+    "start_url": "/comments/",
+    "scope": "/comments/",
     "display": "standalone",
     "background_color": "#FBF5E6",
     "theme_color": "#F4B826",
     "orientation": "portrait",
     "icons": [
         {
-            "src": "/bee-192.png",
+            "src": "bee-192.png",
             "sizes": "192x192",
             "type": "image/png",
-            "purpose": "any maskable"
+            "purpose": "any"
         },
         {
-            "src": "/bee-512.png",
+            "src": "bee-512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "any maskable"
+            "purpose": "any"
+        },
+        {
+            "src": "bee-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
     ],
     "categories": [

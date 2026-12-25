@@ -4,6 +4,7 @@ import * as logger from 'firebase-functions/logger';
 import { defineSecret } from 'firebase-functions/params';
 import { notifyDailyReport } from '../services/notify-line';
 import { taipeiDateKey, shiftDateKey } from '../utils/dateKey';
+import { loadSchoolMap, formatSchoolFromMap } from '../utils/schoolName';
 
 const getDb = () => admin.firestore();
 
@@ -54,11 +55,11 @@ export const dailyUsageReport = onSchedule(
         const dateLabel = `${month}/${day}`;
 
         try {
-            // 抓所有已審核教師（不含 pending）
-            const usersSnapshot = await db
-                .collection('users')
-                .where('role', 'in', ['admin', 'teacher'])
-                .get();
+            // 並行抓所有已審核教師（不含 pending）與學校對照表
+            const [usersSnapshot, schoolMap] = await Promise.all([
+                db.collection('users').where('role', 'in', ['admin', 'teacher']).get(),
+                loadSchoolMap()
+            ]);
 
             // 並行抓每位教師那天的 usage doc
             const userStats = await Promise.all(
@@ -72,6 +73,7 @@ export const dailyUsageReport = onSchedule(
                     return {
                         userId: userDoc.id,
                         displayName: userData.displayName || userData.email || '(未具名)',
+                        schoolName: formatSchoolFromMap(userData, schoolMap),
                         email: userData.email || '',
                         apiCalls: d.apiCalls || 0,
                         successCount: d.successCount || 0,
@@ -179,6 +181,7 @@ export const dailyUsageReport = onSchedule(
                 keyTestFailed,
                 stuckTeachers: stuckTeachers.map(u => ({
                     displayName: u.displayName,
+                    schoolName: u.schoolName,
                     failedCount: u.totalFailed,
                     keyTestOnly: u.apiCalls === 0,
                     isNewToday: u.isNewToday,

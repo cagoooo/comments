@@ -1,0 +1,108 @@
+/* ============================================================
+ * 班級評語總表 — 原生列印 / 另存 PDF 樣式
+ *
+ * 透過 createPortal 掛在 document.body 直系子層（#comments-print-sheet），
+ * 螢幕上 display:none；列印時全幅顯示、每頁重複表頭、單列學生評語不切半。
+ * ============================================================ */
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm 12mm 16mm 12mm;
+    }
+
+    body > *:not(#comments-print-sheet):not(#semester-report) {
+        display: none !important;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #comments-print-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #1F1B16 !important;
+        font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif !important;
+    }
+
+    #comments-print-sheet .cps-header {
+        text-align: center;
+        margin-bottom: 6mm;
+        padding-bottom: 3mm;
+        border-bottom: 2px solid #1F1B16;
+    }
+
+    #comments-print-sheet .cps-title {
+        font-size: 20px;
+        font-weight: 900;
+        margin: 0 0 2mm;
+        color: #1F1B16 !important;
+    }
+
+    #comments-print-sheet .cps-meta {
+        font-size: 11px;
+        color: #6B6258 !important;
+        margin: 0;
+    }
+
+    #comments-print-sheet table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        line-height: 1.65;
+    }
+
+    #comments-print-sheet thead {
+        display: table-header-group;
+    }
+
+    #comments-print-sheet tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    #comments-print-sheet th,
+    #comments-print-sheet td {
+        border: 1px solid #1F1B16;
+        padding: 6px 8px;
+        vertical-align: top;
+        word-break: break-word;
+    }
+
+    #comments-print-sheet th {
+        background-color: #FCE7A8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    #comments-print-sheet .cps-col-num {
+        width: 12mm;
+        text-align: center;
+        font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    #comments-print-sheet .cps-col-name {
+        width: 22mm;
+        font-weight: 700;
+    }
+
+    #comments-print-sheet .cps-col-traits {
+        width: 34mm;
+        font-size: 11px;
+        color: #4A433B !important;
+    }
+
+    #comments-print-sheet .cps-col-comment {
+        white-space: pre-wrap;
+    }
+}

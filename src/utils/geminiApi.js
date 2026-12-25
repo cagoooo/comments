@@ -1,5 +1,6 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
 import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
+import { describeGeminiError } from './geminiErrorHints';
 
 /**
  * 依序嘗試的型號：前一個回 404（型號停用、或新金鑰的專案不能用）就換下一個。
@@ -73,8 +74,29 @@ export const toErrorCode = (status, errorData) => {
     return clean ? `${status}:${clean}` : String(status);
 };
 
-// 最近一次失敗的錯誤代碼，給使用量回報用（每次產生前清掉）
+// 最近一次失敗的錯誤代碼與分類，給使用量回報與批次停損用（每次產生前清掉）
 let lastErrorCode = '';
+let lastFailureReason = '';
+
+/** 依 HTTP 狀態碼與錯誤代碼，回傳白話訊息並設定準確的失敗分類（不把 404/5xx 誤算成網路斷線） */
+const formatGeminiFailure = (status, errorCode) => {
+    const code = errorCode || String(status || 'other');
+    const hint = describeGeminiError(code);
+    if (status === 400 || status === 401 || status === 403) {
+        lastFailureReason = 'key';
+        return `❌ ${hint.title}：${hint.tip}`;
+    }
+    if (status === 429) {
+        lastFailureReason = 'quota';
+        return `❌ ${hint.title}：${hint.tip}`;
+    }
+    if (status === 404) {
+        lastFailureReason = 'other';
+        return `❌ ${hint.title}：${hint.tip}`;
+    }
+    lastFailureReason = 'other';
+    return `❌ ${hint.title}（${code}）：${hint.tip}`;
+};
 
 /**
  * 送出一段提示詞，回傳 { ok, status, text, retryDelayMs, message, errorCode }
@@ -170,8 +192,8 @@ ${styleInstructions}
 `;
 
     let retries = 0;
-    const maxRetries = 5;
-    const backoff = [1000, 2000, 4000, 8000, 16000];
+    const maxRetries = 3;
+    const backoff = [1000, 2000, 4000];
 
     while (retries <= maxRetries) {
         try {
@@ -186,21 +208,22 @@ ${styleInstructions}
                     continue;
                 }
                 if (isSharedKeyMode()) {
+                    lastFailureReason = result.status === 429 ? 'quota' : [400, 401, 403].includes(result.status) ? 'key' : 'other';
                     return sharedErrorText(result);
                 }
-                // API Key 無效
-                if (result.status === 400 || result.status === 401 || result.status === 403) {
-                    return "❌ API Key 無效或已過期，請重新設定。";
+                // 5xx 伺服器暫時錯誤才做短重試；400/401/403/404/429 確定失敗直接回白話提示，不傻等重試
+                if (result.status >= 500 && retries < maxRetries) {
+                    await new Promise(r => setTimeout(r, backoff[retries]));
+                    retries++;
+                    continue;
                 }
-                if (result.status === 429) {
-                    return "❌ API 免費額度已用完，請明天再試或建立新的 API Key。";
-                }
-                throw new Error(`API Error: ${result.status}`);
+                return formatGeminiFailure(result.status, lastErrorCode);
             }
 
             return result.text || "評語生成失敗，請稍後再試。";
         } catch (error) {
-            if (!String(error?.message).startsWith('API Error')) lastErrorCode = 'network';
+            lastErrorCode = 'network';
+            lastFailureReason = 'network';
             if (retries === maxRetries) {
                 console.error("Gemini API Failed:", error);
                 return "❌ 生成連線逾時，請檢查網路或稍後再試。";
@@ -277,20 +300,21 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
             if (!result.ok) {
                 lastErrorCode = result.errorCode || String(result.status || 'other');
                 if (isSharedKeyMode()) {
+                    lastFailureReason = result.status === 429 ? 'quota' : [400, 401, 403].includes(result.status) ? 'key' : 'other';
                     return sharedErrorText(result);
                 }
-                if (result.status === 400 || result.status === 401 || result.status === 403) {
-                    return "❌ API Key 無效或已過期，請重新設定。";
+                if (result.status >= 500 && retries < maxRetries) {
+                    await new Promise(r => setTimeout(r, backoff[retries]));
+                    retries++;
+                    continue;
                 }
-                if (result.status === 429) {
-                    return "❌ API 額度已用完，請稍後再試。";
-                }
-                throw new Error(`API Error: ${result.status}`);
+                return formatGeminiFailure(result.status, lastErrorCode);
             }
 
             return result.text?.trim() || "❌ 調整失敗，請稍後再試。";
         } catch (error) {
-            if (!String(error?.message).startsWith('API Error')) lastErrorCode = 'network';
+            lastErrorCode = 'network';
+            lastFailureReason = 'network';
             if (retries === maxRetries) {
                 console.error("Gemini API Adjust Failed:", error);
                 return "❌ 連線逾時，請檢查網路或稍後再試。";
@@ -309,34 +333,51 @@ const isFailure = (text) => !text || text.startsWith('❌') || text === '評語�
 
 /**
  * 失敗原因分類（給使用量儀表板與每日報告看是哪一種問題）
- * key：金鑰無效／過期　quota：額度用完　network：連線逾時　other：其他
+ * key：金鑰無效／權限被拒　quota：額度用完　network：連線逾時　other：型號/伺服器/其他
  */
-export const classifyFailure = (text) => {
+export const classifyFailure = (text, code = '') => {
+    const c = String(code || '');
+    if (c.startsWith('429')) return 'quota';
+    if (c.startsWith('400') || c.startsWith('401') || c.startsWith('403')) return 'key';
+    if (c === 'network') return 'network';
+    if (c.startsWith('404') || c.startsWith('5')) return 'other';
+
     if (!text) return 'other';
-    if (text.includes('API Key 無效')) return 'key';
-    if (text.includes('額度')) return 'quota';
-    if (text.includes('逾時')) return 'network';
+    if (text.includes('免費額度已用完') || text.includes('額度已用完')) return 'quota';
+    if (
+        text.includes('API Key 無效') ||
+        text.includes('金鑰打錯') ||
+        text.includes('金鑰無效') ||
+        text.includes('金鑰沒有使用權限') ||
+        text.includes('專案沒有開啟 Gemini') ||
+        text.includes('網域限制') ||
+        text.includes('不能使用免費額度')
+    ) return 'key';
+    if (text.includes('逾時') || text.includes('網路連線失敗')) return 'network';
     return 'other';
 };
 
 /**
- * 這種失敗再試下一位學生也一樣會失敗（金鑰壞了、額度用完），批次產生應該立刻停下
+ * 這種失敗再試下一位學生也一樣會失敗（金鑰壞了、額度用完、AI 型號找不到），批次產生應該立刻停下
  */
 export const isFatalFailure = (text) => {
     if (!isFailure(text)) return false;
-    const reason = classifyFailure(text);
+    const reason = lastFailureReason || classifyFailure(text, lastErrorCode);
     if (reason === 'network') return false; // 連線問題可能下一位就好了
     if (isSharedKeyMode()) return true;     // 共享模式的其他錯誤（額度、金鑰、權限）老師無法自行排除
+    if (text.includes('AI 型號暫時找不到') || lastErrorCode.startsWith('404')) return true;
     return reason === 'key' || reason === 'quota';
 };
 
 const withUsage = (request) => async (...args) => {
     lastErrorCode = '';
+    lastFailureReason = '';
     const text = await request(...args);
     if (!isSharedKeyMode() && !NOT_CALLED.some((msg) => text?.includes(msg))) {
         const failed = isFailure(text);
+        const reason = failed ? (lastFailureReason || classifyFailure(text, lastErrorCode)) : undefined;
         // 有回應但內容是空的 → empty
-        reportGeminiUsage(!failed, failed ? classifyFailure(text) : undefined, failed ? (lastErrorCode || 'empty') : undefined);
+        reportGeminiUsage(!failed, reason, failed ? (lastErrorCode || 'empty') : undefined);
     }
     return text;
 };

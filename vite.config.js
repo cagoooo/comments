@@ -12,7 +12,7 @@ export default defineConfig({
       // prompt 模式：新版 SW 進 waiting 後不自動接管，改由 PWAUpdatePrompt 元件
       // 跳通知讓使用者自己點「更新」，不打斷正在打字的老師。
       registerType: 'prompt',
-      includeAssets: ['bee.svg', 'favicon.ico'],
+      includeAssets: ['bee.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'bee-192.png', 'bee-512.png', 'bee-maskable-512.png'],
       manifest: {
         name: '點石成金蜂',
         short_name: '金蜂評語',
@@ -24,16 +24,22 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'bee.svg',
+            src: 'bee-192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
+            type: 'image/png',
+            purpose: 'any'
           },
           {
-            src: 'bee.svg',
+            src: 'bee-512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: 'bee-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       },
