@@ -5,7 +5,7 @@
  */
 export const describeGeminiError = (code = '') => {
     if (code.includes('API_KEY_INVALID')) {
-        return { title: '金鑰打錯了，或這把金鑰已經被刪除', tip: '請到 Google AI Studio 重新複製金鑰，整串貼上（前後不要有空白）' };
+        return { title: '金鑰打錯了，或這把金鑰已經被刪除', tip: '請到 Google AI Studio 按「複製圖示」整串貼上（新金鑰是 AQ. 開頭、舊的是 AIza 開頭，兩種都可以用）' };
     }
     if (code.includes('API_KEY_SERVICE_BLOCKED') || code.includes('SERVICE_DISABLED')) {
         return { title: '這把金鑰的專案沒有開啟 Gemini', tip: '請到 Google AI Studio 按「Create API key」重新建立一把' };
@@ -20,7 +20,7 @@ export const describeGeminiError = (code = '') => {
         return { title: '免費額度已用完', tip: '請明天再試，或用其他 Google 帳號申請新金鑰' };
     }
     if (code.startsWith('403')) {
-        return { title: '金鑰沒有使用權限', tip: '請改用個人 Gmail 帳號到 Google AI Studio 重新建立金鑰' };
+        return { title: '金鑰沒有使用權限', tip: '學校信箱申請的金鑰常被限制，請改用個人 Gmail 到 Google AI Studio 重新建立並按「複製圖示」貼上' };
     }
     if (code.startsWith('400') || code.startsWith('401')) {
         return { title: '金鑰無效', tip: '請到 Google AI Studio 重新複製金鑰再貼上' };

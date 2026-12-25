@@ -4,6 +4,7 @@ import { settingsService } from '../firebase';
 import { fetchSharedKeyStatus, reportKeyTest } from '../utils/cloudFunctionsApi';
 import { sendPrompt, setSharedKeyMode, toErrorCode, geminiFetch } from '../utils/geminiApi';
 import { describeGeminiError } from '../utils/geminiErrorHints';
+import { parseGeminiApiKey } from '../utils/apiKeyFormat';
 import ModalShell from './ui/ModalShell';
 import { Btn } from './atoms';
 
@@ -20,6 +21,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     const [isSaving, setIsSaving] = useState(false);
     const [testResult, setTestResult] = useState(null);
     const [testCode, setTestCode] = useState('');
+    const [formatError, setFormatError] = useState('');
     const [savedKey, setSavedKey] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [hasSharedAccess, setHasSharedAccess] = useState(false);
@@ -92,11 +94,18 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
      * 自己金鑰的測試結果都回報給後端，管理員才知道誰卡在設定金鑰
      */
     const runCheck = async ({ saveOnNetworkError }) => {
-        const key = apiKey.trim();
-        if (!hasSharedAccess && !key) {
-            setTestResult('error');
-            setTestCode('');
-            return;
+        setFormatError('');
+        let key = apiKey.trim();
+        if (!hasSharedAccess) {
+            const parsed = parseGeminiApiKey(apiKey);
+            if (parsed.error) {
+                setTestResult('format');
+                setTestCode('');
+                setFormatError(parsed.error);
+                return;
+            }
+            key = parsed.key;
+            if (key !== apiKey) setApiKey(key);
         }
         const { result, code } = await checkKey(key);
         setTestResult(result);
@@ -238,9 +247,9 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                             1
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <p className="font-bold text-[13px]">前往 Google AI Studio 申請 Key</p>
+                                            <p className="font-bold text-[13px]">前往 Google AI Studio 建立並複製金鑰</p>
                                             <p className="text-[11.5px] text-[var(--ink-soft)] mt-0.5">
-                                                免費額度足夠日常評語使用
+                                                免費額度足夠日常評語使用；按「建立 API 金鑰」後，請點金鑰旁的「複製圖示」（不要手動拖曳選取，避免只複製到省略版）
                                             </p>
                                             <a
                                                 href="https://aistudio.google.com/apikey"
@@ -267,7 +276,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         <div className="min-w-0 flex-1">
                                             <p className="font-bold text-[13px] text-[var(--coral)]">⚠️ 必須使用「個人 Gmail」</p>
                                             <p className="text-[11.5px] text-[var(--ink-soft)] mt-0.5">
-                                                學校帳號（@xxx.edu.tw）申請的 Key 可能無法使用
+                                                學校帳號（@xxx.edu.tw）常會沒有權限（403）或無法建立金鑰，請改用個人 Gmail 申請
                                             </p>
                                         </div>
                                     </div>
@@ -292,16 +301,19 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                             <input
                                                 id="api-key-input"
                                                 type="password"
+                                                autoComplete="off"
+                                                spellCheck={false}
                                                 value={apiKey}
                                                 onChange={(e) => {
                                                     setApiKey(e.target.value);
                                                     setTestResult(null);
+                                                    setFormatError('');
                                                 }}
-                                                placeholder="AIza..."
+                                                placeholder="貼上 AQ. 或 AIza 開頭的金鑰"
                                                 className="w-full px-3 h-11 b-ink r-btn bg-white font-mono text-[13px] outline-none focus:ring-2 focus:ring-honey-soft placeholder:text-[var(--ink-mute)]"
                                             />
-                                            <p className="mt-1.5 text-[10.5px] text-[var(--ink-mute)]">
-                                                AIza 開頭的字串
+                                            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
+                                                Google 新發的金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AQ.</span> 開頭、舊金鑰為 <span className="font-mono font-bold text-[var(--ink)]">AIza</span> 開頭，<strong>兩種都可以用</strong>，整串貼上即可
                                             </p>
                                         </div>
                                     </div>
@@ -341,6 +353,16 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                     <>
                                         <CheckCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--mint)' }} />
                                         <span>連線測試成功！{hasSharedAccess ? '共享 Key 運作正常' : 'Key 已檢查並儲存'} ✨</span>
+                                    </>
+                                ) : testResult === 'format' ? (
+                                    <>
+                                        <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--coral)' }} />
+                                        <div>
+                                            <div>金鑰格式不太對，這把金鑰尚未儲存</div>
+                                            <div className="text-[11px] font-normal mt-0.5 text-[var(--ink-soft)]">
+                                                {formatError}
+                                            </div>
+                                        </div>
                                     </>
                                 ) : (() => {
                                     const hint = describeGeminiError(testCode || (testResult === 'quota' ? '429' : testResult === 'network' ? 'network' : ''));
