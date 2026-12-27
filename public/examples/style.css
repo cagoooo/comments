@@ -42,5 +42,14 @@ footer nav {justify-content:start;gap:1.3rem;padding:.7rem 0 1.5rem}
 
 #observation {display:block;width:100%;box-sizing:border-box;border:var(--border);border-radius:10px;font:inherit;padding:.7rem;margin:.6rem 0;resize:vertical}
 #convert {background:var(--gold)}
-#suggestions:not(:empty) {padding:1rem 1rem 1rem 2.4rem;background:var(--cream);border-radius:12px}
-#suggestions li+li {margin-top:1rem}
+#suggestions {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+#suggestions li,.tip {display:flex;flex-direction:column;gap:.8rem;background:var(--cream);border-radius:14px;padding:1.2rem;border:var(--border)}
+.tip {margin-bottom:1.4rem}
+.tip h2 {font-size:1.25rem;margin:0}
+#suggestions li:nth-child(2){background:white}
+#suggestions li:nth-child(3){background:#ffede7}
+#feedback:not(:empty){font-weight:700;margin:1rem 0}
+#picker>button {margin-top:.45rem;padding:.4rem .75rem}
+details {margin-top:1.5rem}
+summary {cursor:pointer;font-weight:bold}
+details p {margin-top:.6rem}

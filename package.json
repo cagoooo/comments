@@ -1,10 +1,11 @@
 {
   "name": "golden-bee-comment-generator",
   "private": true,
-  "version": "2.22.1",
+  "version": "2.23.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild:gh-pages": "node scripts/build-examples.mjs",
     "build": "vite build",
     "build:gh-pages": "vite build --config vite.config.gh-pages.js",
     "preview": "vite preview"
