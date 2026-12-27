@@ -39,3 +39,8 @@ footer nav {justify-content:start;gap:1.3rem;padding:.7rem 0 1.5rem}
 :focus-visible {outline:3px solid #005cb4;outline-offset:3px}
 @media(max-width:480px){:root{font-size:16px}header,nav{gap:.6rem;font-size:.9rem}header a:first-child{font-size:1rem;gap:.35rem}.grid{gap:.9rem}}
 @media print {header,footer,button,nav,#practice {display:none}.samples li{break-inside:avoid}}
+
+#observation {display:block;width:100%;box-sizing:border-box;border:var(--border);border-radius:10px;font:inherit;padding:.7rem;margin:.6rem 0;resize:vertical}
+#convert {background:var(--gold)}
+#suggestions:not(:empty) {padding:1rem 1rem 1rem 2.4rem;background:var(--cream);border-radius:12px}
+#suggestions li+li {margin-top:1rem}

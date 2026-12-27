@@ -40,7 +40,13 @@ const render=t=>{
  <section id="practice">
  <h2>負面轉正向練習</h2>
  <p>免登入、免金鑰，使用預先寫好的對照句，非 AI 生成，選擇只在這台裝置處理，不會上傳</p>
- <div hidden id="picker"><label for="situation">挑一句想換個說法的評價</label>
+ <div hidden id="picker">
+ <label for="observation">輸入想換個說法的描述（選填）</label>
+ <p id="note">只在本機比對關鍵字，不儲存文字，請勿輸入姓名、班級或個資，建議仍須依實況調整</p>
+ <textarea rows="2" id="observation" maxlength="160" placeholder="例如：上課愛講話，常常忘記交作業" autocomplete="off" spellcheck="false" aria-describedby="note"></textarea>
+ <button type="button" id="convert">看正向建議</button> <button type="button" id="clear">清除</button>
+ <ol id="suggestions" aria-live="polite"></ol>
+ <label for="situation">或挑一句想換個說法的評價</label>
  <select id="situation">${topics.map((v,i)=>`<option value="${i}" data-target="${v.slug}" data-step="${v.step}">${v.before}</option>`).join('')}</select>
  <div aria-live="polite"><h3>換成具體建議</h3><p id="result">${topics[0].step}</p><a id="related" href="./learning/">看同主題的完整評語 →</a></div></div>
  <noscript>「${topics[0].before}」可以改成「${topics[0].step}」</noscript>
