@@ -47,6 +47,7 @@ export default defineConfig({
                 ]
             },
             workbox: {
+                navigateFallbackDenylist: [/\/examples(?:\/|$)/],
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
                 runtimeCaching: [
                     {

@@ -378,6 +378,7 @@ const LoginPage = ({ onLogin }) => {
                                         )}
                                     </button>
 
+                                    <a href="./examples/" className="block text-center mt-4 font-bold underline underline-offset-4">免登入看 120 則評語與改寫練習 →</a>
                                     {/* 條款 */}
                                     <div className="mt-4 text-center text-[13px] lg:text-[14px] text-[var(--ink-mute)]">
                                         登入即表示同意我們的
