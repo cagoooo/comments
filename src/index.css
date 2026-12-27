@@ -304,3 +304,18 @@ body {
     padding-right: 0.5rem;
   }
 }
+
+/* 公開範例保留在 HTML；登入後不占用工作區 */
+#root:not(:has([data-bee-login], > h1)) + .bee-guide { display:none; }
+.bee-guide { width:min(1200px,90vw); margin:0 auto; padding:1rem 0 4rem; color:var(--ink); font-size:clamp(1rem,1.25vw,1.14rem); line-height:1.85; }
+.bee-guide h2 { font-size:clamp(1.5rem,3vw,2.1rem); font-weight:900; margin:1.5rem 0 .75rem; }
+.bee-guide p { margin:.65rem 0; }
+.bee-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:1.5rem; margin:1.5rem 0 2.5rem; }
+.bee-pair article { background:var(--paper); border:2px solid var(--ink); border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:clamp(1rem,2vw,2rem); }
+.bee-pair h3 { display:inline-block; background:var(--honey-soft); padding:.2rem .75rem; font-size:1.15em; font-weight:800; border-radius:var(--r-btn); }
+.bee-pair article + article h3 { background:var(--mint-soft); }
+.bee-guide details { border-bottom:1px solid var(--line-soft); }
+.bee-guide summary { padding:.9rem 0; cursor:pointer; font-weight:700; }
+.bee-guide nav { display:flex; flex-wrap:wrap; gap:1rem 2rem; margin-top:1.5rem; }
+.bee-guide a { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+@media print { .bee-guide { display:none; } }

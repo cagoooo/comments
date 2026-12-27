@@ -93,7 +93,7 @@ const LoginPage = ({ onLogin }) => {
     };
 
     return (
-        <div className="min-h-screen relative overflow-hidden">
+        <div data-bee-login="" className="min-h-screen relative overflow-hidden">
             {/* 背景大蜜糖光暈 */}
             <div
                 className="absolute pointer-events-none"
@@ -168,28 +168,28 @@ const LoginPage = ({ onLogin }) => {
 
                         {/* 大標 */}
                         <h1 className="text-[clamp(40px,7vw,52px)] lg:text-[clamp(56px,4.6vw,84px)] font-black tracking-tight leading-[1.08]">
-                            寫評語<br />
-                            不再讓老師<br />
+                            點石成金蜂<br />
+                            AI 成績單<br />
                             <span className="relative inline-block">
-                                <span className="relative z-10">熬到天亮</span>
+                                <span className="relative z-10">評語產生器</span>
                                 <span
                                     className="absolute bottom-1 left-0 right-0 h-3 lg:h-5 -z-0"
                                     style={{ background: 'var(--honey)' }}
                                     aria-hidden="true"
                                 />
                             </span>
-                            <span style={{ color: 'var(--honey)' }}>。</span>
+
                         </h1>
 
                         <p className="text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.75] text-[var(--ink-soft)] mt-6 max-w-[600px]">
-                            點石成金蜂🐝 是專為老師設計的 AI 評語工作台。輸入特質、按下生成，
-                            <span className="uw inline-block font-bold text-[var(--ink)]">不到三秒就能寫好一篇</span>有溫度的學生評語。
+                            阿凱老師設計的期末評語工具，挑選特質標籤、補上課堂觀察，就能為每位學生擬出一段繁體中文評語
+                            <a href="#examples" className="block font-bold underline underline-offset-4 mt-2 text-[var(--ink)]">先看兩則評語範例 ↓</a>
                         </p>
 
                         <div className="mt-8 lg:mt-7 grid grid-cols-1 gap-3 max-w-[600px]">
-                            <FeatureChip icon="⚡" color="honey-soft" label="批次生成全班評語" sub="一鍵 30 位學生" />
+                            <FeatureChip icon="⚡" color="honey-soft" label="批次生成全班評語" sub="依每位學生的特質撰寫草稿" />
                             <FeatureChip icon="✏️" color="peach-soft" label="一鍵改寫風格" sub="精簡 / 詳細 / 換句話說" />
-                            <FeatureChip icon="🐝" color="mint-soft" label="完全免費的工具" sub="Google 帳號即可開通" />
+                            <FeatureChip icon="🐝" color="mint-soft" label="下載與列印" sub="TXT、CSV、XLSX 與另存 PDF" />
                         </div>
                     </div>
                 </div>
@@ -324,8 +324,8 @@ const LoginPage = ({ onLogin }) => {
                                     >
                                         <div className="text-[20px] lg:text-[22px] leading-none mt-0.5" aria-hidden="true">📚</div>
                                         <div className="text-[15px] lg:text-[16px] leading-[1.75] text-[var(--ink)]">
-                                            使用 <span className="font-bold">Google 帳號</span>登入後，填寫學校班級即可
-                                            <span className="font-bold text-[var(--ink)]">立即開通</span>，無需等待審核。
+                                            使用 <span className="font-bold">Google 帳號</span>登入，填寫學校與班級，
+                                            <span className="font-bold text-[var(--ink)]">產生評語前請先確認 AI 金鑰設定</span>
                                         </div>
                                     </div>
 
