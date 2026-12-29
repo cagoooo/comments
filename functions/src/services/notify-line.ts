@@ -566,7 +566,7 @@ export async function notifyDailyReport(params: {
                 t.schoolName || '',
                 t.isNewToday ? '新老師' : '',
                 t.keyTestOnly ? '卡在設定金鑰' : '',
-                t.mainCode && t.mainCode !== 'unknown' ? t.mainCode : (t.mainReason ? failReasonZh(t.mainReason) : ''),
+                t.mainCode && t.mainCode !== 'unknown' ? [errorCodeHint(t.mainCode), t.mainCode].filter(Boolean).join(' ') : (t.mainReason ? failReasonZh(t.mainReason) : ''),
             ].filter(Boolean).join('·');
             return `${t.displayName} ${t.failedCount} 次${tag ? `（${tag}）` : ''}`;
         }).join('、');
@@ -609,9 +609,11 @@ export function errorCodeHint(code: string): string {
     if (code.includes('API_KEY_INVALID')) return '金鑰打錯或已刪除';
     if (code.includes('API_KEY_SERVICE_BLOCKED') || code.includes('SERVICE_DISABLED')) return '金鑰的專案沒開 Gemini';
     if (code.includes('API_KEY_HTTP_REFERRER_BLOCKED')) return '金鑰有網域限制';
+    if (code.includes('KEY_LEAKED')) return '金鑰被判定外流已停用，要重新建立';
+    if (code.includes('VERIFICATION_REQUIRED')) return 'Google 要老師先用手機完成驗證';
     if (code.includes('FAILED_PRECONDITION')) return '所在地區或帳號不能用免費額度';
     if (code.startsWith('429')) return '額度用完';
-    if (code.startsWith('403')) return '金鑰沒有權限';
+    if (code.startsWith('403')) return 'Google 還沒放行這個專案，要先驗證或換個人 Gmail';
     if (code.startsWith('400')) return '請求被拒';
     if (code.startsWith('404')) return 'AI 型號停用或新金鑰不能用，請確認網站已換新型號';
     if (code.startsWith('5')) return 'Google 端暫時出錯';

@@ -32,13 +32,23 @@ const getSharedKey = async (): Promise<string> => {
 type FailReason = 'key' | 'quota' | 'network' | 'other';
 
 type GeminiErrorBody = {
-    error?: { status?: string; details?: Array<{ '@type'?: string; reason?: string; retryDelay?: string }> };
+    error?: { status?: string; message?: string; details?: Array<{ '@type'?: string; reason?: string; retryDelay?: string }> };
+};
+
+/** 403 沒附原因代號時從訊息判斷，與前端 utils/geminiErrorHints.js 的 reasonFrom403Message 同步 */
+const reasonFrom403Message = (message = ''): string => {
+    if (/reported as leaked/i.test(message)) return 'KEY_LEAKED';
+    if (/verif/i.test(message)) return 'VERIFICATION_REQUIRED';
+    if (/denied access/i.test(message)) return 'PROJECT_DENIED';
+    return '';
 };
 
 /** 把 Google 回的錯誤整理成短代碼，例如 400:API_KEY_INVALID（不含金鑰或全文） */
 const toErrorCode = (status: number, data: GeminiErrorBody): string => {
     const err = data.error || {};
-    const reason = err.details?.find((d) => d['@type']?.includes('ErrorInfo'))?.reason || err.status || '';
+    const reason = err.details?.find((d) => d['@type']?.includes('ErrorInfo'))?.reason
+        || (status === 403 && reasonFrom403Message(err.message))
+        || err.status || '';
     const clean = String(reason).toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40);
     return clean ? `${status}:${clean}` : String(status);
 };

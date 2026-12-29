@@ -1,6 +1,6 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
 import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
-import { describeGeminiError } from './geminiErrorHints';
+import { describeGeminiError, reasonFrom403Message } from './geminiErrorHints';
 
 /**
  * 依序嘗試的型號：前一個回 404（型號停用、或新金鑰的專案不能用）就換下一個。
@@ -66,10 +66,13 @@ export const hasApiKey = () => {
 /**
  * 把 Google 回的錯誤整理成一個短代碼，例如 400:API_KEY_INVALID、429:RESOURCE_EXHAUSTED
  * 只取狀態碼與英文原因代號，不含金鑰或錯誤全文
+ * 403 常常沒附原因代號，改從訊息判斷成 PROJECT_DENIED／VERIFICATION_REQUIRED／KEY_LEAKED
  */
 export const toErrorCode = (status, errorData) => {
     const err = errorData?.error || {};
-    const reason = err.details?.find(d => d['@type']?.includes('ErrorInfo'))?.reason || err.status || '';
+    const reason = err.details?.find(d => d['@type']?.includes('ErrorInfo'))?.reason
+        || (status === 403 && reasonFrom403Message(err.message))
+        || err.status || '';
     const clean = String(reason).toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40);
     return clean ? `${status}:${clean}` : String(status);
 };
@@ -348,7 +351,9 @@ export const classifyFailure = (text, code = '') => {
         text.includes('API Key 無效') ||
         text.includes('金鑰打錯') ||
         text.includes('金鑰無效') ||
-        text.includes('金鑰沒有使用權限') ||
+        text.includes('還沒開放這把金鑰') ||
+        text.includes('要先驗證') ||
+        text.includes('判定外流') ||
         text.includes('專案沒有開啟 Gemini') ||
         text.includes('網域限制') ||
         text.includes('不能使用免費額度')

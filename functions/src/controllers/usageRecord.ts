@@ -11,7 +11,7 @@ const MAX_PER_REQUEST = 100;
 export const FAIL_REASONS = ['key', 'quota', 'network', 'other'] as const;
 
 /** 錯誤代碼格式：400、400:API_KEY_INVALID、network、empty、unknown */
-const ERROR_CODE_PATTERN = /^(\d{3}(:[A-Z_]{1,40})?|network|empty|unknown|other)$/;
+export const ERROR_CODE_PATTERN = /^(\d{3}(:[A-Z_]{1,40})?|network|empty|unknown|other)$/;
 
 const toCount = (value: unknown): number | null => {
     const n = Number(value ?? 0);

@@ -675,6 +675,8 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const finishTour = () => {
         closeTour();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        // 看完導覽還沒有金鑰 → 直接打開設定，不用自己找按鈕（很多新老師停在這一步）
+        if (!apiKeyConfigured) setIsApiKeyModalOpen(true);
     };
 
     // 第一次登入自動播放一次（等資料載完，畫面上的目標才找得到）
@@ -689,7 +691,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         {
             id: 'api-key',
             label: 'AI 金鑰',
-            hint: '先設定一次 AI 金鑰，之後就不用再設。',
+            hint: '用個人 Gmail 申請免費的 AI 金鑰，設定一次就好，沒有金鑰不能產生評語。',
             done: apiKeyConfigured,
             action: () => setIsApiKeyModalOpen(true),
         },
@@ -1233,6 +1235,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     steps={buildTourSteps({ hasApiKey: apiKeyConfigured })}
                     onFinish={finishTour}
                     onSkip={closeTour}
+                    finishLabel={apiKeyConfigured ? '開始使用' : '去設定金鑰'}
                 />
             )}
 

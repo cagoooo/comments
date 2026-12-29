@@ -10,6 +10,7 @@ import { handleAdjust } from './controllers/adjust';
 import { handleGetUsage, handleGetUsageHistory, handleGetAdminUsage } from './controllers/usage';
 import { handleCreateBatch, handleGetBatchStatus } from './controllers/batch';
 import { handleRecordUsage } from './controllers/usageRecord';
+import { handleKeyHelp } from './controllers/usageHelp';
 import { handleSharedKeyStatus, handleSharedGenerate } from './controllers/sharedGemini';
 
 // 定義 Secret
@@ -35,6 +36,7 @@ app.get('/usage', validateFirebaseIdToken, handleGetUsage);
 app.get('/usage/history', validateFirebaseIdToken, handleGetUsageHistory);
 app.get('/usage/admin', validateFirebaseIdToken, handleGetAdminUsage);
 app.post('/usage/record', validateFirebaseIdToken, handleRecordUsage);
+app.post('/usage/help', validateFirebaseIdToken, handleKeyHelp);
 app.post('/batch', validateFirebaseIdToken, requireSharedKeyAccess, handleCreateBatch);
 app.get('/batch/:jobId', validateFirebaseIdToken, handleGetBatchStatus);
 

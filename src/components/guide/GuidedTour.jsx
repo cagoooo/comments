@@ -11,7 +11,7 @@ const GAP = 14;
  * steps: [{ id, target?, fallback?, title, body(where) }]
  *  - target 對應畫面上的 data-guide；沒有 target（或找不到）就置中顯示
  */
-const GuidedTour = ({ steps, onFinish, onSkip }) => {
+const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) => {
     const [index, setIndex] = useState(0);
     const [rect, setRect] = useState(null);
     const [where, setWhere] = useState('');
@@ -188,7 +188,7 @@ const GuidedTour = ({ steps, onFinish, onSkip }) => {
                         className="b-ink sh-btn r-btn h-11 px-5 inline-flex items-center gap-1.5 text-[15px] font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         style={{ background: 'var(--honey)' }}
                     >
-                        {isLast ? '開始使用' : '下一步'}
+                        {isLast ? finishLabel : '下一步'}
                         {!isLast && <ArrowRight size={15} strokeWidth={2.2} />}
                     </button>
                 </div>

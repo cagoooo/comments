@@ -257,6 +257,24 @@ export const reportKeyTest = async (ok, code) => {
     }
 };
 
+/**
+ * 老師在「API 設定」按「請管理員協助」→ 通知管理員（每人每天一次）
+ * 只送錯誤代碼，不送金鑰；姓名、學校、信箱由後端從帳號資料帶出
+ * @param {string} code - 錯誤代碼，例如 403:PROJECT_DENIED
+ * @returns {Promise<{ alreadySent: boolean }>}
+ */
+export const requestKeyHelp = async (code) => {
+    const headers = await buildHeaders({ 'Content-Type': 'application/json' });
+    const response = await fetch(`${getApiBaseUrl()}/usage/help`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ...(code && { code }) }),
+    });
+    if (!response.ok) throw new Error(`通知管理員失敗（${response.status}）`);
+    const json = await response.json();
+    return { alreadySent: Boolean(json?.data?.alreadySent) };
+};
+
 if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') flushUsage();
