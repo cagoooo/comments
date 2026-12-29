@@ -42,10 +42,10 @@ const StyleModal = ({ isOpen, onClose, globalStyles, toggleGlobalStyle }) => {
             }
             footer={
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <span className="text-[13px] font-bold text-[var(--ink-soft)]">
+                    <span className="text-ui-base font-bold text-[var(--ink-soft)]">
                         已選 <span className="font-mono text-[var(--ink)]">{globalStyles.length}</span> / 2 種 ✨
                     </span>
-                    <Btn color="mint" size="sm" onClick={onClose} icon={<Check size={14} strokeWidth={1.8} />}>
+                    <Btn color="mint" size="sm" onClick={onClose} icon={<Check size={17} strokeWidth={1.8} />}>
                         完成
                     </Btn>
                 </div>
@@ -54,7 +54,7 @@ const StyleModal = ({ isOpen, onClose, globalStyles, toggleGlobalStyle }) => {
             <div className="px-5 sm:px-7 py-4">
                 {/* 提示 banner */}
                 <div
-                    className="b-dash r-btn p-3 mb-4 flex items-center gap-2 text-[12.5px] font-bold text-[var(--ink)]"
+                    className="b-dash r-btn p-3 mb-4 flex items-center gap-2 text-ui-sm font-bold text-[var(--ink)]"
                     style={{ background: 'var(--honey-soft)' }}
                 >
                     <span className="text-base" aria-hidden="true">💡</span>
@@ -75,7 +75,7 @@ const StyleModal = ({ isOpen, onClose, globalStyles, toggleGlobalStyle }) => {
                                 disabled={isDisabled}
                                 aria-pressed={isSelected}
                                 style={{
-                                    background: isSelected ? `var(--${color})` : 'white',
+                                    background: isSelected ? `var(--${color})` : 'var(--card)',
                                 }}
                                 className={[
                                     'b-ink r-card p-3 sm:p-4 text-left transition-all relative',
@@ -87,17 +87,17 @@ const StyleModal = ({ isOpen, onClose, globalStyles, toggleGlobalStyle }) => {
                                 <div className="flex items-start gap-3">
                                     <div
                                         className="w-6 h-6 b-ink r-btn flex items-center justify-center shrink-0"
-                                        style={{ background: isSelected ? 'var(--ink)' : 'white' }}
+                                        style={{ background: isSelected ? 'var(--ink)' : 'var(--card)' }}
                                     >
                                         {isSelected && (
-                                            <Check size={14} strokeWidth={2.4} style={{ color: 'var(--paper)' }} />
+                                            <Check size={17} strokeWidth={2.4} style={{ color: 'var(--paper)' }} />
                                         )}
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <h4 className="font-black text-[14px] sm:text-[15px] tracking-tight">
+                                        <h4 className="font-black text-ui-md sm:text-ui-lg tracking-tight">
                                             {style.name}
                                         </h4>
-                                        <p className="text-[11.5px] sm:text-[12px] mt-1 leading-relaxed text-[var(--ink-soft)]">
+                                        <p className="text-ui-xs sm:text-ui-sm mt-1 leading-relaxed text-[var(--ink-soft)]">
                                             {style.desc}
                                         </p>
                                     </div>

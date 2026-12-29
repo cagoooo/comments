@@ -94,7 +94,7 @@ const InputPanel = ({
                     aria-hidden="true"
                 />
 
-                <div className="p-4 sm:p-5 pt-7 grid grid-cols-1 md:grid-cols-[1fr_140px] gap-3 sm:gap-4">
+                <div className="p-4 sm:p-5 pt-7 grid grid-cols-1 md:grid-cols-[1fr_8.75rem] gap-3 sm:gap-4">
 
                     {/* ── 左：textarea + 座號 row ───────────────────── */}
                     <div className="flex flex-col gap-3">
@@ -104,13 +104,13 @@ const InputPanel = ({
                             onDragLeave={handleDragLeave}
                             onDrop={handleDrop}
                             className={[
-                                'b-ink r-btn bg-lined relative min-h-[160px]',
+                                'b-ink r-btn bg-lined relative min-h-[10rem]',
                                 isDragOver ? 'ring-2 ring-offset-2 ring-[var(--sky)]' : '',
                             ].join(' ')}
                             style={{ boxShadow: 'inset 0 1px 0 rgba(31,27,22,0.04)' }}
                         >
                             {lineCount > 0 && (
-                                <div className="absolute top-2.5 right-3 text-[12px] font-bold text-[var(--ink-soft)] pointer-events-none z-10">
+                                <div className="absolute top-2.5 right-3 text-ui-sm font-bold text-[var(--ink-soft)] pointer-events-none z-10">
                                     {lineCount} 位
                                 </div>
                             )}
@@ -125,25 +125,25 @@ const InputPanel = ({
                                     '李大華',
                                     '也可以把 Excel 檔拖進來',
                                 ].join('\n')}
-                                className="w-full min-h-[160px] p-4 pt-4 bg-transparent outline-none text-[14px] leading-[28px] resize-none text-[var(--ink)] placeholder:text-[var(--ink-mute)] placeholder:leading-[28px]"
+                                className="w-full min-h-[10rem] p-4 pt-4 bg-transparent outline-none text-ui-md leading-[1.75rem] resize-none text-[var(--ink)] placeholder:text-[var(--ink-mute)] placeholder:leading-[1.75rem]"
                                 aria-label="學生名單輸入區"
                             />
 
                             {isDragOver && (
                                 <div className="absolute inset-0 bg-[var(--sky-soft)] border-2 border-dashed border-[var(--sky)] rounded-[var(--r-btn)] flex flex-col items-center justify-center text-[var(--ink)] z-20">
                                     <Upload size={28} strokeWidth={1.8} className="mb-2" />
-                                    <span className="font-bold text-[13px]">放開以匯入 Excel</span>
+                                    <span className="font-bold text-ui-base">放開以匯入 Excel</span>
                                 </div>
                             )}
                         </div>
 
                         {/* 批次產生座號 */}
                         <div
-                            className="b-ink r-btn flex items-center gap-2 sm:gap-3 px-3 sm:px-3.5 h-12 flex-wrap sm:flex-nowrap"
+                            className="b-ink r-btn flex items-center gap-2 sm:gap-3 px-3 sm:px-3.5 h-12"
                             style={{ background: 'var(--peach-soft)' }}
                         >
-                            <Hash size={14} strokeWidth={1.8} className="shrink-0" />
-                            <span className="font-bold text-[13px] shrink-0">批次產生</span>
+                            <Hash size={17} strokeWidth={1.8} className="shrink-0 hidden sm:block" />
+                            <span className="font-bold text-ui-base shrink-0">批次產生</span>
                             <input
                                 type="number"
                                 min="1"
@@ -151,16 +151,16 @@ const InputPanel = ({
                                 value={numberCount}
                                 onChange={(e) => setNumberCount(Number(e.target.value))}
                                 disabled={isGenerating}
-                                className="w-14 h-8 bg-white text-center b-ink r-btn font-mono font-bold text-[13px] outline-none disabled:opacity-50"
+                                className="w-14 h-8 bg-white text-center b-ink r-btn font-mono font-bold text-ui-base outline-none disabled:opacity-50"
                                 aria-label="座號數量"
                             />
-                            <span className="font-bold text-[13px] shrink-0">個座號</span>
+                            <span className="font-bold text-ui-base shrink-0">個座號</span>
                             <button
                                 onClick={onGenerateNumbers}
                                 disabled={isGenerating}
-                                className="ml-auto h-8 px-3 bg-white b-ink r-btn font-bold text-[12px] btn-press sh-sm inline-flex items-center gap-1 shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="ml-auto h-8 min-h-0 px-2.5 sm:px-3 bg-white b-ink r-btn font-bold text-ui-sm btn-press sh-sm inline-flex items-center gap-1 shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             >
-                                產生序號 <ArrowRight size={11} strokeWidth={1.8} />
+                                產生序號 <ArrowRight size={14} strokeWidth={1.8} className="hidden sm:block" />
                             </button>
                         </div>
                     </div>
@@ -172,11 +172,11 @@ const InputPanel = ({
                             onClick={onGenerateStudents}
                             disabled={isGenerating || !rawInput.trim()}
                             style={{ background: 'var(--mint)' }}
-                            className="b-ink sh-btn r-btn flex-1 md:flex-none md:h-[88px] py-3 md:py-0 flex flex-col items-center justify-center gap-1 font-black btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="b-ink sh-btn r-btn flex-1 md:flex-none md:h-[5.5rem] py-3 md:py-0 flex flex-col items-center justify-center gap-1 font-black btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             aria-label="加入學生名單"
                         >
                             <Plus size={22} strokeWidth={1.8} />
-                            <span className="text-[13px] sm:text-[14px]">加入名單</span>
+                            <span className="text-ui-base sm:text-ui-md">加入名單</span>
                         </button>
 
                         {/* Excel 匯入 */}
@@ -184,11 +184,11 @@ const InputPanel = ({
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isGenerating}
                             style={{ background: 'var(--sky-soft)' }}
-                            className="b-ink sh-sm r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-[12px] sm:text-[13px] btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="b-ink sh-sm r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-ui-sm sm:text-ui-base btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             title="從 Excel 匯入學生"
                             aria-label="從 Excel 檔案匯入學生"
                         >
-                            <FileSpreadsheet size={14} strokeWidth={1.8} />
+                            <FileSpreadsheet size={17} strokeWidth={1.8} />
                             <span>Excel</span>
                             <span className="hidden md:inline">匯入</span>
                         </button>
@@ -204,11 +204,11 @@ const InputPanel = ({
                         <button
                             onClick={onClearInput}
                             disabled={isGenerating || !rawInput}
-                            className="b-dash r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-[12px] sm:text-[13px] text-[var(--ink-soft)] hover:text-[var(--coral)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                            className="b-dash r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-ui-sm sm:text-ui-base text-[var(--ink-soft)] hover:text-[var(--coral)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                             title="只清空輸入框，不會刪除已加入的學生"
                             aria-label="清空輸入框，不會刪除已加入的學生"
                         >
-                            <Eraser size={14} strokeWidth={1.8} />
+                            <Eraser size={17} strokeWidth={1.8} className="hidden sm:block" />
                             <span>清空輸入框</span>
                         </button>
                     </div>

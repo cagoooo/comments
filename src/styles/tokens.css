@@ -9,6 +9,8 @@
   --ink-mute: #A39C8F;
   --paper: #FBF5E6;
   --paper-2: #F5ECD4;
+  --card: #FFFFFF;
+  --well: rgba(245,236,212,0.4);
   --line-soft: rgba(31,27,22,0.10);
 
   --honey: #F4B826;
@@ -62,7 +64,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 }
 .bg-lined {
   background-color: #FFFCEF;
-  background-image: repeating-linear-gradient(transparent 0 27px, rgba(31,27,22,0.10) 27px 28px);
+  background-image: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), rgba(31,27,22,0.10) calc(1.75rem - 1px) 1.75rem);
 }
 .bg-grid {
   background-color: #FFFCEF;
@@ -94,17 +96,17 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 .sticker-tab {
   position: absolute; top: -14px; left: 20px; z-index: 10;
-  height: 30px; padding: 0 14px;
+  height: 1.9rem; padding: 0 0.9rem;
   display: inline-flex; align-items: center; gap: 8px;
   border: var(--b-w) solid var(--ink);
   border-radius: 999px;
   box-shadow: var(--shadow-sm);
-  font-size: 12.5px; font-weight: 700;
+  font-size: 0.9rem; font-weight: 700;
 }
 
 input[type="text"]:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--honey-soft); }
 input[type="range"] { accent-color: var(--honey); }
-input[type="checkbox"] { accent-color: var(--honey); width: 16px; height: 16px; }
+input[type="checkbox"] { accent-color: var(--honey); width: 1.15rem; height: 1.15rem; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -122,9 +124,11 @@ input[type="checkbox"] { accent-color: var(--honey); width: 16px; height: 16px; 
 [data-mode="dark"] {
   --ink: #FCEEC9;
   --ink-soft: #C2B596;
-  --ink-mute: #807763;
+  --ink-mute: #9C927B;
   --paper: #1E1A14;
   --paper-2: #2A2519;
+  --card: #2A2519;
+  --well: rgba(252,238,201,0.05);
   --line-soft: rgba(252,238,201,0.10);
   --honey-soft: #4A3712;
   --coral-soft: #4D241E;
@@ -138,7 +142,7 @@ input[type="checkbox"] { accent-color: var(--honey); width: 16px; height: 16px; 
 }
 [data-mode="dark"] .bg-lined {
   background-color: #2A2519;
-  background-image: repeating-linear-gradient(transparent 0 27px, rgba(252,238,201,0.08) 27px 28px);
+  background-image: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), rgba(252,238,201,0.08) calc(1.75rem - 1px) 1.75rem);
 }
 [data-mode="dark"] .bg-grid {
   background-color: #2A2519;
@@ -164,6 +168,21 @@ input[type="checkbox"] { accent-color: var(--honey); width: 16px; height: 16px; 
 }
 [data-mode="dark"] .b-dash {
   border-color: rgba(252,238,201,0.30);
+}
+
+/* 黃、綠、藍、紅、紫、橘這些亮色塊在深色模式不會變暗，上面的字和框要維持深色才看得清楚 */
+[data-mode="dark"] :is(
+  [style*="background: var(--honey)"], [style*="background: var(--mint)"], [style*="background: var(--sky)"],
+  [style*="background: var(--coral)"], [style*="background: var(--lav)"], [style*="background: var(--peach)"],
+  .bg-\[var\(--mint\)\]
+) {
+  --ink: #1F1B16;
+  --ink-soft: #4F473D;
+  --ink-mute: #5E564B;
+  --paper: #FBF5E6;
+  --paper-2: #F5ECD4;
+  --card: #FFFFFF;
+  color: var(--ink);
 }
 
 /* 把元件層 hardcoded bg-white / text-black 在 dark mode 全部 redirect 到 token，

@@ -11,20 +11,21 @@ import Card from './Card';
  * @param {'honey'|'coral'|'mint'|'sky'|'lav'|'peach'} [props.accent='honey'] - 數值方塊的 soft 底色
  */
 const KPI = ({ label, value, sub, accent = 'honey' }) => (
-    <Card className="px-4 py-3">
-        <div className="flex items-center gap-3">
+    <Card className="px-3 py-2.5 lg:px-4 lg:py-3">
+        {/* 手機、平板寬度不夠左右並排，改成數字在上、說明在下，字才不會被切掉 */}
+        <div className="flex flex-col items-start gap-1.5 lg:flex-row lg:items-center lg:gap-3">
             <div
-                className="w-10 h-10 r-btn b-ink flex items-center justify-center font-mono font-bold text-[15px] shrink-0"
+                className="min-w-10 px-1.5 h-10 r-btn b-ink flex items-center justify-center font-mono font-bold text-ui-lg shrink-0"
                 style={{ background: `var(--${accent}-soft)` }}
             >
                 {value}
             </div>
             <div className="leading-tight min-w-0">
-                <div className="text-[11px] text-[var(--ink-soft)] font-bold uppercase tracking-wider truncate">
+                <div className="text-ui-xs text-[var(--ink-soft)] font-bold uppercase tracking-wide">
                     {label}
                 </div>
                 {sub != null ? (
-                    <div className="text-[12px] text-[var(--ink-soft)] mt-0.5 truncate">{sub}</div>
+                    <div className="text-ui-sm text-[var(--ink-soft)] mt-0.5">{sub}</div>
                 ) : null}
             </div>
         </div>

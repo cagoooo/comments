@@ -153,7 +153,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
             }
             footer={
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="text-[12px] text-[var(--ink-soft)]">
+                    <div className="text-ui-sm text-[var(--ink-soft)]">
                         {isAdmin ? '管理員可新增 / 編輯 / 刪除班級' : '聯繫管理員可調整指派'}
                     </div>
                     <Btn variant="outline" size="sm" onClick={onClose}>
@@ -174,13 +174,13 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                             type="button"
                             onClick={() => handleSelect(null)}
                             style={{
-                                background: !currentClassId ? 'var(--ink)' : 'white',
+                                background: !currentClassId ? 'var(--ink)' : 'var(--card)',
                                 color: !currentClassId ? 'var(--paper)' : 'var(--ink)',
                             }}
                             className="w-full p-3 sm:p-4 b-ink sh-btn r-btn flex items-center justify-between btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             aria-pressed={!currentClassId}
                         >
-                            <span className="font-bold flex items-center gap-2 text-[14px]">
+                            <span className="font-bold flex items-center gap-2 text-ui-md">
                                 <span className="text-lg" aria-hidden="true">📚</span> 全部學生
                             </span>
                             {!currentClassId && <Check size={18} strokeWidth={2.2} />}
@@ -196,7 +196,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                 <div
                                     key={cls.id}
                                     style={{
-                                        background: isActive ? 'var(--honey-soft)' : 'white',
+                                        background: isActive ? 'var(--honey-soft)' : 'var(--card)',
                                     }}
                                     className="b-ink sh-sm r-card overflow-hidden"
                                 >
@@ -207,15 +207,15 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                 value={editName}
                                                 onChange={(e) => setEditName(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleUpdate(cls.id)}
-                                                className="flex-1 px-3 h-10 b-ink r-btn font-bold text-[14px] outline-none focus:ring-2 focus:ring-honey-soft"
+                                                className="flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md outline-none focus:ring-2 focus:ring-honey-soft"
                                                 autoFocus
                                                 aria-label="編輯班級名稱"
                                             />
                                             <div className="flex gap-2 justify-end">
-                                                <Btn size="sm" color="mint" icon={<Check size={14} strokeWidth={1.8} />} onClick={() => handleUpdate(cls.id)} ariaLabel="儲存">
+                                                <Btn size="sm" color="mint" icon={<Check size={17} strokeWidth={1.8} />} onClick={() => handleUpdate(cls.id)} ariaLabel="儲存">
                                                     儲存
                                                 </Btn>
-                                                <Btn size="sm" variant="outline" icon={<X size={14} strokeWidth={1.8} />} onClick={() => setEditingId(null)} ariaLabel="取消">
+                                                <Btn size="sm" variant="outline" icon={<X size={17} strokeWidth={1.8} />} onClick={() => setEditingId(null)} ariaLabel="取消">
                                                     取消
                                                 </Btn>
                                             </div>
@@ -226,12 +226,12 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                 <button
                                                     type="button"
                                                     onClick={() => handleSelect(cls.id)}
-                                                    className="flex-1 text-left font-bold flex items-center gap-2 text-[14px] min-w-0 focus-visible:outline-none focus-visible:text-[var(--ink)]"
+                                                    className="flex-1 text-left font-bold flex items-center gap-2 text-ui-md min-w-0 focus-visible:outline-none focus-visible:text-[var(--ink)]"
                                                     aria-pressed={isActive}
                                                 >
                                                     <span className="text-lg shrink-0" aria-hidden="true">🏫</span>
                                                     <span className="truncate text-[var(--ink)]">{cls.name}</span>
-                                                    {isActive && <Check size={16} strokeWidth={2.2} className="shrink-0 text-[var(--ink)]" />}
+                                                    {isActive && <Check size={18} strokeWidth={2.2} className="shrink-0 text-[var(--ink)]" />}
                                                 </button>
 
                                                 <div className="flex items-center gap-1 shrink-0">
@@ -239,13 +239,13 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                         <button
                                                             type="button"
                                                             onClick={(e) => { e.stopPropagation(); toggleExpand(cls.id); }}
-                                                            className="b-soft r-btn h-8 px-2 bg-white inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--ink-soft)] btn-press"
+                                                            className="b-soft r-btn h-8 px-2 bg-white inline-flex items-center gap-1 text-ui-xs font-bold text-[var(--ink-soft)] btn-press"
                                                             title="查看經營者"
                                                             aria-expanded={isExpanded}
                                                         >
-                                                            <Users size={12} strokeWidth={1.8} />
+                                                            <Users size={15} strokeWidth={1.8} />
                                                             <span className="hidden sm:inline">{owners.length}</span>
-                                                            {isExpanded ? <ChevronUp size={12} strokeWidth={1.8} /> : <ChevronDown size={12} strokeWidth={1.8} />}
+                                                            {isExpanded ? <ChevronUp size={15} strokeWidth={1.8} /> : <ChevronDown size={15} strokeWidth={1.8} />}
                                                         </button>
                                                     )}
                                                     {isAdmin && (
@@ -257,7 +257,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                                 aria-label="編輯班級"
                                                                 title="編輯"
                                                             >
-                                                                <Edit2 size={13} strokeWidth={1.8} />
+                                                                <Edit2 size={16} strokeWidth={1.8} />
                                                             </button>
                                                             <button
                                                                 type="button"
@@ -266,7 +266,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                                 aria-label="刪除班級"
                                                                 title="刪除"
                                                             >
-                                                                <Trash2 size={13} strokeWidth={1.8} />
+                                                                <Trash2 size={16} strokeWidth={1.8} />
                                                             </button>
                                                         </>
                                                     )}
@@ -279,8 +279,8 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                     className="border-t border-dashed border-[var(--line-soft)] p-2.5 sm:p-3 space-y-2"
                                                     style={{ background: 'var(--paper-2)' }}
                                                 >
-                                                    <div className="text-[11px] font-bold text-[var(--ink-soft)] flex items-center gap-1 mb-1 uppercase tracking-wider">
-                                                        <Users size={11} strokeWidth={1.8} /> 經營者 ({owners.length})
+                                                    <div className="text-ui-xs font-bold text-[var(--ink-soft)] flex items-center gap-1 mb-1 uppercase tracking-wider">
+                                                        <Users size={14} strokeWidth={1.8} /> 經營者 ({owners.length})
                                                     </div>
                                                     {owners.map(owner => (
                                                         <div
@@ -295,18 +295,18 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                                 />
                                                             ) : (
                                                                 <div
-                                                                    className="w-7 h-7 rounded-full border border-[var(--ink)] flex items-center justify-center text-[10px] font-bold shrink-0"
+                                                                    className="w-7 h-7 rounded-full border border-[var(--ink)] flex items-center justify-center text-ui-xs font-bold shrink-0"
                                                                     style={{ background: 'var(--honey)' }}
                                                                 >
                                                                     {(owner.displayName || '?').charAt(0).toUpperCase()}
                                                                 </div>
                                                             )}
                                                             <div className="min-w-0 flex-1">
-                                                                <div className="font-bold text-[12.5px] truncate text-[var(--ink)]">
+                                                                <div className="font-bold text-ui-sm truncate text-[var(--ink)]">
                                                                     {owner.displayName}
                                                                 </div>
                                                                 {getSchoolDisplay(owner) && (
-                                                                    <div className="text-[10.5px] truncate text-[var(--ink-soft)]">
+                                                                    <div className="text-ui-xs truncate text-[var(--ink-soft)]">
                                                                         🏫 {getSchoolDisplay(owner)}
                                                                     </div>
                                                                 )}
@@ -314,7 +314,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                             <Btn
                                                                 size="sm"
                                                                 color="sky"
-                                                                icon={<Eye size={11} strokeWidth={1.8} />}
+                                                                icon={<Eye size={14} strokeWidth={1.8} />}
                                                                 onClick={() => handleViewUserStudents(owner)}
                                                                 className="shrink-0"
                                                             >
@@ -327,7 +327,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                             )}
 
                                             {isAdmin && isExpanded && owners.length === 0 && (
-                                                <div className="border-t border-dashed border-[var(--line-soft)] p-3 text-center text-[11.5px] text-[var(--ink-soft)]">
+                                                <div className="border-t border-dashed border-[var(--line-soft)] p-3 text-center text-ui-xs text-[var(--ink-soft)]">
                                                     尚無老師被指派到此班級
                                                 </div>
                                             )}
@@ -347,15 +347,15 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                         onChange={(e) => setNewClassName(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                                         placeholder="輸入班級名稱…"
-                                        className="flex-1 px-3 h-10 b-ink r-btn font-bold text-[14px] bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                                        className="flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                                         autoFocus
                                         aria-label="新班級名稱"
                                     />
                                     <div className="flex gap-2 justify-end">
-                                        <Btn size="sm" color="mint" icon={<Check size={14} strokeWidth={1.8} />} onClick={handleAdd}>
+                                        <Btn size="sm" color="mint" icon={<Check size={17} strokeWidth={1.8} />} onClick={handleAdd}>
                                             新增
                                         </Btn>
-                                        <Btn size="sm" variant="outline" icon={<X size={14} strokeWidth={1.8} />} onClick={() => { setIsAdding(false); setNewClassName(''); }}>
+                                        <Btn size="sm" variant="outline" icon={<X size={17} strokeWidth={1.8} />} onClick={() => { setIsAdding(false); setNewClassName(''); }}>
                                             取消
                                         </Btn>
                                     </div>
@@ -365,7 +365,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                             <button
                                 type="button"
                                 onClick={() => setIsAdding(true)}
-                                className="w-full p-3 sm:p-4 b-dash r-card text-[var(--mint)] font-bold flex items-center justify-center gap-2 hover:bg-[var(--mint-soft)]/40 transition-colors text-[14px] focus-visible:outline-none focus-visible:bg-[var(--mint-soft)]/40"
+                                className="w-full p-3 sm:p-4 b-dash r-card text-[var(--mint)] font-bold flex items-center justify-center gap-2 hover:bg-[var(--mint-soft)]/40 transition-colors text-ui-md focus-visible:outline-none focus-visible:bg-[var(--mint-soft)]/40"
                             >
                                 <Plus size={18} strokeWidth={2} />
                                 新增班級
@@ -375,10 +375,10 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                         {classes.length === 0 && !isAdding && (
                             <div className="text-center py-8 text-[var(--ink-soft)]">
                                 <div className="text-4xl mb-3" aria-hidden="true">🏫</div>
-                                <div className="font-bold text-[14px]">
+                                <div className="font-bold text-ui-md">
                                     {isAdmin ? '還沒有班級' : '您尚未被指派任何班級'}
                                 </div>
-                                <div className="text-[12px] mt-1 text-[var(--ink-mute)]">
+                                <div className="text-ui-sm mt-1 text-[var(--ink-mute)]">
                                     {isAdmin ? '點擊上方「新增班級」開始管理' : '請聯繫管理員為您指派班級'}
                                 </div>
                             </div>

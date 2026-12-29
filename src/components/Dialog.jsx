@@ -63,7 +63,7 @@ const Dialog = ({ dialog, closeDialog }) => {
                 </div>
             }
         >
-            <div className="px-5 sm:px-7 py-5 sm:py-6 text-[14px] sm:text-[15px] font-medium text-[var(--ink)] leading-relaxed">
+            <div className="px-5 sm:px-7 py-5 sm:py-6 text-ui-md sm:text-ui-lg font-medium text-[var(--ink)] leading-relaxed">
                 {dialog.message}
             </div>
         </ModalShell>

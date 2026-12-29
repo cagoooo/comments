@@ -52,6 +52,8 @@ const DashboardModal = lazy(() => import('./components/DashboardModal'));
 const UsageDashboardModal = lazy(() => import('./components/UsageDashboardModal'));
 const SemesterReportModal = lazy(() => import('./components/SemesterReportModal'));
 
+import { stripStyleHeading } from './utils/styleHeading';
+
 // Firebase
 import { templateService, classService, historyService, settingsService, adminConfigService, userService, USER_ROLES, studentService } from './firebase';
 
@@ -105,6 +107,16 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const [rawInput, setRawInput] = useState('');
     const [numberCount, setNumberCount] = useState(30);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    // 從某張學生卡片打開成語庫時，只幫這一位選；從頁首或底部選單打開則是 null
+    const [sidebarStudentId, setSidebarStudentId] = useState(null);
+    const toggleSidebar = (open) => {
+        setSidebarStudentId(null);
+        setIsSidebarOpen(open);
+    };
+    const openSidebarFor = (studentId) => {
+        setSidebarStudentId(studentId);
+        setIsSidebarOpen(true);
+    };
     const [isGenerating, setIsGenerating] = useState(false);
     const [focusedStudentId, setFocusedStudentId] = useState(null);
     const [progress, setProgress] = useState({ current: 0, total: 0 });
@@ -307,7 +319,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 id: parseInt(student.id) || student.id,
                 selectedTags: student.selectedTags || [],
                 manualTraits: student.manualTraits || '',
-                comment: student.comment || ''
+                comment: stripStyleHeading(student.comment || '')
             }));
             setViewingStudents(formattedData);
         });
@@ -530,40 +542,44 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         });
     };
 
+    // 刪除單一學生：已經挑過標籤或寫過內容的先問，避免誤觸
+    const requestDeleteStudent = (studentId) => {
+        const student = displayStudents.find(s => s.id === studentId);
+        if (!student) return;
+        const remove = viewingUser ? deleteViewingStudent : deleteStudent;
+        const parts = [
+            hasRealComment(student) && '評語',
+            student.selectedTags.length > 0 && '標籤',
+            student.manualTraits?.trim() && '補充內容',
+        ].filter(Boolean);
+        if (parts.length === 0) {
+            remove(studentId);
+            return;
+        }
+        showConfirm('刪除學生', `會刪除「${student.name}」和已經寫好的${parts.join('、')}，刪除後無法復原。`, () => {
+            remove(studentId);
+            closeDialog();
+        });
+    };
+
+    // 成語會加給誰：從卡片打開的那一位 → 已勾選的學生 → 剛點過的那一位
+    const idiomTargets = (() => {
+        const checked = viewingUser ? viewingSelectedIds : selectedIds;
+        const focused = viewingUser ? viewingFocusedStudentId : focusedStudentId;
+        if (sidebarStudentId) return displayStudents.filter(s => s.id === sidebarStudentId);
+        if (checked.size > 0) return displayStudents.filter(s => checked.has(s.id));
+        return displayStudents.filter(s => s.id === focused);
+    })();
+
     // 點擊成語
     const handleIdiomClick = (idiom) => {
-        let targetIds = [];
-
-        // 根據是否在查看模式決定使用哪組狀態
-        if (viewingUser) {
-            // 管理員查看模式
-            if (viewingSelectedIds.size > 0) {
-                targetIds = Array.from(viewingSelectedIds);
-            } else if (viewingFocusedStudentId) {
-                targetIds = [viewingFocusedStudentId];
-            }
-
-            if (targetIds.length === 0) {
-                showAlert("請先點選某位學生的「標籤區」，或勾選學生，再點擊成語加入。");
-                return;
-            }
-
-            addTagToViewingStudents(targetIds, idiom);
-        } else {
-            // 一般模式
-            if (selectedIds.size > 0) {
-                targetIds = Array.from(selectedIds);
-            } else if (focusedStudentId) {
-                targetIds = [focusedStudentId];
-            }
-
-            if (targetIds.length === 0) {
-                showAlert("請先點選某位學生的「標籤區」，或勾選學生，再點擊成語加入。");
-                return;
-            }
-
-            addTagToStudents(targetIds, idiom);
+        if (idiomTargets.length === 0) {
+            showAlert("請先點選某位學生的「標籤區」，或勾選學生，再點擊成語加入。");
+            return;
         }
+        const targetIds = idiomTargets.map(s => s.id);
+        if (viewingUser) addTagToViewingStudents(targetIds, idiom);
+        else addTagToStudents(targetIds, idiom);
     };
 
     // 切換成語分類
@@ -1122,7 +1138,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             {/* 頁首 */}
             <Header
                 isSidebarOpen={isSidebarOpen}
-                setIsSidebarOpen={setIsSidebarOpen}
+                setIsSidebarOpen={toggleSidebar}
                 onOpenSettings={() => setIsApiKeyModalOpen(true)}
                 onOpenTemplates={() => setIsTemplateModalOpen(true)}
                 onOpenClasses={() => setIsClassModalOpen(true)}
@@ -1204,17 +1220,17 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                                     />
                                 ) : (
                                     <div
-                                        className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-[14px] font-black shrink-0"
+                                        className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-ui-md font-black shrink-0"
                                         style={{ background: 'var(--honey)' }}
                                     >
                                         {(viewingUser.displayName || '?').charAt(0).toUpperCase()}
                                     </div>
                                 )}
                                 <div className="min-w-0">
-                                    <p className="font-bold text-[13px] sm:text-[14px] truncate text-[var(--ink)]">
+                                    <p className="font-bold text-ui-base sm:text-ui-md truncate text-[var(--ink)]">
                                         ✏️ 管理員模式：正在編輯 {viewingUser.displayName} 的學生資料
                                     </p>
-                                    <p className="text-[11.5px] text-[var(--ink-soft)] truncate font-mono">
+                                    <p className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">
                                         {viewingUser.email}
                                         {viewingUser.customSchoolName && ` · ${viewingUser.customSchoolName}`}
                                     </p>
@@ -1223,7 +1239,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                             <button
                                 onClick={handleBackToMyStudents}
                                 style={{ background: 'var(--sky)' }}
-                                className="b-ink sh-btn r-btn px-3.5 h-9 inline-flex items-center gap-1.5 text-[12.5px] font-bold btn-press shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="b-ink sh-btn r-btn px-3.5 h-9 inline-flex items-center gap-1.5 text-ui-sm font-bold btn-press shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             >
                                 ← 返回我的學生
                             </button>
@@ -1261,10 +1277,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         onToggleSelection={viewingUser ? toggleViewingSelection : toggleSelection}
                         onToggleAllSelection={viewingUser ? toggleViewingAllSelection : toggleAllSelection}
                         onFocusStudent={viewingUser ? setViewingFocusedStudentId : setFocusedStudentId}
-                        onOpenSidebar={() => setIsSidebarOpen(true)}
+                        onOpenSidebar={openSidebarFor}
                         onRemoveTag={viewingUser ? removeViewingTag : removeTag}
                         onUpdateStudent={viewingUser ? updateViewingStudent : updateStudent}
-                        onDeleteStudent={viewingUser ? deleteViewingStudent : deleteStudent}
+                        onDeleteStudent={requestDeleteStudent}
                         onGenerateSingle={viewingUser ? handleViewingSingleGenerate : handleSingleGenerate}
                         onSaveTemplate={viewingUser ? () => { } : handleSaveTemplate}
                         onOpenHistory={viewingUser ? () => { } : (student) => {
@@ -1282,8 +1298,9 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 {/* 成語庫側邊欄 */}
                 <IdiomSidebar
                     isOpen={isSidebarOpen}
-                    onClose={() => setIsSidebarOpen(false)}
-                    selectedIds={selectedIds}
+                    onClose={() => toggleSidebar(false)}
+                    targets={idiomTargets}
+                    onRemoveTag={viewingUser ? removeViewingTag : removeTag}
                     expandedCategories={expandedCategories}
                     onToggleCategory={toggleCategory}
                     onIdiomClick={handleIdiomClick}
@@ -1297,7 +1314,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             {/* 行動裝置底部 Tab Bar（< md 才渲染） */}
             <MobileTabBar
                 isSidebarOpen={isSidebarOpen}
-                setIsSidebarOpen={setIsSidebarOpen}
+                setIsSidebarOpen={toggleSidebar}
                 onOpenTemplates={() => setIsTemplateModalOpen(true)}
                 onOpenDashboard={() => setIsDashboardOpen(true)}
                 onOpenUsageDashboard={() => setIsUsageDashboardOpen(true)}

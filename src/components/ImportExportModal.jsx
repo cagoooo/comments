@@ -154,10 +154,10 @@ const ImportExportModal = ({
                             background: activeTab === 'export' ? 'var(--mint)' : 'transparent',
                             color: 'var(--ink)',
                         }}
-                        className="flex-1 sm:flex-none px-4 h-9 rounded-md font-bold text-[13px] inline-flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-none px-4 h-9 rounded-md font-bold text-ui-base inline-flex items-center justify-center gap-1.5"
                         aria-pressed={activeTab === 'export'}
                     >
-                        <Download size={14} strokeWidth={1.8} /> 匯出
+                        <Download size={17} strokeWidth={1.8} /> 匯出
                     </button>
                     <button
                         type="button"
@@ -166,10 +166,10 @@ const ImportExportModal = ({
                             background: activeTab === 'import' ? 'var(--coral)' : 'transparent',
                             color: 'var(--ink)',
                         }}
-                        className="flex-1 sm:flex-none px-4 h-9 rounded-md font-bold text-[13px] inline-flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-none px-4 h-9 rounded-md font-bold text-ui-base inline-flex items-center justify-center gap-1.5"
                         aria-pressed={activeTab === 'import'}
                     >
-                        <Upload size={14} strokeWidth={1.8} /> 匯入
+                        <Upload size={17} strokeWidth={1.8} /> 匯入
                     </button>
                 </div>
             </div>
@@ -179,7 +179,7 @@ const ImportExportModal = ({
                     <div className="space-y-4">
                         {/* 欄位選擇 */}
                         <div className="b-ink sh-sm r-card bg-white p-4">
-                            <h4 className="font-black text-[13px] mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
+                            <h4 className="font-black text-ui-base mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
                                 匯出欄位
                             </h4>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -199,7 +199,7 @@ const ImportExportModal = ({
                                             checked={exportOptions[key]}
                                             onChange={(e) => setExportOptions(p => ({ ...p, [key]: e.target.checked }))}
                                         />
-                                        <span className="font-bold text-[12.5px]">{label}</span>
+                                        <span className="font-bold text-ui-sm">{label}</span>
                                     </label>
                                 ))}
                             </div>
@@ -207,7 +207,7 @@ const ImportExportModal = ({
 
                         {/* 資訊 banner */}
                         <div
-                            className="b-dash r-btn p-3 text-[12.5px] text-[var(--ink)]"
+                            className="b-dash r-btn p-3 text-ui-sm text-[var(--ink)]"
                             style={{ background: 'var(--mint-soft)' }}
                         >
                             📊 將匯出 <strong>{students.length}</strong> 位學生 · 班級：<strong>{currentClassName}</strong>
@@ -256,10 +256,10 @@ const ImportExportModal = ({
                                         <Upload size={40} strokeWidth={1.5} className="mx-auto text-[var(--ink-soft)] mb-3" />
                                     )}
 
-                                    <p className="font-bold text-[14px] text-[var(--ink)] mb-1">
+                                    <p className="font-bold text-ui-md text-[var(--ink)] mb-1">
                                         {isDragOver ? '放開以上傳檔案' : '點擊或拖拽上傳 Excel 檔案'}
                                     </p>
-                                    <p className="text-[12px] text-[var(--ink-soft)]">
+                                    <p className="text-ui-sm text-[var(--ink-soft)]">
                                         支援 .xlsx / .xls / .csv 格式
                                     </p>
                                 </div>
@@ -269,7 +269,7 @@ const ImportExportModal = ({
                                     size="md"
                                     onClick={handleDownloadTemplate}
                                     className="w-full"
-                                    icon={<FileDown size={15} strokeWidth={1.8} />}
+                                    icon={<FileDown size={18} strokeWidth={1.8} />}
                                 >
                                     下載匯入範本
                                 </Btn>
@@ -277,7 +277,7 @@ const ImportExportModal = ({
                         ) : (
                             <>
                                 <div
-                                    className="b-dash r-btn p-3 text-[12.5px]"
+                                    className="b-dash r-btn p-3 text-ui-sm"
                                     style={{ background: 'var(--sky-soft)' }}
                                 >
                                     <p className="font-bold text-[var(--ink)]">📄 {importData.fileName}</p>
@@ -286,7 +286,7 @@ const ImportExportModal = ({
 
                                 {/* 欄位對應 */}
                                 <div className="b-ink sh-sm r-card bg-white p-4">
-                                    <h4 className="font-black text-[13px] mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
+                                    <h4 className="font-black text-ui-base mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
                                         欄位對應
                                     </h4>
                                     <div className="space-y-2.5">
@@ -298,14 +298,14 @@ const ImportExportModal = ({
                                             { key: 'comment', label: '評語', required: false },
                                         ].map(({ key, label, required }) => (
                                             <div key={key} className="flex items-center gap-3">
-                                                <span className="w-16 font-bold text-[12.5px] text-[var(--ink)]">
+                                                <span className="w-16 font-bold text-ui-sm text-[var(--ink)]">
                                                     {label}
                                                     {required && <span style={{ color: 'var(--coral)' }}>*</span>}
                                                 </span>
                                                 <select
                                                     value={columnMapping[key] ?? -1}
                                                     onChange={(e) => setColumnMapping(p => ({ ...p, [key]: parseInt(e.target.value) }))}
-                                                    className="flex-1 px-3 h-9 b-ink r-btn font-medium text-[12.5px] bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                                                    className="flex-1 px-3 h-9 b-ink r-btn font-medium text-ui-sm bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                                                     aria-label={`${label} 對應欄位`}
                                                 >
                                                     <option value={-1}>-- 不匯入 --</option>
@@ -316,7 +316,7 @@ const ImportExportModal = ({
                                                     ))}
                                                 </select>
                                                 {columnMapping[key] >= 0 && (
-                                                    <Check size={15} strokeWidth={2} style={{ color: 'var(--mint)' }} className="shrink-0" />
+                                                    <Check size={18} strokeWidth={2} style={{ color: 'var(--mint)' }} className="shrink-0" />
                                                 )}
                                             </div>
                                         ))}
@@ -325,7 +325,7 @@ const ImportExportModal = ({
 
                                 {/* 匯入模式 */}
                                 <div className="b-ink sh-sm r-card bg-white p-4">
-                                    <h4 className="font-black text-[13px] mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
+                                    <h4 className="font-black text-ui-base mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
                                         匯入模式
                                     </h4>
                                     <div className="grid grid-cols-2 gap-2">
@@ -338,13 +338,13 @@ const ImportExportModal = ({
                                                 type="button"
                                                 onClick={() => setImportMode(opt.val)}
                                                 style={{
-                                                    background: importMode === opt.val ? `var(--${opt.color}-soft)` : 'white',
+                                                    background: importMode === opt.val ? `var(--${opt.color}-soft)` : 'var(--card)',
                                                 }}
                                                 className="b-ink r-btn p-3 text-left btn-press"
                                                 aria-pressed={importMode === opt.val}
                                             >
-                                                <p className="font-black text-[13px]">{opt.label}</p>
-                                                <p className="text-[11px] text-[var(--ink-soft)] mt-0.5">{opt.desc}</p>
+                                                <p className="font-black text-ui-base">{opt.label}</p>
+                                                <p className="text-ui-xs text-[var(--ink-soft)] mt-0.5">{opt.desc}</p>
                                             </button>
                                         ))}
                                     </div>
@@ -352,11 +352,11 @@ const ImportExportModal = ({
 
                                 {columnMapping.name < 0 && (
                                     <div
-                                        className="b-ink r-btn p-3 flex items-center gap-2 text-[12.5px] font-bold"
+                                        className="b-ink r-btn p-3 flex items-center gap-2 text-ui-sm font-bold"
                                         style={{ background: 'var(--coral-soft)', color: 'var(--coral)' }}
                                         role="alert"
                                     >
-                                        <AlertCircle size={15} strokeWidth={1.8} />
+                                        <AlertCircle size={18} strokeWidth={1.8} />
                                         請至少指定「姓名」欄位
                                     </div>
                                 )}
@@ -374,7 +374,7 @@ const ImportExportModal = ({
                                         onClick={handleImport}
                                         disabled={columnMapping.name < 0 || isProcessing}
                                         className="flex-1"
-                                        icon={<Upload size={15} strokeWidth={1.8} />}
+                                        icon={<Upload size={18} strokeWidth={1.8} />}
                                     >
                                         確認匯入
                                     </Btn>

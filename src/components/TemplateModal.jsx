@@ -102,7 +102,7 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
             }
             footer={
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="text-[12px] text-[var(--ink-soft)]">
+                    <div className="text-ui-sm text-[var(--ink-soft)]">
                         共 {filtered.length} 個 · 範本儲存在雲端跨裝置同步
                     </div>
                     <Btn variant="outline" size="sm" onClick={onClose}>
@@ -115,13 +115,13 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
                 {/* 搜尋 + 分類 chip */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
                     <div className="flex-1 b-ink r-btn h-11 px-3 bg-white flex items-center gap-2 sh-sm focus-within:ring-2 focus-within:ring-honey-soft">
-                        <Search size={14} strokeWidth={1.8} className="text-[var(--ink-soft)]" />
+                        <Search size={17} strokeWidth={1.8} className="text-[var(--ink-soft)]" />
                         <input
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="搜尋範本標題、內容、標籤…"
-                            className="flex-1 bg-transparent outline-none text-[13px] placeholder:text-[var(--ink-mute)]"
+                            className="flex-1 bg-transparent outline-none text-ui-base placeholder:text-[var(--ink-mute)]"
                             aria-label="搜尋範本"
                         />
                     </div>
@@ -138,11 +138,11 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
                                         background: active ? 'var(--ink)' : 'transparent',
                                         color: active ? 'var(--paper)' : 'var(--ink)',
                                     }}
-                                    className="px-3 h-8 text-[12.5px] font-bold rounded-md inline-flex items-center gap-1.5 shrink-0"
+                                    className="px-3 h-8 text-ui-sm font-bold rounded-md inline-flex items-center gap-1.5 shrink-0"
                                     aria-pressed={active}
                                 >
                                     <span>{cat}</span>
-                                    <span className={`font-mono text-[11px] ${active ? 'opacity-70' : 'text-[var(--ink-soft)]'}`}>
+                                    <span className={`font-mono text-ui-xs ${active ? 'opacity-70' : 'text-[var(--ink-soft)]'}`}>
                                         {n}
                                     </span>
                                 </button>
@@ -166,7 +166,7 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
                                 ? '還沒有收藏的範本'
                                 : `沒有符合的範本`}
                         </div>
-                        <div className="text-[12px] mt-1 text-[var(--ink-mute)]">
+                        <div className="text-ui-sm mt-1 text-[var(--ink-mute)]">
                             {selectedCategory === '全部' && !query.trim()
                                 ? '在學生評語旁點擊 ❤️ 收藏，即可加入範本庫'
                                 : '試試其他關鍵字或分類'}
@@ -210,16 +210,16 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="w-2 h-2 rounded-full shrink-0" style={{ background: 'var(--honey)' }} />
-                        <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--ink-soft)] truncate">
+                        <span className="text-ui-xs font-mono uppercase tracking-[0.18em] text-[var(--ink-soft)] truncate">
                             {template.studentName || '未命名'}
                         </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-2 text-[10.5px] font-mono text-[var(--ink-soft)]">
+                    <div className="mt-1 flex items-center gap-2 text-ui-xs font-mono text-[var(--ink-soft)]">
                         <select
                             value={template.category || '其他'}
                             onChange={(e) => onCategoryChange(template.id, e.target.value)}
                             onClick={(e) => e.stopPropagation()}
-                            className="b-soft r-btn bg-white px-1.5 py-0.5 text-[10.5px] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-honey-soft"
+                            className="b-soft r-btn bg-white px-1.5 py-0.5 text-ui-xs font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-honey-soft"
                             aria-label="變更分類"
                         >
                             {categories.filter(c => c !== '全部').map(cat => (
@@ -236,12 +236,12 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                     aria-label="刪除範本"
                     title="刪除範本"
                 >
-                    <Trash2 size={12} strokeWidth={1.8} />
+                    <Trash2 size={15} strokeWidth={1.8} />
                 </button>
             </div>
 
             {/* preview（bg-lined 紙線稿） */}
-            <div className="px-4 py-3 bg-lined text-[13px] leading-[28px] clamp-3 text-[var(--ink)]/90">
+            <div className="px-4 py-3 bg-lined text-ui-base leading-[1.75rem] clamp-3 text-[var(--ink)]/90">
                 {template.content}
             </div>
 
@@ -254,7 +254,7 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                         </Chip>
                     ))}
                     {template.tags.length > 4 && (
-                        <span className="text-[10.5px] font-mono text-[var(--ink-soft)]">+{template.tags.length - 4}</span>
+                        <span className="text-ui-xs font-mono text-[var(--ink-soft)]">+{template.tags.length - 4}</span>
                     )}
                 </div>
             )}
@@ -265,9 +265,9 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                     type="button"
                     onClick={() => onApply(template)}
                     style={{ background: 'var(--mint)' }}
-                    className="flex-1 b-ink sh-sm r-btn h-9 inline-flex items-center justify-center gap-1.5 font-bold text-[12.5px] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                    className="flex-1 b-ink sh-sm r-btn h-9 inline-flex items-center justify-center gap-1.5 font-bold text-ui-sm btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                 >
-                    <Check size={13} strokeWidth={1.8} />
+                    <Check size={16} strokeWidth={1.8} />
                     套用
                 </button>
                 <button
@@ -278,8 +278,8 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                     aria-label={copied ? '已複製' : '複製內容'}
                 >
                     {copied
-                        ? <Check size={13} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
-                        : <Copy size={13} strokeWidth={1.8} />}
+                        ? <Check size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                        : <Copy size={16} strokeWidth={1.8} />}
                 </button>
             </div>
         </div>

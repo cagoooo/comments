@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
-    Minimize2, Maximize2, RefreshCw, Copy, Check, Loader2, SlidersHorizontal,
+    Minimize2, Maximize2, RefreshCw, Loader2, SlidersHorizontal,
 } from 'lucide-react';
+import CopyButton from './CopyButton';
 
 /**
  * 評語調整工具列
@@ -21,28 +22,8 @@ const CommentAdjuster = ({
     isAdjusting,
     disabled = false,
 }) => {
-    const [copied, setCopied] = useState(false);
     const [showToneSlider, setShowToneSlider] = useState(false);
     const [toneValue, setToneValue] = useState(3); // 1: 正式, 5: 親切
-
-    const handleCopy = async () => {
-        if (!comment) return;
-        try {
-            await navigator.clipboard.writeText(comment);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error('複製失敗:', err);
-            const textArea = document.createElement('textarea');
-            textArea.value = comment;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        }
-    };
 
     const adjustButtons = [
         { type: 'shorter', label: '再短', Icon: Minimize2, color: 'sky-soft' },
@@ -59,7 +40,7 @@ const CommentAdjuster = ({
     return (
         <div className="mt-2.5 pt-2.5 border-t-2 border-dashed border-[var(--line-soft)]">
             {/* 調整按鈕列 */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5">
                 {adjustButtons.map(({ type, label, Icon, color }) => (
                     <button
                         key={type}
@@ -67,15 +48,15 @@ const CommentAdjuster = ({
                         onClick={() => onAdjust(type, toneValue)}
                         disabled={disabled || isAdjusting}
                         style={{ background: `var(--${color})` }}
-                        className="b-ink sh-sm r-btn px-2.5 h-7 inline-flex items-center gap-1 text-[11.5px] font-bold btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="b-ink sh-sm r-btn sm:px-2.5 h-8 inline-flex items-center justify-center gap-1 whitespace-nowrap text-ui-sm font-bold btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         title={`${label}（${studentName ? `為 ${studentName} 調整` : ''}）`}
                     >
                         {isAdjusting ? (
-                            <Loader2 size={11} strokeWidth={1.8} className="animate-spin" />
+                            <Loader2 size={14} strokeWidth={1.8} className="animate-spin" />
                         ) : (
-                            <Icon size={11} strokeWidth={1.8} />
+                            <Icon size={14} strokeWidth={1.8} className="hidden sm:block" />
                         )}
-                        <span className="hidden sm:inline">{label}</span>
+                        {label}
                     </button>
                 ))}
 
@@ -84,42 +65,22 @@ const CommentAdjuster = ({
                     type="button"
                     onClick={() => setShowToneSlider(v => !v)}
                     disabled={disabled || isAdjusting}
-                    style={{ background: showToneSlider ? 'var(--mint)' : 'white' }}
-                    className="b-ink sh-sm r-btn px-2.5 h-7 inline-flex items-center gap-1 text-[11.5px] font-bold btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                    style={{ background: showToneSlider ? 'var(--mint)' : 'var(--card)' }}
+                    className="b-ink sh-sm r-btn sm:px-2.5 h-8 inline-flex items-center justify-center gap-1 whitespace-nowrap text-ui-sm font-bold btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                     aria-expanded={showToneSlider}
-                    aria-label="開關語氣 slider"
+                    aria-label="調整語氣"
                 >
-                    <SlidersHorizontal size={11} strokeWidth={1.8} />
-                    <span className="hidden sm:inline">語氣</span>
+                    <SlidersHorizontal size={14} strokeWidth={1.8} className="hidden sm:block" />
+                    語氣
                 </button>
 
-                {/* 複製 */}
-                <button
-                    type="button"
-                    onClick={handleCopy}
-                    disabled={disabled}
-                    style={{ background: copied ? 'var(--mint)' : 'white' }}
-                    className="ml-auto b-ink sh-sm r-btn px-2.5 h-7 inline-flex items-center gap-1 text-[11.5px] font-bold btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
-                    aria-label={copied ? '已複製' : '複製評語'}
-                >
-                    {copied ? (
-                        <>
-                            <Check size={11} strokeWidth={1.8} />
-                            <span className="hidden sm:inline">已複製</span>
-                        </>
-                    ) : (
-                        <>
-                            <Copy size={11} strokeWidth={1.8} />
-                            <span className="hidden sm:inline">複製</span>
-                        </>
-                    )}
-                </button>
+                <CopyButton text={comment} disabled={disabled} className="sm:ml-auto sm:px-2.5" />
             </div>
 
             {/* 語氣 slider（展開） */}
             {showToneSlider && (
                 <div className="mt-2.5 p-2.5 bg-white b-ink r-btn">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[var(--ink-soft)] mb-2">
+                    <div className="flex items-center justify-between text-ui-xs font-bold text-[var(--ink-soft)] mb-2">
                         <span>📋 更正式</span>
                         <span className="text-[var(--ink)]">{toneLabels[toneValue - 1]}</span>
                         <span>💬 更親切</span>
@@ -133,7 +94,7 @@ const CommentAdjuster = ({
                         className="w-full h-2 cursor-pointer"
                         aria-label="語氣強度（1：最正式 ~ 5：最親切）"
                     />
-                    <p className="text-[10.5px] text-[var(--ink-mute)] mt-2 text-center">
+                    <p className="text-ui-xs text-[var(--ink-mute)] mt-2 text-center">
                         調整語氣後點擊「再短 / 再詳細 / 換說法」生效
                     </p>
                 </div>

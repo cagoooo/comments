@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, Check, Download, Trash2, FileSpreadsheet, Eye } from 'lucide-react';
 import { Card, StickerTab } from './atoms';
+import { shortcutLabel } from '../utils/shortcut';
 
 /**
  * AI 評語產生控制面板（Step 2）
@@ -67,7 +68,7 @@ const GeneratePanel = ({
                     {/* ── 語氣 三選一 ───────────────────── */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)]">
+                            <span className="text-ui-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)]">
                                 語氣風格
                             </span>
                         </div>
@@ -81,7 +82,7 @@ const GeneratePanel = ({
                                         disabled={isGenerating}
                                         style={{ background: active ? 'var(--honey)' : 'var(--paper-2)' }}
                                         className={[
-                                            'b-ink r-btn h-[58px] px-3 text-left flex flex-col justify-center btn-press',
+                                            'b-ink r-btn h-[3.625rem] px-3 text-left flex flex-col justify-center btn-press',
                                             active ? 'sh-btn' : '',
                                             isGenerating ? 'opacity-60 cursor-not-allowed' : '',
                                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft',
@@ -89,8 +90,8 @@ const GeneratePanel = ({
                                         aria-pressed={active}
                                         aria-label={`語氣：${t.label}（${t.desc}）`}
                                     >
-                                        <div className="font-black text-[14px]">{t.label}</div>
-                                        <div className="text-[10.5px] text-[var(--ink-soft)] mt-0.5">{t.desc}</div>
+                                        <div className="font-black text-ui-md">{t.label}</div>
+                                        <div className="text-ui-xs text-[var(--ink-soft)] mt-0.5">{t.desc}</div>
                                     </button>
                                 );
                             })}
@@ -100,18 +101,18 @@ const GeneratePanel = ({
                     {/* ── 字數上限 slider ───────────────────── */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)]">
+                            <span className="text-ui-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)]">
                                 字數上限
                             </span>
-                            <span className="font-mono font-bold text-[14px]">
-                                {wordCount} <span className="text-[11px] text-[var(--ink-soft)]">字</span>
+                            <span className="font-mono font-bold text-ui-md">
+                                {wordCount} <span className="text-ui-xs text-[var(--ink-soft)]">字</span>
                             </span>
                         </div>
                         <div
                             className="b-ink r-btn px-3 h-12 flex items-center gap-3"
                             style={{ background: 'var(--paper-2)' }}
                         >
-                            <span className="text-[10px] font-mono text-[var(--ink-soft)] shrink-0">{WORDS_MIN}</span>
+                            <span className="text-ui-xs font-mono text-[var(--ink-soft)] shrink-0">{WORDS_MIN}</span>
                             <div className="flex-1 relative h-2">
                                 <div className="absolute inset-0 rounded-full bg-white border-2 border-[var(--ink)]" />
                                 <div
@@ -137,7 +138,7 @@ const GeneratePanel = ({
                                     style={{ left: `calc(${wordsPct}% - 8px)` }}
                                 />
                             </div>
-                            <span className="text-[10px] font-mono text-[var(--ink-soft)] shrink-0">{WORDS_MAX}</span>
+                            <span className="text-ui-xs font-mono text-[var(--ink-soft)] shrink-0">{WORDS_MAX}</span>
                         </div>
                     </div>
 
@@ -149,13 +150,13 @@ const GeneratePanel = ({
                                 disabled={!canGenerateSelected}
                                 style={{ background: canGenerateSelected ? 'var(--mint-soft)' : 'var(--paper-2)' }}
                                 className={[
-                                    'b-ink r-btn h-12 flex items-center justify-center gap-2 font-bold text-[13px] btn-press',
+                                    'b-ink r-btn h-12 flex items-center justify-center gap-2 font-bold text-ui-base btn-press',
                                     canGenerateSelected ? 'sh-btn' : 'sh-sm opacity-60 cursor-not-allowed',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft',
                                 ].join(' ')}
                                 aria-label={`生成已選 ${selectedCount} 位學生的評語`}
                             >
-                                <Check size={14} strokeWidth={1.8} />
+                                <Check size={17} strokeWidth={1.8} />
                                 {isGenerating ? '產生中…' : `生成已選 (${selectedCount})`}
                             </button>
                             <button
@@ -163,7 +164,7 @@ const GeneratePanel = ({
                                 disabled={!canGenerateAll}
                                 style={{ background: 'var(--honey)' }}
                                 className={[
-                                    'b-ink sh-btn r-btn h-12 flex items-center justify-center gap-2 font-black text-[14.5px] btn-press relative overflow-hidden',
+                                    'b-ink sh-btn r-btn h-12 flex items-center justify-center gap-2 font-black text-ui-md btn-press relative overflow-hidden',
                                     !canGenerateAll ? 'opacity-60 cursor-not-allowed' : '',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft',
                                 ].join(' ')}
@@ -171,20 +172,20 @@ const GeneratePanel = ({
                             >
                                 <Sparkles size={17} strokeWidth={1.8} />
                                 {isGenerating ? 'AI 撰寫中…' : '全部生成！'}
-                                <span className="absolute right-3 top-1.5 text-[10px] font-mono opacity-50 hidden sm:inline">
-                                    ⌘G
+                                <span className="text-ui-xs font-mono opacity-60 hidden sm:inline">
+                                    {shortcutLabel('G')}
                                 </span>
                             </button>
                         </div>
                     ) : (
-                        <div className="b-dash r-btn p-3 text-center text-[13px] font-bold text-[var(--ink-soft)] flex items-center justify-center gap-2">
-                            <Eye size={14} strokeWidth={1.8} />
+                        <div className="b-dash r-btn p-3 text-center text-ui-base font-bold text-[var(--ink-soft)] flex items-center justify-center gap-2">
+                            <Eye size={17} strokeWidth={1.8} />
                             檢視模式 — 可匯出學生資料
                         </div>
                     )}
 
                     {/* ── 下載 + 刪除全班 ───────────────────── */}
-                    <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold" data-guide="export">
+                    <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-ui-sm font-bold" data-guide="export">
                         <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-[var(--ink-soft)] mr-1">下載</span>
                             <button
@@ -193,7 +194,7 @@ const GeneratePanel = ({
                                 className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 TXT"
                             >
-                                <Download size={11} strokeWidth={1.8} /> TXT
+                                <Download size={14} strokeWidth={1.8} /> TXT
                             </button>
                             <button
                                 onClick={() => onDownload('csv')}
@@ -201,7 +202,7 @@ const GeneratePanel = ({
                                 className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 CSV"
                             >
-                                <Download size={11} strokeWidth={1.8} /> CSV
+                                <Download size={14} strokeWidth={1.8} /> CSV
                             </button>
                             <button
                                 onClick={() => onDownload('xlsx')}
@@ -209,7 +210,7 @@ const GeneratePanel = ({
                                 className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 XLSX"
                             >
-                                <FileSpreadsheet size={11} strokeWidth={1.8} /> XLSX
+                                <FileSpreadsheet size={14} strokeWidth={1.8} /> XLSX
                             </button>
                         </div>
 
@@ -223,7 +224,7 @@ const GeneratePanel = ({
                                         className="px-2.5 h-7 b-ink r-btn sh-sm inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                                         aria-label={`刪除已選 ${selectedCount} 位學生`}
                                     >
-                                        <Trash2 size={11} strokeWidth={1.8} /> 刪除 ({selectedCount})
+                                        <Trash2 size={14} strokeWidth={1.8} /> 刪除 ({selectedCount})
                                     </button>
                                 )}
                                 <button
@@ -232,7 +233,7 @@ const GeneratePanel = ({
                                     className="text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1 disabled:opacity-50"
                                     aria-label="刪除全班學生資料"
                                 >
-                                    <Trash2 size={11} strokeWidth={1.8} /> 刪除全班
+                                    <Trash2 size={14} strokeWidth={1.8} /> 刪除全班
                                 </button>
                             </div>
                         )}

@@ -18,20 +18,20 @@ const Footer = () => {
             className="border-t-2 border-[var(--ink)] shrink-0"
             style={{ background: 'var(--paper-2)' }}
         >
-            <div className="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 sm:py-4">
-                <div className="flex flex-col sm:flex-row items-center sm:items-stretch justify-between gap-2 sm:gap-4 text-[12px]">
+            <div className="max-w-[92.5rem] mx-auto px-4 sm:px-6 py-3 sm:py-4">
+                <div className="flex flex-col sm:flex-row items-center sm:items-stretch justify-between gap-2 sm:gap-4 text-ui-sm">
 
                     {/* 左：小蜜蜂 + 產品名 + 版本 */}
                     <div className="flex items-center gap-2 text-[var(--ink-soft)]">
-                        <span className="text-[14px]" aria-hidden="true">🐝</span>
+                        <span className="text-ui-md" aria-hidden="true">🐝</span>
                         <span className="font-bold text-[var(--ink)]">點石成金蜂</span>
-                        <span className="font-mono text-[11px] text-[var(--ink-mute)]" title={`版本 ${VERSION}（${BUILD_SHA.slice(0, 7)}）`}>{VERSION}</span>
+                        <span className="font-mono text-ui-xs text-[var(--ink-mute)]" title={`版本 ${VERSION}（${BUILD_SHA.slice(0, 7)}）`}>{VERSION}</span>
                     </div>
 
                     {/* 中：阿凱老師署名（akai-author-footer skill 要求） */}
                     <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
                         <span>Made with</span>
-                        <Heart size={11} strokeWidth={2} style={{ color: 'var(--coral)' }} fill="var(--coral)" aria-label="愛心" />
+                        <Heart size={14} strokeWidth={2} style={{ color: 'var(--coral)' }} fill="var(--coral)" aria-label="愛心" />
                         <span>by</span>
                         <a
                             href="https://cagoooo.github.io/Akai/"
@@ -47,7 +47,7 @@ const Footer = () => {
                     </div>
 
                     {/* 右：版權年份 */}
-                    <div className="font-mono text-[11px] text-[var(--ink-mute)]">
+                    <div className="font-mono text-ui-xs text-[var(--ink-mute)]">
                         © {year}
                     </div>
                 </div>

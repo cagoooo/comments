@@ -35,8 +35,8 @@ const StyleBar = ({ globalStyles, onOpenStyleModal, isGenerating }) => {
         >
             {/* 左：標題 + 已選風格 chips */}
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--ink-soft)] shrink-0">
-                    <Palette size={13} strokeWidth={1.8} />
+                <span className="inline-flex items-center gap-1.5 text-ui-sm font-bold text-[var(--ink-soft)] shrink-0">
+                    <Palette size={16} strokeWidth={1.8} />
                     目前風格
                 </span>
 
@@ -49,15 +49,15 @@ const StyleBar = ({ globalStyles, onOpenStyleModal, isGenerating }) => {
                                 <span
                                     key={id}
                                     style={{ background: `var(--${color})`, color: 'var(--ink)' }}
-                                    className="px-2.5 h-7 b-ink r-btn text-[12px] font-bold inline-flex items-center gap-1"
+                                    className="px-2.5 h-7 b-ink r-btn text-ui-sm font-bold inline-flex items-center gap-1"
                                 >
-                                    <Check size={11} strokeWidth={1.8} />
+                                    <Check size={14} strokeWidth={1.8} />
                                     {name}
                                 </span>
                             );
                         })
                     ) : (
-                        <span className="text-[var(--ink-soft)] text-[12px] italic">
+                        <span className="text-[var(--ink-soft)] text-ui-sm italic">
                             未設定（預設：質性描述）
                         </span>
                     )}
@@ -68,10 +68,10 @@ const StyleBar = ({ globalStyles, onOpenStyleModal, isGenerating }) => {
             <button
                 onClick={onOpenStyleModal}
                 disabled={isGenerating}
-                className="sm:ml-auto w-full sm:w-auto h-10 sm:h-9 px-3 b-ink sh-btn r-btn bg-white inline-flex items-center justify-center gap-1.5 font-bold text-[12.5px] btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                className="sm:ml-auto w-full sm:w-auto h-10 sm:h-9 px-3 b-ink sh-btn r-btn bg-white inline-flex items-center justify-center gap-1.5 font-bold text-ui-sm btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                 aria-label="開啟風格選擇 Modal"
             >
-                <Edit3 size={13} strokeWidth={1.8} />
+                <Edit3 size={16} strokeWidth={1.8} />
                 更改風格
             </button>
         </div>

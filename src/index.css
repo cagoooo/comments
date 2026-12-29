@@ -27,6 +27,17 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 電腦螢幕越大，文字和按鈕一起放大；只限螢幕，不影響列印版面 */
+@media screen and (min-width: 1280px) {
+  html { font-size: 106.25%; }
+}
+@media screen and (min-width: 1440px) {
+  html { font-size: 112.5%; }
+}
+@media screen and (min-width: 1680px) {
+  html { font-size: 125%; }
+}
+
 /* body 背景沿用「紙感雙層點紋」（.bg-paper 的內容），
    讓整個應用畫面在 batch 過渡期間維持新設計的紙感氣氛。 */
 body {
@@ -293,12 +304,12 @@ body {
   .guide-flash { animation: none; outline: 4px solid #F4B826; outline-offset: 4px; }
 }
 
-/* 頁首按鈕不可斷行（中文兩個字會被擠成直的）；1024～1279 寬放不下時縮內距 */
+/* 頁首按鈕不可斷行（中文兩個字會被擠成直的）；1024～1439 寬放不下時縮內距 */
 .app-nav-btn {
   white-space: nowrap;
 }
 
-@media (min-width: 1024px) and (max-width: 1279.98px) {
+@media (min-width: 1024px) and (max-width: 1439.98px) {
   .app-nav-btn {
     padding-left: 0.5rem;
     padding-right: 0.5rem;

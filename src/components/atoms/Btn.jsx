@@ -5,7 +5,7 @@ import React from 'react';
  *
  * @param {Object} props
  * @param {React.ReactNode} props.children
- * @param {React.ReactNode} [props.icon] - lucide-react icon 節點，例：`<Sparkles size={15} />`
+ * @param {React.ReactNode} [props.icon] - lucide-react icon 節點，例：`<Sparkles size={18} />`
  * @param {'honey'|'coral'|'mint'|'sky'|'lav'|'peach'|'paper'} [props.color='paper'] - solid variant 用
  * @param {'solid'|'outline'|'ghost'} [props.variant='solid']
  * @param {'sm'|'md'|'lg'} [props.size='md']
@@ -30,9 +30,9 @@ const Btn = ({
     ariaLabel,
 }) => {
     const sizes = {
-        sm: 'h-8 px-2.5 text-[12px] gap-1.5',
-        md: 'h-10 px-3.5 text-[13px] gap-2',
-        lg: 'h-12 px-4 text-[14.5px] gap-2',
+        sm: 'h-8 px-2.5 text-ui-sm gap-1.5',
+        md: 'h-10 px-3.5 text-ui-base gap-2',
+        lg: 'h-12 px-4 text-ui-md gap-2',
     };
 
     const isOutline = variant === 'outline';

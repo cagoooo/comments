@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { studentService, setCurrentUserId } from '../firebase';
+import { stripStyleHeading } from '../utils/styleHeading';
 
 /**
  * 學生資料管理 Hook（整合 Firebase）
@@ -32,7 +33,7 @@ export const useStudents = (userId) => {
                 id: parseInt(student.id) || student.id,
                 selectedTags: student.selectedTags || [],
                 manualTraits: student.manualTraits || '',
-                comment: student.comment || ''
+                comment: stripStyleHeading(student.comment || '')
             }));
             setStudents(formattedData);
             setIsLoading(false);

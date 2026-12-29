@@ -42,7 +42,7 @@ const ToastItem = ({ id, message, type, onRemove }) => {
     return (
         <div
             className={`${style.bg} text-white px-4 py-3 rounded-lg shadow-lg border-2 border-[#2D3436] 
-                       flex items-center gap-3 min-w-[280px] max-w-[400px] animate-in 
+                       flex items-center gap-3 min-w-[17.5rem] max-w-[25rem] animate-in 
                        slide-in-from-right-5 duration-300`}
             role="alert"
         >
@@ -52,7 +52,7 @@ const ToastItem = ({ id, message, type, onRemove }) => {
                 onClick={() => onRemove(id)}
                 className="p-1 hover:bg-white/20 rounded transition-colors"
             >
-                <X size={16} />
+                <X size={18} />
             </button>
         </div>
     );

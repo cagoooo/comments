@@ -77,8 +77,8 @@ const DashboardModal = ({
 
                 {/* 完成進度 */}
                 <Card className="p-4 sm:p-5">
-                    <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                        <TrendingUp size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                    <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                        <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
                         評語完成進度
                     </h4>
 
@@ -98,7 +98,7 @@ const DashboardModal = ({
                                 background: 'var(--mint)',
                             }}
                         />
-                        <div className="absolute inset-0 flex items-center justify-center font-black font-mono text-[14px]">
+                        <div className="absolute inset-0 flex items-center justify-center font-black font-mono text-ui-md">
                             {stats.completionRate}%
                         </div>
                     </div>
@@ -114,8 +114,8 @@ const DashboardModal = ({
 
                 {/* 字數統計 */}
                 <Card className="p-4 sm:p-5">
-                    <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                        <FileText size={16} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
+                    <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                        <FileText size={18} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
                         字數統計
                     </h4>
 
@@ -130,8 +130,8 @@ const DashboardModal = ({
                 {/* 熱門特質 */}
                 {stats.topTags.length > 0 && (
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <Award size={16} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <Award size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
                             熱門特質 TOP {stats.topTags.length}
                         </h4>
 
@@ -148,7 +148,7 @@ const DashboardModal = ({
                                     >
                                         {isMedal && <span>{medal}</span>}
                                         {tag}
-                                        <span className="font-mono text-[10.5px] text-[var(--ink-soft)] ml-0.5">×{count}</span>
+                                        <span className="font-mono text-ui-xs text-[var(--ink-soft)] ml-0.5">×{count}</span>
                                     </Chip>
                                 );
                             })}
@@ -159,8 +159,8 @@ const DashboardModal = ({
                 {/* 未完成學生 */}
                 {stats.pending.length > 0 && (
                     <Card className="p-4 sm:p-5" style={{ background: 'var(--coral-soft)' }}>
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3" style={{ color: 'var(--ink)' }}>
-                            <Clock size={16} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3" style={{ color: 'var(--ink)' }}>
+                            <Clock size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
                             待完成學生 ({stats.pending.length} 人)
                         </h4>
 
@@ -168,7 +168,7 @@ const DashboardModal = ({
                             {stats.pending.slice(0, 20).map(student => (
                                 <span
                                     key={student.id}
-                                    className="px-2.5 h-7 rounded-full bg-white b-ink text-[12px] font-bold inline-flex items-center"
+                                    className="px-2.5 h-7 rounded-full bg-white b-ink text-ui-sm font-bold inline-flex items-center"
                                     style={{ color: 'var(--ink)' }}
                                 >
                                     {student.number && <span className="text-[var(--ink-soft)] mr-1 font-mono">{student.number}</span>}
@@ -176,7 +176,7 @@ const DashboardModal = ({
                                 </span>
                             ))}
                             {stats.pending.length > 20 && (
-                                <span className="text-[11px] font-mono text-[var(--ink-soft)] self-center">
+                                <span className="text-ui-xs font-mono text-[var(--ink-soft)] self-center">
                                     …還有 {stats.pending.length - 20} 人
                                 </span>
                             )}
@@ -188,10 +188,10 @@ const DashboardModal = ({
                 {stats.total > 0 && stats.completionRate === 100 && (
                     <Card className="p-6 text-center" style={{ background: 'var(--mint-soft)' }}>
                         <PartyPopper size={36} strokeWidth={1.5} className="mx-auto mb-2" style={{ color: 'var(--mint)' }} />
-                        <h4 className="font-black text-[16px]" style={{ color: 'var(--ink)' }}>
+                        <h4 className="font-black text-ui-lg" style={{ color: 'var(--ink)' }}>
                             恭喜！全部完成！
                         </h4>
-                        <p className="text-[13px] mt-1 text-[var(--ink-soft)]">
+                        <p className="text-ui-base mt-1 text-[var(--ink-soft)]">
                             已完成 {stats.total} 位學生的評語撰寫
                         </p>
                     </Card>
@@ -201,8 +201,8 @@ const DashboardModal = ({
                 {stats.total === 0 && (
                     <div className="text-center py-12 text-[var(--ink-soft)]">
                         <div className="text-4xl mb-3" aria-hidden="true">📊</div>
-                        <div className="font-bold text-[14px]">還沒有學生資料</div>
-                        <div className="text-[12px] mt-1 text-[var(--ink-mute)]">
+                        <div className="font-bold text-ui-md">還沒有學生資料</div>
+                        <div className="text-ui-sm mt-1 text-[var(--ink-mute)]">
                             先加入學生後再回來看統計
                         </div>
                     </div>

@@ -373,7 +373,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                             <UserSection
                                 title="待審核"
                                 count={pendingReviewUsers.length}
-                                icon={<Clock size={16} strokeWidth={1.8} style={{ color: 'var(--peach)' }} />}
+                                icon={<Clock size={18} strokeWidth={1.8} style={{ color: 'var(--peach)' }} />}
                                 color="peach"
                             >
                                 {pendingReviewUsers.map(u => (
@@ -397,7 +397,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                             <UserSection
                                 title="待填資料"
                                 count={pendingInfoUsers.length}
-                                icon={<FileText size={16} strokeWidth={1.8} style={{ color: 'var(--lav)' }} />}
+                                icon={<FileText size={18} strokeWidth={1.8} style={{ color: 'var(--lav)' }} />}
                                 color="lav"
                             >
                                 {pendingInfoUsers.map(u => (
@@ -420,7 +420,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                         <UserSection
                             title="已審核使用者"
                             count={approvedUsers.length}
-                            icon={<Users size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />}
+                            icon={<Users size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />}
                             color="mint"
                         >
                             {approvedUsers.map(u => (
@@ -462,9 +462,9 @@ const RoleBadge = ({ role }) => {
 // ── UserSection 容器 ─────────────────────
 const UserSection = ({ title, count, icon, children }) => (
     <div>
-        <h4 className="font-black text-[13px] flex items-center gap-2 mb-2 uppercase tracking-wider text-[var(--ink)]">
+        <h4 className="font-black text-ui-base flex items-center gap-2 mb-2 uppercase tracking-wider text-[var(--ink)]">
             {icon}
-            {title} <span className="font-mono text-[12px] text-[var(--ink-soft)]">({count})</span>
+            {title} <span className="font-mono text-ui-sm text-[var(--ink-soft)]">({count})</span>
         </h4>
         <div className="space-y-2">{children}</div>
     </div>
@@ -491,22 +491,22 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                         <img src={user.photoURL} alt="" className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex-shrink-0" />
                     ) : (
                         <div
-                            className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-[13px] font-black flex-shrink-0"
+                            className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-ui-base font-black flex-shrink-0"
                             style={{ background: 'var(--honey)' }}
                         >
                             {(user.displayName || '?').charAt(0).toUpperCase()}
                         </div>
                     )}
                     <div className="min-w-0 flex-1">
-                        <div className="font-bold text-[13px] flex flex-wrap items-center gap-1.5">
+                        <div className="font-bold text-ui-base flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-[var(--ink)]">{user.displayName}</span>
                             <RoleBadge role={user.role} />
-                            {isCurrentUser && <span className="text-[11px] text-[var(--ink-soft)]">(你)</span>}
+                            {isCurrentUser && <span className="text-ui-xs text-[var(--ink-soft)]">(你)</span>}
                         </div>
-                        <div className="text-[11.5px] text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
+                        <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
                         {assignedClassNames && (
-                            <div className="text-[11.5px] text-[var(--sky)] flex items-center gap-1 mt-0.5">
-                                <School size={11} strokeWidth={1.8} />
+                            <div className="text-ui-xs text-[var(--sky)] flex items-center gap-1 mt-0.5">
+                                <School size={14} strokeWidth={1.8} />
                                 <span className="truncate">{assignedClassNames}</span>
                             </div>
                         )}
@@ -515,9 +515,9 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
 
                 {/* 申請資訊（待審核才顯示） */}
                 {showApplication && (user.requestedSchoolId || user.requestedSchoolName || user.requestedClasses?.length > 0) && (
-                    <div className="b-soft r-btn p-2 text-[11px] flex-shrink-0" style={{ background: 'var(--sky-soft)' }}>
+                    <div className="b-soft r-btn p-2 text-ui-xs flex-shrink-0" style={{ background: 'var(--sky-soft)' }}>
                         <div className="font-bold text-[var(--sky)] mb-1 inline-flex items-center gap-1">
-                            <FileText size={11} strokeWidth={1.8} /> 申請資訊
+                            <FileText size={14} strokeWidth={1.8} /> 申請資訊
                         </div>
                         {user.requestedSchoolName && (
                             <div className="text-[var(--ink)]">
@@ -551,7 +551,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                                     title="查看學生資料"
                                     aria-label="查看學生資料"
                                 >
-                                    <Eye size={13} strokeWidth={1.8} />
+                                    <Eye size={16} strokeWidth={1.8} />
                                 </button>
                             )}
                             {user.role === USER_ROLES.TEACHER && (
@@ -563,7 +563,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                                     title="撤銷權限"
                                     aria-label="撤銷權限"
                                 >
-                                    <XCircle size={13} strokeWidth={1.8} />
+                                    <XCircle size={16} strokeWidth={1.8} />
                                 </button>
                             )}
                             {isPending && (
@@ -574,7 +574,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                                     title="刪除申請"
                                     aria-label="刪除申請"
                                 >
-                                    <Trash2 size={13} strokeWidth={1.8} />
+                                    <Trash2 size={16} strokeWidth={1.8} />
                                 </button>
                             )}
                         </>
@@ -603,15 +603,15 @@ const SharedApiKeyPanel = ({
             className="p-3 border-b-2 border-[var(--ink)] flex items-center gap-2"
             style={{ background: 'var(--honey)' }}
         >
-            <Key size={16} strokeWidth={1.8} />
-            <span className="font-black text-[14px]">共享 API Key 管理</span>
+            <Key size={18} strokeWidth={1.8} />
+            <span className="font-black text-ui-md">共享 API Key 管理</span>
             {authorizedCount > 0 && (
                 <Chip color="ink" soft={false} size="sm">{authorizedCount} 人已授權</Chip>
             )}
         </div>
         <div className="p-3 sm:p-4 space-y-3">
             <div className="bg-white b-ink sh-sm r-card p-3">
-                <label className="block text-[11.5px] font-bold text-[var(--ink-soft)] mb-2 uppercase tracking-wider">
+                <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-2 uppercase tracking-wider">
                     🔐 管理員付費 API Key
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -620,7 +620,7 @@ const SharedApiKeyPanel = ({
                         value={sharedApiKeyInput}
                         onChange={(e) => setSharedApiKeyInput(e.target.value)}
                         placeholder="輸入您的付費 API Key…"
-                        className="flex-1 px-3 h-10 b-ink r-btn font-mono text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                        className="flex-1 px-3 h-10 b-ink r-btn font-mono text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                         disabled={isSavingSharedKey}
                     />
                     <div className="flex gap-2">
@@ -629,7 +629,7 @@ const SharedApiKeyPanel = ({
                             size="sm"
                             onClick={onSave}
                             disabled={!sharedApiKeyInput.trim() || isSavingSharedKey}
-                            icon={isSavingSharedKey ? <Loader2 size={13} strokeWidth={1.8} className="animate-spin" /> : null}
+                            icon={isSavingSharedKey ? <Loader2 size={16} strokeWidth={1.8} className="animate-spin" /> : null}
                         >
                             儲存
                         </Btn>
@@ -646,7 +646,7 @@ const SharedApiKeyPanel = ({
                     </div>
                 </div>
                 {sharedConfig?.sharedApiKey && (
-                    <p className="text-[11px] text-[var(--mint)] mt-2 font-mono">
+                    <p className="text-ui-xs text-[var(--mint)] mt-2 font-mono">
                         ✓ 已設定：{maskApiKey(sharedConfig.sharedApiKey)}
                     </p>
                 )}
@@ -655,7 +655,7 @@ const SharedApiKeyPanel = ({
             {/* 授權教師清單 */}
             {sharedConfig?.sharedApiKey && teacherUsers.length > 0 && (
                 <div className="bg-white b-ink sh-sm r-card p-3">
-                    <label className="block text-[11.5px] font-bold text-[var(--ink-soft)] mb-2 uppercase tracking-wider">
+                    <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-2 uppercase tracking-wider">
                         🎁 授權教師使用共享 API Key
                     </label>
                     <div className="space-y-2 max-h-56 overflow-y-auto">
@@ -668,7 +668,7 @@ const SharedApiKeyPanel = ({
                                     onClick={() => !isTogglingAuth && onToggleAuth(u.id)}
                                     className="flex items-center gap-2.5 p-2 b-soft r-btn cursor-pointer"
                                     style={{
-                                        background: authorized ? 'var(--mint-soft)' : 'white',
+                                        background: authorized ? 'var(--mint-soft)' : 'var(--card)',
                                         borderColor: authorized ? 'var(--mint)' : undefined,
                                     }}
                                     role="checkbox"
@@ -683,33 +683,33 @@ const SharedApiKeyPanel = ({
                                 >
                                     <div
                                         className="w-5 h-5 b-ink r-btn flex items-center justify-center flex-shrink-0"
-                                        style={{ background: authorized ? 'var(--mint)' : 'white' }}
+                                        style={{ background: authorized ? 'var(--mint)' : 'var(--card)' }}
                                     >
                                         {isLoading ? (
-                                            <Loader2 size={11} strokeWidth={2} className="animate-spin" />
+                                            <Loader2 size={14} strokeWidth={2} className="animate-spin" />
                                         ) : authorized ? (
-                                            <Check size={11} strokeWidth={2.2} />
+                                            <Check size={14} strokeWidth={2.2} />
                                         ) : null}
                                     </div>
                                     {u.photoURL ? (
                                         <img src={u.photoURL} alt="" className="w-7 h-7 rounded-full border border-[var(--ink)]" />
                                     ) : (
                                         <div
-                                            className="w-7 h-7 rounded-full border border-[var(--ink)] flex items-center justify-center text-[10px] font-bold"
+                                            className="w-7 h-7 rounded-full border border-[var(--ink)] flex items-center justify-center text-ui-xs font-bold"
                                             style={{ background: 'var(--honey)' }}
                                         >
                                             {(u.displayName || '?').charAt(0).toUpperCase()}
                                         </div>
                                     )}
                                     <div className="flex-1 min-w-0">
-                                        <div className="font-bold text-[12.5px] truncate">{u.displayName}</div>
-                                        <div className="text-[11px] text-[var(--ink-soft)] truncate font-mono">{u.email}</div>
+                                        <div className="font-bold text-ui-sm truncate">{u.displayName}</div>
+                                        <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">{u.email}</div>
                                         {(() => {
                                             const school = schoolOf(u);
                                             const isShimen = school.includes('石門');
                                             return (
                                                 <div
-                                                    className="text-[11px] font-bold truncate"
+                                                    className="text-ui-xs font-bold truncate"
                                                     style={{ color: isShimen ? 'var(--ink-soft)' : 'var(--coral)' }}
                                                 >
                                                     🏫 {school || '未填學校'}{!isShimen && ' · 非石門國小，應使用自己的 Key'}
@@ -718,25 +718,25 @@ const SharedApiKeyPanel = ({
                                         })()}
                                     </div>
                                     {authorized && (
-                                        <Gift size={14} strokeWidth={1.8} style={{ color: 'var(--mint)' }} className="flex-shrink-0" />
+                                        <Gift size={17} strokeWidth={1.8} style={{ color: 'var(--mint)' }} className="flex-shrink-0" />
                                     )}
                                 </div>
                             );
                         })}
                     </div>
-                    <p className="text-[11px] text-[var(--ink-mute)] mt-2">
+                    <p className="text-ui-xs text-[var(--ink-mute)] mt-2">
                         💡 勾選的教師將自動使用您的 API Key（只授權石門國小老師；其他學校請老師用自己的免費 Key）
                     </p>
                 </div>
             )}
 
             {sharedConfig?.sharedApiKey && teacherUsers.length === 0 && (
-                <p className="text-[12px] text-[var(--ink-soft)] text-center py-4">
+                <p className="text-ui-sm text-[var(--ink-soft)] text-center py-4">
                     目前沒有已審核的教師，請先審核教師申請
                 </p>
             )}
             {!sharedConfig?.sharedApiKey && (
-                <p className="text-[12px] text-[var(--ink-soft)] text-center py-2">
+                <p className="text-ui-sm text-[var(--ink-soft)] text-center py-2">
                     請先設定共享 API Key，即可授權給教師使用
                 </p>
             )}
@@ -761,18 +761,18 @@ const EditUserPanel = ({
                         <img src={user.photoURL} alt="" className="w-12 h-12 rounded-full border-2 border-[var(--ink)]" />
                     ) : (
                         <div
-                            className="w-12 h-12 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-[14px] font-black"
+                            className="w-12 h-12 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-ui-md font-black"
                             style={{ background: 'var(--honey)' }}
                         >
                             {(user.displayName || '?').charAt(0).toUpperCase()}
                         </div>
                     )}
                     <div className="min-w-0 flex-1">
-                        <div className="font-bold text-[14px] flex flex-wrap items-center gap-2">
+                        <div className="font-bold text-ui-md flex flex-wrap items-center gap-2">
                             <span className="truncate">{user.displayName}</span>
                             <RoleBadge role={user.role} />
                         </div>
-                        <div className="text-[12px] text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
+                        <div className="text-ui-sm text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
                     </div>
                 </div>
             </Card>
@@ -780,25 +780,25 @@ const EditUserPanel = ({
             {/* 申請資訊 */}
             {(user.requestedSchoolId || user.requestedSchoolName || user.requestedClasses?.length > 0) && (
                 <Card className="p-4 b-dash" style={{ background: 'var(--sky-soft)' }}>
-                    <h4 className="font-bold text-[var(--sky)] mb-2 flex items-center gap-2 text-[13px] uppercase tracking-wider">
-                        <FileText size={14} strokeWidth={1.8} />
+                    <h4 className="font-bold text-[var(--sky)] mb-2 flex items-center gap-2 text-ui-base uppercase tracking-wider">
+                        <FileText size={17} strokeWidth={1.8} />
                         用戶申請資訊
                     </h4>
                     {user.requestedSchoolName && (
-                        <p className="text-[13px] text-[var(--ink)] mb-1">
+                        <p className="text-ui-base text-[var(--ink)] mb-1">
                             <span className="font-bold">申請學校：</span>
                             {user.requestedSchoolCity && `${user.requestedSchoolCity} `}
                             {user.requestedSchoolName}
                         </p>
                     )}
                     {user.requestedSchoolId && !user.requestedSchoolName && (
-                        <p className="text-[13px] text-[var(--ink)] mb-1">
+                        <p className="text-ui-base text-[var(--ink)] mb-1">
                             <span className="font-bold">申請學校：</span>
                             {getSchoolName(user.requestedSchoolId)}
                         </p>
                     )}
                     {user.requestedClasses?.length > 0 && (
-                        <p className="text-[13px] text-[var(--ink)]">
+                        <p className="text-ui-base text-[var(--ink)]">
                             <span className="font-bold">申請班級：</span>
                             {user.requestedClasses.join('、')}
                         </p>
@@ -814,21 +814,21 @@ const EditUserPanel = ({
                     className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-[var(--paper-2)]/60 transition-colors"
                     aria-expanded={showAdvancedOptions}
                 >
-                    <span className="flex items-center gap-2 text-[13px] font-bold text-[var(--ink-soft)]">
-                        <Settings2 size={14} strokeWidth={1.8} />
+                    <span className="flex items-center gap-2 text-ui-base font-bold text-[var(--ink-soft)]">
+                        <Settings2 size={17} strokeWidth={1.8} />
                         進階選項（修改學校/班級）
                     </span>
                     {showAdvancedOptions
-                        ? <ChevronUp size={16} strokeWidth={1.8} />
-                        : <ChevronDown size={16} strokeWidth={1.8} />}
+                        ? <ChevronUp size={18} strokeWidth={1.8} />
+                        : <ChevronDown size={18} strokeWidth={1.8} />}
                 </button>
 
                 {showAdvancedOptions && (
                     <div className="p-3 sm:p-4 space-y-3" style={{ background: 'var(--paper-2)' }}>
                         {/* 指派學校 */}
                         <div className="bg-white b-soft r-btn p-3">
-                            <h4 className="font-bold text-[var(--ink-soft)] mb-2 flex items-center gap-2 text-[12px] uppercase tracking-wider">
-                                <Building2 size={12} strokeWidth={1.8} />
+                            <h4 className="font-bold text-[var(--ink-soft)] mb-2 flex items-center gap-2 text-ui-sm uppercase tracking-wider">
+                                <Building2 size={15} strokeWidth={1.8} />
                                 指派其他學校
                             </h4>
                             {schools.length === 0 ? (
@@ -842,11 +842,11 @@ const EditUserPanel = ({
                                                 type="button"
                                                 onClick={() => setSelectedSchool(selectedSchool === s.id ? null : s.id)}
                                                 style={{
-                                                    background: selectedSchool === s.id ? 'var(--lav)' : 'white',
+                                                    background: selectedSchool === s.id ? 'var(--lav)' : 'var(--card)',
                                                 }}
-                                                className="px-2.5 h-7 b-ink r-btn text-[12px] font-bold inline-flex items-center gap-1 btn-press"
+                                                className="px-2.5 h-7 b-ink r-btn text-ui-sm font-bold inline-flex items-center gap-1 btn-press"
                                             >
-                                                {selectedSchool === s.id && <Check size={11} strokeWidth={2.2} />}
+                                                {selectedSchool === s.id && <Check size={14} strokeWidth={2.2} />}
                                                 🏫 {s.name}
                                             </button>
                                         ))}
@@ -858,8 +858,8 @@ const EditUserPanel = ({
 
                         {/* 指派班級 */}
                         <div className="bg-white b-soft r-btn p-3">
-                            <h4 className="font-bold text-[var(--ink-soft)] mb-2 flex items-center gap-2 text-[12px] uppercase tracking-wider">
-                                <School size={12} strokeWidth={1.8} />
+                            <h4 className="font-bold text-[var(--ink-soft)] mb-2 flex items-center gap-2 text-ui-sm uppercase tracking-wider">
+                                <School size={15} strokeWidth={1.8} />
                                 指派班級
                             </h4>
                             {classes.length === 0 ? (
@@ -873,11 +873,11 @@ const EditUserPanel = ({
                                                 type="button"
                                                 onClick={() => toggleClass(c.id)}
                                                 style={{
-                                                    background: selectedClasses.includes(c.id) ? 'var(--sky)' : 'white',
+                                                    background: selectedClasses.includes(c.id) ? 'var(--sky)' : 'var(--card)',
                                                 }}
-                                                className="px-2.5 h-7 b-ink r-btn text-[12px] font-bold inline-flex items-center gap-1 btn-press"
+                                                className="px-2.5 h-7 b-ink r-btn text-ui-sm font-bold inline-flex items-center gap-1 btn-press"
                                             >
-                                                {selectedClasses.includes(c.id) && <Check size={11} strokeWidth={2.2} />}
+                                                {selectedClasses.includes(c.id) && <Check size={14} strokeWidth={2.2} />}
                                                 {c.name}
                                             </button>
                                         ))}
@@ -894,11 +894,11 @@ const EditUserPanel = ({
             <div className="flex flex-col sm:flex-row gap-2 justify-end">
                 <Btn variant="outline" onClick={onCancel}>取消</Btn>
                 {isPending ? (
-                    <Btn color="mint" icon={<Check size={15} strokeWidth={1.8} />} onClick={onApprove}>
+                    <Btn color="mint" icon={<Check size={18} strokeWidth={1.8} />} onClick={onApprove}>
                         審核通過
                     </Btn>
                 ) : (
-                    <Btn color="sky" icon={<Check size={15} strokeWidth={1.8} />} onClick={onUpdate}>
+                    <Btn color="sky" icon={<Check size={18} strokeWidth={1.8} />} onClick={onUpdate}>
                         更新班級
                     </Btn>
                 )}
@@ -917,7 +917,7 @@ const ViewStudents = ({
             <Btn
                 variant="outline"
                 size="sm"
-                icon={<ArrowLeft size={14} strokeWidth={1.8} />}
+                icon={<ArrowLeft size={17} strokeWidth={1.8} />}
                 onClick={onCancel}
             >
                 返回
@@ -927,20 +927,20 @@ const ViewStudents = ({
                     <img src={user.photoURL} alt="" className="w-10 h-10 rounded-full border-2 border-[var(--ink)]" />
                 ) : (
                     <div
-                        className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-[12px] font-black"
+                        className="w-10 h-10 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-ui-sm font-black"
                         style={{ background: 'var(--honey)' }}
                     >
                         {(user.displayName || '?').charAt(0).toUpperCase()}
                     </div>
                 )}
                 <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[13.5px] flex items-center gap-2">
-                        <Eye size={14} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
+                    <div className="font-bold text-ui-base flex items-center gap-2">
+                        <Eye size={17} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
                         正在查看：{user.displayName}
                     </div>
-                    <div className="text-[11.5px] text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
+                    <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
                 </div>
-                <div className="text-[12.5px] font-mono font-bold text-[var(--sky)]">
+                <div className="text-ui-sm font-mono font-bold text-[var(--sky)]">
                     共 {students.length} 位
                 </div>
             </div>
@@ -953,7 +953,7 @@ const ViewStudents = ({
         ) : students.length === 0 ? (
             <div className="text-center py-10 text-[var(--ink-soft)]">
                 <div className="text-4xl mb-2" aria-hidden="true">📭</div>
-                <p className="font-bold text-[13px]">此用戶尚無學生資料</p>
+                <p className="font-bold text-ui-base">此用戶尚無學生資料</p>
             </div>
         ) : (
             <div className="space-y-2">
@@ -965,8 +965,8 @@ const ViewStudents = ({
                         {editingStudent?.id === s.id ? (
                             <div className="p-4 space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="font-bold text-[var(--mint)] flex items-center gap-2 text-[13px]">
-                                        <Edit3 size={14} strokeWidth={1.8} />
+                                    <h4 className="font-bold text-[var(--mint)] flex items-center gap-2 text-ui-base">
+                                        <Edit3 size={17} strokeWidth={1.8} />
                                         編輯學生資料
                                     </h4>
                                     <div className="flex items-center gap-2">
@@ -977,8 +977,8 @@ const ViewStudents = ({
                                             onClick={onSave}
                                             disabled={isSavingStudent}
                                             icon={isSavingStudent
-                                                ? <Loader2 size={12} strokeWidth={1.8} className="animate-spin" />
-                                                : <Save size={12} strokeWidth={1.8} />}
+                                                ? <Loader2 size={15} strokeWidth={1.8} className="animate-spin" />
+                                                : <Save size={15} strokeWidth={1.8} />}
                                         >
                                             儲存
                                         </Btn>
@@ -986,22 +986,22 @@ const ViewStudents = ({
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">👦 姓名</label>
+                                    <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">👦 姓名</label>
                                     <input
                                         type="text"
                                         value={editingStudent.name || ''}
                                         onChange={(e) => updateField('name', e.target.value)}
-                                        className="w-full px-3 h-9 b-ink r-btn font-bold text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                                        className="w-full px-3 h-9 b-ink r-btn font-bold text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider inline-flex items-center gap-1">
-                                        <Tag size={11} strokeWidth={1.8} /> 形容詞標籤
+                                    <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider inline-flex items-center gap-1">
+                                        <Tag size={14} strokeWidth={1.8} /> 形容詞標籤
                                     </label>
-                                    <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 b-dash r-btn" style={{ background: 'var(--paper-2)' }}>
+                                    <div className="flex flex-wrap gap-1.5 min-h-[2.25rem] p-2 b-dash r-btn" style={{ background: 'var(--paper-2)' }}>
                                         {(editingStudent.selectedTags || []).length === 0 ? (
-                                            <span className="text-[11.5px] text-[var(--ink-mute)] self-center">無標籤</span>
+                                            <span className="text-ui-xs text-[var(--ink-mute)] self-center">無標籤</span>
                                         ) : (
                                             editingStudent.selectedTags.map((tag, idx) => (
                                                 <Chip key={idx} color="sky" soft size="sm" onClose={() => removeTag(tag)}>
@@ -1013,24 +1013,24 @@ const ViewStudents = ({
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">✍️ 手動輸入特質</label>
+                                    <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">✍️ 手動輸入特質</label>
                                     <textarea
                                         value={editingStudent.manualTraits || ''}
                                         onChange={(e) => updateField('manualTraits', e.target.value)}
                                         rows={2}
                                         placeholder="輸入學生特質…"
-                                        className="w-full px-3 py-2 b-ink r-btn font-medium text-[13px] resize-none outline-none focus:ring-2 focus:ring-honey-soft"
+                                        className="w-full px-3 py-2 b-ink r-btn font-medium text-ui-base resize-none outline-none focus:ring-2 focus:ring-honey-soft"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">🤖 AI 評語</label>
+                                    <label className="block text-ui-xs font-bold text-[var(--ink-soft)] mb-1 uppercase tracking-wider">🤖 AI 評語</label>
                                     <textarea
                                         value={editingStudent.comment || ''}
                                         onChange={(e) => updateField('comment', e.target.value)}
                                         rows={4}
                                         placeholder="AI 生成的評語…"
-                                        className="w-full px-3 py-2 b-ink r-btn font-medium text-[13px] resize-none outline-none focus:ring-2 focus:ring-honey-soft bg-lined leading-[28px]"
+                                        className="w-full px-3 py-2 b-ink r-btn font-medium text-ui-base resize-none outline-none focus:ring-2 focus:ring-honey-soft bg-lined leading-[1.75rem]"
                                     />
                                 </div>
                             </div>
@@ -1038,28 +1038,28 @@ const ViewStudents = ({
                             <div className="p-3">
                                 <div className="flex items-start gap-3">
                                     <div
-                                        className="w-8 h-8 b-ink rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0"
+                                        className="w-8 h-8 b-ink rounded-full flex items-center justify-center text-ui-sm font-bold flex-shrink-0"
                                         style={{ background: 'var(--honey-soft)' }}
                                     >
                                         {String(s.number).padStart(2, '0')}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <div className="font-bold text-[13px] mb-1">{s.name || '未命名'}</div>
+                                        <div className="font-bold text-ui-base mb-1">{s.name || '未命名'}</div>
                                         {(s.selectedTags || []).length > 0 && (
                                             <div className="flex flex-wrap gap-1 mb-1">
                                                 {s.selectedTags.slice(0, 5).map((t, i) => (
                                                     <Chip key={i} color="sky" soft size="sm">{t}</Chip>
                                                 ))}
                                                 {s.selectedTags.length > 5 && (
-                                                    <span className="text-[10.5px] text-[var(--ink-soft)] self-center">+{s.selectedTags.length - 5}</span>
+                                                    <span className="text-ui-xs text-[var(--ink-soft)] self-center">+{s.selectedTags.length - 5}</span>
                                                 )}
                                             </div>
                                         )}
                                         {s.manualTraits && (
-                                            <p className="text-[11.5px] text-[var(--ink-soft)] mb-1 truncate">✍️ {s.manualTraits}</p>
+                                            <p className="text-ui-xs text-[var(--ink-soft)] mb-1 truncate">✍️ {s.manualTraits}</p>
                                         )}
                                         {s.comment && (
-                                            <p className="text-[11.5px] text-[var(--ink)] line-clamp-2">🤖 {s.comment}</p>
+                                            <p className="text-ui-xs text-[var(--ink)] line-clamp-2">🤖 {s.comment}</p>
                                         )}
                                     </div>
                                     <button
@@ -1070,7 +1070,7 @@ const ViewStudents = ({
                                         title="編輯此學生"
                                         aria-label="編輯此學生"
                                     >
-                                        <Edit3 size={13} strokeWidth={1.8} />
+                                        <Edit3 size={16} strokeWidth={1.8} />
                                     </button>
                                 </div>
                             </div>
@@ -1106,7 +1106,7 @@ const QuickAddClass = ({ onAdd, compact = false }) => {
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handle()}
                     placeholder="新增班級…"
-                    className="flex-1 px-3 h-8 b-ink r-btn text-[12px] outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="flex-1 px-3 h-8 b-ink r-btn text-ui-sm outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 />
                 <Btn size="sm" color="mint" onClick={handle} disabled={!name.trim() || adding}>
@@ -1118,7 +1118,7 @@ const QuickAddClass = ({ onAdd, compact = false }) => {
 
     return (
         <div className="space-y-2">
-            <p className="text-[12px] text-[var(--ink-soft)]">尚無班級，請建立第一個班級：</p>
+            <p className="text-ui-sm text-[var(--ink-soft)]">尚無班級，請建立第一個班級：</p>
             <div className="flex gap-2">
                 <input
                     type="text"
@@ -1126,7 +1126,7 @@ const QuickAddClass = ({ onAdd, compact = false }) => {
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handle()}
                     placeholder="輸入班級名稱（例：一年甲班）"
-                    className="flex-1 px-3 h-10 b-ink r-btn font-medium text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="flex-1 px-3 h-10 b-ink r-btn font-medium text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 />
                 <Btn color="mint" onClick={handle} disabled={!name.trim() || adding}>
@@ -1166,7 +1166,7 @@ const QuickAddSchool = ({ onAdd, compact = false }) => {
                 <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="px-2 h-8 b-ink r-btn text-[12px] bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="px-2 h-8 b-ink r-btn text-ui-sm bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 >
                     <option value="">縣市</option>
@@ -1178,7 +1178,7 @@ const QuickAddSchool = ({ onAdd, compact = false }) => {
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handle()}
                     placeholder="學校名稱…"
-                    className="flex-1 min-w-[120px] px-3 h-8 b-ink r-btn text-[12px] outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="flex-1 min-w-[7.5rem] px-3 h-8 b-ink r-btn text-ui-sm outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 />
                 <Btn size="sm" color="lav" onClick={handle} disabled={!name.trim() || adding}>
@@ -1190,12 +1190,12 @@ const QuickAddSchool = ({ onAdd, compact = false }) => {
 
     return (
         <div className="space-y-2">
-            <p className="text-[12px] text-[var(--ink-soft)]">尚無學校，請建立第一個學校：</p>
+            <p className="text-ui-sm text-[var(--ink-soft)]">尚無學校，請建立第一個學校：</p>
             <div className="flex gap-2 flex-wrap">
                 <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="px-3 h-10 b-ink r-btn font-medium text-[13px] bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="px-3 h-10 b-ink r-btn font-medium text-ui-base bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 >
                     <option value="">選擇縣市</option>
@@ -1207,7 +1207,7 @@ const QuickAddSchool = ({ onAdd, compact = false }) => {
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handle()}
                     placeholder="輸入學校名稱"
-                    className="flex-1 min-w-[200px] px-3 h-10 b-ink r-btn font-medium text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                    className="flex-1 min-w-[12.5rem] px-3 h-10 b-ink r-btn font-medium text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                     disabled={adding}
                 />
                 <Btn color="lav" onClick={handle} disabled={!name.trim() || adding}>

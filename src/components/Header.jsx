@@ -5,12 +5,13 @@ import {
     Sun, Moon, Monitor, FileText, HelpCircle,
 } from 'lucide-react';
 import { Btn, BeeMascot } from './atoms';
+import { getAcademicTerm } from '../utils/academicTerm';
 
 /**
  * NavBtn — Header 內用的彩色動作按鈕（含 badge 槽位）。
  * 用 atoms/Btn 包裝，外部包 relative 容器以承載絕對定位 badge。
  */
-const NavBtn = ({ icon, color, label, onClick, badge, pulse, title, ariaLabel, hideLabelBelow = '' }) => (
+const NavBtn = ({ icon, color, label, onClick, badge, pulse, title, ariaLabel, iconOnlyWhenNarrow = false }) => (
     <Btn
         color={color}
         icon={icon}
@@ -19,10 +20,10 @@ const NavBtn = ({ icon, color, label, onClick, badge, pulse, title, ariaLabel, h
         ariaLabel={ariaLabel || label}
         className={['relative app-nav-btn', pulse ? 'animate-pulse' : ''].filter(Boolean).join(' ')}
     >
-        <span className={hideLabelBelow ? `hidden ${hideLabelBelow}:inline` : ''}>{label}</span>
+        <span className={iconOnlyWhenNarrow ? 'hidden xl:inline' : ''}>{label}</span>
         {badge ? (
             <span
-                className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 bg-[var(--ink)] text-[var(--paper)] text-[10px] font-mono font-bold rounded-full flex items-center justify-center border border-[var(--paper)]"
+                className="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-[1.25rem] px-1 bg-[var(--ink)] text-[var(--paper)] text-ui-xs font-mono font-bold rounded-full flex items-center justify-center border border-[var(--paper)]"
                 aria-label={`${badge} 個通知`}
             >
                 {badge > 99 ? '99+' : badge}
@@ -93,36 +94,36 @@ const Header = ({
             className="sticky top-0 z-30 border-b-2 border-[var(--ink)]"
             style={{ background: 'var(--paper)' }}
         >
-            <div className="max-w-[1480px] mx-auto px-3 sm:px-5 lg:px-6 h-16 sm:h-[72px] lg:h-[78px] flex items-center justify-between gap-3">
+            <div className="max-w-[92.5rem] mx-auto px-3 sm:px-5 lg:px-6 h-16 sm:h-[4.5rem] lg:h-[4.875rem] flex items-center justify-between gap-3">
 
                 {/* ── LEFT: 蜜蜂 + 標題 + 班級 breadcrumb ───────────────────── */}
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                     <BeeMascot size={52} rot={-4} className="shrink-0" />
 
                     <div className="min-w-0">
-                        <div className="flex items-baseline gap-1.5 leading-none">
-                            <span className="text-[18px] sm:text-[22px] lg:text-[26px] font-black tracking-tight truncate text-[var(--ink)]">
-                                <span className="hidden md:inline">點石成金蜂</span>
-                                <span className="md:hidden">金蜂</span>
+                        <div className="flex items-baseline gap-1.5 leading-tight">
+                            <span className="text-[1.125rem] sm:text-[1.375rem] lg:text-[1.625rem] font-black tracking-tight truncate text-[var(--ink)]">
+                                點石成金蜂
                             </span>
-                            <span className="text-[16px] sm:text-[18px]">🐝</span>
+                            <span className="hidden sm:inline lg:hidden 2xl:inline text-ui-lg sm:text-[1.125rem]" aria-hidden="true">🐝</span>
                         </div>
 
-                        <div className="mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-[12px] min-w-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-ui-xs sm:text-ui-sm min-w-0">
                             <button
                                 onClick={onOpenClasses}
-                                className="inline-flex items-center gap-1 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] focus-visible:outline-none focus-visible:text-[var(--ink)] min-w-0"
+                                className="inline-flex items-center gap-1 h-7 min-h-0 min-w-0 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] focus-visible:outline-none focus-visible:text-[var(--ink)]"
                                 aria-label="選擇班級"
                             >
-                                <School size={12} strokeWidth={1.8} className="shrink-0" />
-                                <span className="truncate max-w-[110px] sm:max-w-[180px] lg:max-w-none">
+                                <School size={15} strokeWidth={1.8} className="shrink-0" />
+                                <span className="truncate max-w-[6.875rem] sm:max-w-[11.25rem] lg:max-w-none">
                                     {currentClassName}
                                 </span>
-                                <ChevronDown size={11} strokeWidth={1.8} className="shrink-0" />
+                                <ChevronDown size={14} strokeWidth={1.8} className="shrink-0" />
                             </button>
-                            <span className="text-[var(--ink-mute)] hidden sm:inline">·</span>
-                            <span className="uw font-mono text-[10px] tracking-wider text-[var(--ink-soft)] hidden sm:inline">
-                                114學年 上學期
+                            {/* 寬度夠才顯示學期，避免把標題擠掉 */}
+                            <span className="hidden 2xl:inline text-[var(--ink-mute)]" aria-hidden="true">·</span>
+                            <span className="hidden 2xl:inline uw whitespace-nowrap">
+                                {getAcademicTerm()}
                             </span>
                         </div>
                     </div>
@@ -142,12 +143,12 @@ const Header = ({
                             type="button"
                             onClick={onOpenGuide}
                             data-guide="help"
-                            className="app-nav-btn inline-flex h-10 px-2.5 sm:px-3 b-ink sh-btn r-btn items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="app-nav-btn inline-flex h-10 px-2.5 sm:px-3 b-ink sh-btn r-btn items-center gap-1.5 text-ui-base font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             style={{ background: 'var(--sky-soft)', color: 'var(--ink)' }}
                             title="教學導覽"
                             aria-label="開啟教學導覽"
                         >
-                            <HelpCircle size={15} strokeWidth={2} />
+                            <HelpCircle size={18} strokeWidth={2} />
                             <span className="md:hidden xl:inline">教學</span>
                         </button>
                     )}
@@ -156,13 +157,13 @@ const Header = ({
                     {isAdmin && (
                         <div className="hidden md:inline-flex">
                             <NavBtn
-                                icon={<Shield size={15} strokeWidth={1.8} />}
+                                icon={<Shield size={18} strokeWidth={1.8} />}
                                 color="coral"
                                 label="管理"
                                 onClick={onOpenAdmin}
                                 badge={pendingCount}
                                 title={`管理員面板${pendingCount > 0 ? `（${pendingCount} 個待審核）` : ''}`}
-                                hideLabelBelow="lg"
+                                iconOnlyWhenNarrow
                             />
                         </div>
                     )}
@@ -170,34 +171,34 @@ const Header = ({
                     {/* 範本（md+ 才顯示，< md 進 MobileTabBar） */}
                     <div className="hidden md:inline-flex">
                         <NavBtn
-                            icon={<Heart size={15} strokeWidth={1.8} />}
+                            icon={<Heart size={18} strokeWidth={1.8} />}
                             color="lav"
                             label="範本"
                             onClick={onOpenTemplates}
                             badge={templateCount}
                             title="我的評語範本庫"
-                            hideLabelBelow="lg"
+                            iconOnlyWhenNarrow
                         />
                     </div>
 
                     {/* 桌面：Excel / 列印 / 統計 / API */}
                     <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
                         <NavBtn
-                            icon={<FileSpreadsheet size={15} strokeWidth={1.8} />}
+                            icon={<FileSpreadsheet size={18} strokeWidth={1.8} />}
                             color="sky"
                             label="Excel"
                             onClick={onOpenImportExport}
                             title="Excel 匯入/匯出"
                         />
                         <NavBtn
-                            icon={<Printer size={15} strokeWidth={1.8} />}
+                            icon={<Printer size={18} strokeWidth={1.8} />}
                             color="peach"
                             label="列印"
                             onClick={onOpenPrint}
                             title="列印與 PDF 匯出"
                         />
                         <NavBtn
-                            icon={<BarChart3 size={15} strokeWidth={1.8} />}
+                            icon={<BarChart3 size={18} strokeWidth={1.8} />}
                             color="mint"
                             label="統計"
                             onClick={onOpenDashboard}
@@ -205,7 +206,7 @@ const Header = ({
                         />
                         <div className="inline-flex" data-guide="api-key" data-guide-where={`右上角的「${hasApiKey ? 'API' : '設定'}」按鈕`}>
                             <NavBtn
-                                icon={<Settings size={15} strokeWidth={1.8} />}
+                                icon={<Settings size={18} strokeWidth={1.8} />}
                                 color={hasApiKey ? 'honey' : 'coral'}
                                 label={hasApiKey ? 'API' : '設定'}
                                 onClick={onOpenSettings}
@@ -226,7 +227,7 @@ const Header = ({
                     >
                         <Btn
                             color={hasApiKey ? 'paper' : 'coral'}
-                            icon={<MoreVertical size={15} strokeWidth={1.8} />}
+                            icon={<MoreVertical size={18} strokeWidth={1.8} />}
                             onClick={() => setIsMoreMenuOpen(v => !v)}
                             title="更多功能"
                             ariaLabel="更多功能"
@@ -257,9 +258,9 @@ const Header = ({
                                                     className="w-7 h-7 r-btn b-ink flex items-center justify-center shrink-0"
                                                     style={{ background: `var(--${item.dot}-soft)` }}
                                                 >
-                                                    <item.Icon size={14} strokeWidth={1.8} />
+                                                    <item.Icon size={17} strokeWidth={1.8} />
                                                 </span>
-                                                <span className="text-[13px] font-bold text-[var(--ink)]">{item.label}</span>
+                                                <span className="text-ui-base font-bold text-[var(--ink)]">{item.label}</span>
                                             </button>
                                         ))}
                                         <div className="my-1.5 mx-3 border-t border-dashed border-[var(--line-soft)]" />
@@ -279,9 +280,9 @@ const Header = ({
                                                 className="w-7 h-7 r-btn b-ink flex items-center justify-center shrink-0"
                                                 style={{ background: `var(--${item.dot}-soft)` }}
                                             >
-                                                <item.Icon size={14} strokeWidth={1.8} />
+                                                <item.Icon size={17} strokeWidth={1.8} />
                                             </span>
-                                            <span className="text-[13px] font-bold text-[var(--ink)]">{item.label}</span>
+                                            <span className="text-ui-base font-bold text-[var(--ink)]">{item.label}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -295,7 +296,7 @@ const Header = ({
                     {/* 成語庫 toggle（md+ 才顯示，< md 進 MobileTabBar） */}
                     <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="app-nav-btn hidden md:inline-flex b-ink sh-btn r-btn h-10 px-2.5 sm:px-3 items-center gap-1.5 text-[13px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="app-nav-btn hidden md:inline-flex b-ink sh-btn r-btn h-10 px-2.5 sm:px-3 items-center gap-1.5 text-ui-base font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         style={{
                             background: isSidebarOpen ? 'var(--ink)' : 'var(--paper-2)',
                             color: isSidebarOpen ? 'var(--paper)' : 'var(--ink)',
@@ -304,8 +305,8 @@ const Header = ({
                         aria-label={isSidebarOpen ? '收起成語庫' : '展開成語庫'}
                         aria-pressed={isSidebarOpen}
                     >
-                        {isSidebarOpen ? <X size={15} strokeWidth={1.8} /> : <BookOpen size={15} strokeWidth={1.8} />}
-                        <span className="hidden lg:inline">{isSidebarOpen ? '收起' : '成語庫'}</span>
+                        {isSidebarOpen ? <X size={18} strokeWidth={1.8} /> : <BookOpen size={18} strokeWidth={1.8} />}
+                        <span className="hidden xl:inline">{isSidebarOpen ? '收起' : '成語庫'}</span>
                     </button>
 
                     {/* 主題快速切換（md+ 顯示，按一下 cycle light → dark → system） */}
@@ -321,11 +322,11 @@ const Header = ({
                             aria-label="切換主題"
                         >
                             {themePref === 'system' ? (
-                                <Monitor size={15} strokeWidth={1.8} />
+                                <Monitor size={18} strokeWidth={1.8} />
                             ) : effectiveMode === 'dark' ? (
-                                <Moon size={15} strokeWidth={1.8} />
+                                <Moon size={18} strokeWidth={1.8} />
                             ) : (
-                                <Sun size={15} strokeWidth={1.8} />
+                                <Sun size={18} strokeWidth={1.8} />
                             )}
                         </button>
                     )}
@@ -348,7 +349,7 @@ const Header = ({
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
-                                <span className="font-black text-[15px] text-[var(--ink)]">{displayInitial}</span>
+                                <span className="font-black text-ui-lg text-[var(--ink)]">{displayInitial}</span>
                             )}
                             {/* 在線小綠點 */}
                             <span
@@ -368,16 +369,16 @@ const Header = ({
                                     className="absolute right-0 top-full mt-2 bg-white b-ink sh-card r-card p-3 w-60 sm:w-64 z-50"
                                 >
                                     {/* 使用者基本資訊 */}
-                                    <div className="text-[13px] font-black text-[var(--ink)] truncate">
+                                    <div className="text-ui-base font-black text-[var(--ink)] truncate">
                                         {currentUser?.displayName || '使用者'}
                                     </div>
-                                    <div className="text-[11px] text-[var(--ink-soft)] truncate font-mono mt-0.5">
+                                    <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono mt-0.5">
                                         {currentUser?.email}
                                     </div>
 
                                     {/* 學校資訊 */}
                                     {currentUser?.schoolName && (
-                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-[11px] flex items-center gap-1.5">
+                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-ui-xs flex items-center gap-1.5">
                                             <span>🏫</span>
                                             <span className="font-bold text-[var(--ink)]">{currentUser.schoolName}</span>
                                         </div>
@@ -385,16 +386,16 @@ const Header = ({
 
                                     {/* 管理員角色標識 */}
                                     {isAdmin && (
-                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-[11px] flex items-center gap-1.5">
-                                            <Shield size={12} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-ui-xs flex items-center gap-1.5">
+                                            <Shield size={15} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
                                             <span className="font-bold" style={{ color: 'var(--coral)' }}>系統管理員</span>
                                         </div>
                                     )}
 
                                     {/* 班級資訊 */}
                                     {currentUser?.assignedClassNames && currentUser.assignedClassNames.length > 0 && (
-                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-[11px] flex items-start gap-1.5">
-                                            <School size={12} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--sky)' }} />
+                                        <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-ui-xs flex items-start gap-1.5">
+                                            <School size={15} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--sky)' }} />
                                             <span className="font-bold text-[var(--ink)]">
                                                 {currentUser.assignedClassNames.join('、')}
                                             </span>
@@ -404,13 +405,13 @@ const Header = ({
                                     {/* 主題切換（3-option segmented control） */}
                                     {onSetTheme && (
                                         <div className="mt-3 pt-3 border-t border-dashed border-[var(--line-soft)]">
-                                            <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-soft)] mb-1.5">
+                                            <div className="text-ui-xs font-mono uppercase tracking-wider text-[var(--ink-soft)] mb-1.5">
                                                 外觀主題
                                             </div>
                                             <div
                                                 role="radiogroup"
                                                 aria-label="外觀主題"
-                                                className="flex b-ink r-btn overflow-hidden text-[11.5px] font-bold"
+                                                className="flex b-ink r-btn overflow-hidden text-ui-xs font-bold"
                                             >
                                                 {[
                                                     { val: 'light', Icon: Sun, label: '淺色' },
@@ -431,7 +432,7 @@ const Header = ({
                                                                 color: 'var(--ink)',
                                                             }}
                                                         >
-                                                            <Icon size={12} strokeWidth={2} />
+                                                            <Icon size={15} strokeWidth={2} />
                                                             <span>{label}</span>
                                                         </button>
                                                     );
@@ -444,7 +445,7 @@ const Header = ({
                                     <div className="mt-3">
                                         <Btn
                                             color="peach"
-                                            icon={<LogOut size={14} strokeWidth={1.8} />}
+                                            icon={<LogOut size={17} strokeWidth={1.8} />}
                                             onClick={() => {
                                                 setIsUserMenuOpen(false);
                                                 onLogout?.();

@@ -94,7 +94,7 @@ const MobileTabBar = ({
 
                         {/* header */}
                         <div className="flex items-center justify-between mb-3 px-1">
-                            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
+                            <span className="text-ui-xs font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
                                 More Tools
                             </span>
                             <button
@@ -103,7 +103,7 @@ const MobileTabBar = ({
                                 className="w-8 h-8 b-ink sh-sm r-btn bg-white inline-flex items-center justify-center btn-press"
                                 aria-label="關閉"
                             >
-                                <X size={14} strokeWidth={2.2} />
+                                <X size={17} strokeWidth={2.2} />
                             </button>
                         </div>
 
@@ -123,14 +123,14 @@ const MobileTabBar = ({
                                         className="w-9 h-9 b-ink r-btn flex items-center justify-center shrink-0"
                                         style={{ background: `var(--${item.color}-soft)` }}
                                     >
-                                        <item.Icon size={16} strokeWidth={1.8} />
+                                        <item.Icon size={18} strokeWidth={1.8} />
                                     </span>
-                                    <span className="font-bold text-[13.5px] text-[var(--ink)] flex-1 text-left">
+                                    <span className="font-bold text-ui-base text-[var(--ink)] flex-1 text-left">
                                         {item.label}
                                     </span>
                                     {item.badge > 0 && (
                                         <span
-                                            className="min-w-[20px] h-[20px] px-1 b-ink rounded-full text-[10px] font-mono font-bold flex items-center justify-center"
+                                            className="min-w-[1.25rem] h-[1.25rem] px-1 b-ink rounded-full text-ui-xs font-mono font-bold flex items-center justify-center"
                                             style={{ background: 'var(--coral)' }}
                                         >
                                             {item.badge > 99 ? '99+' : item.badge}
@@ -151,7 +151,7 @@ const MobileTabBar = ({
                 className="fixed bottom-0 left-0 right-0 z-30 md:hidden px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"
                 aria-label="主要功能列"
             >
-                <div className="max-w-[480px] mx-auto bg-white b-ink sh-card r-card flex items-center justify-around p-1.5">
+                <div className="max-w-[30rem] mx-auto bg-white b-ink sh-card r-card flex items-center justify-around p-1.5">
                     <TabButton
                         Icon={List}
                         label="學生"
@@ -209,11 +209,11 @@ const TabButton = ({ Icon, label, active, badge, pulse, onClick, guide, guideWhe
             color: 'var(--ink)',
         }}
     >
-        <Icon size={16} strokeWidth={1.8} />
-        <span className="text-[10px] font-bold">{label}</span>
+        <Icon size={18} strokeWidth={1.8} />
+        <span className="text-ui-xs font-bold">{label}</span>
         {!!badge && (
             <span
-                className="absolute -top-1 -right-0.5 min-w-[16px] h-[16px] px-1 b-ink rounded-full text-[9px] font-mono font-bold flex items-center justify-center"
+                className="absolute -top-1 -right-0.5 min-w-[1rem] h-[1rem] px-1 b-ink rounded-full text-ui-xs font-mono font-bold flex items-center justify-center"
                 style={{ background: 'var(--coral)', color: 'white' }}
             >
                 {typeof badge === 'string' ? badge : (badge > 9 ? '9+' : badge)}

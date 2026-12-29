@@ -141,7 +141,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 <div className="flex items-center gap-2 flex-wrap">
                     <span>API 呼叫量、配額與成功率（過去 30 天）</span>
                     {lastFetched && (
-                        <span className="text-[11px] font-mono text-[var(--ink-mute)]">
+                        <span className="text-ui-xs font-mono text-[var(--ink-mute)]">
                             · 更新於 {lastFetched.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                     )}
@@ -149,14 +149,14 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
             }
             footer={
                 <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-[var(--ink-soft)] hidden sm:inline">
+                    <span className="text-ui-xs text-[var(--ink-soft)] hidden sm:inline">
                         資料來源：Cloud Functions · users/&#123;uid&#125;/usage/&#123;date&#125;
                     </span>
                     <div className="flex items-center gap-2 ml-auto">
                         <Btn
                             variant="outline"
                             size="sm"
-                            icon={<RefreshCw size={13} strokeWidth={1.8} className={loading ? 'animate-spin' : ''} />}
+                            icon={<RefreshCw size={16} strokeWidth={1.8} className={loading ? 'animate-spin' : ''} />}
                             onClick={loadAll}
                             disabled={loading}
                         >
@@ -177,9 +177,9 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                         <div className="flex items-start gap-3">
                             <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} className="mt-0.5 shrink-0" />
                             <div className="min-w-0">
-                                <div className="font-black text-[13px] text-[var(--ink)]">載入失敗</div>
-                                <div className="text-[12px] text-[var(--ink-soft)] mt-0.5 break-all">{error}</div>
-                                <div className="text-[11px] text-[var(--ink-mute)] mt-1.5">
+                                <div className="font-black text-ui-base text-[var(--ink)]">載入失敗</div>
+                                <div className="text-ui-sm text-[var(--ink-soft)] mt-0.5 break-all">{error}</div>
+                                <div className="text-ui-xs text-[var(--ink-mute)] mt-1.5">
                                     可能原因：未登入、Cloud Functions 部署中、或網路問題。可按右下「重新整理」再試。
                                 </div>
                             </div>
@@ -202,8 +202,8 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {/* === 區塊 1：今日配額 + KPI 列 === */}
                 {quota && stats && (
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <Gauge size={16} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <Gauge size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
                             配額狀況
                             {quota.isAdmin && (
                                 <Chip color="coral" size="sm" soft>管理員</Chip>
@@ -231,7 +231,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                             : 'var(--mint)',
                                 }}
                             />
-                            <div className="absolute inset-0 flex items-center justify-center font-black font-mono text-[13px] text-[var(--ink)] gap-1">
+                            <div className="absolute inset-0 flex items-center justify-center font-black font-mono text-ui-base text-[var(--ink)] gap-1">
                                 <span>{quota.daily.used}</span>
                                 <span className="text-[var(--ink-soft)]">/</span>
                                 <span>{quota.daily.limit}</span>
@@ -271,10 +271,10 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {/* === 區塊 2：個人 30 天圖表 === */}
                 {history && stats && (
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <TrendingUp size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
                             過去 30 天趨勢
-                            <span className="text-[11px] font-mono text-[var(--ink-soft)] ml-1">
+                            <span className="text-ui-xs font-mono text-[var(--ink-soft)] ml-1">
                                 · 共 {history.totals.apiCalls} 次呼叫
                             </span>
                         </h4>
@@ -292,7 +292,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                 <div className="grid lg:grid-cols-[1fr_auto] gap-4 items-start">
                                     {/* 折線圖 */}
                                     <div className="b-soft r-card p-3 bg-[var(--paper-2)] min-w-0">
-                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                        <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
                                             每日呼叫次數
                                         </div>
                                         {charts ? (
@@ -303,9 +303,9 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                     </div>
 
                                     {/* 圓餅圖 */}
-                                    <div className="b-soft r-card p-3 bg-[var(--paper-2)] lg:w-[200px]">
-                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                            <PieIcon size={11} strokeWidth={1.8} />
+                                    <div className="b-soft r-card p-3 bg-[var(--paper-2)] lg:w-[12.5rem]">
+                                        <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                            <PieIcon size={14} strokeWidth={1.8} />
                                             成功 / 失敗
                                         </div>
                                         {charts ? (
@@ -319,7 +319,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                     </div>
                                 </div>
 
-                                <div className="mt-3 flex flex-wrap gap-2 text-[11.5px]">
+                                <div className="mt-3 flex flex-wrap gap-2 text-ui-xs">
                                     <Chip color="mint" soft size="sm">
                                         活躍 {stats.activeDays} 天
                                     </Chip>
@@ -331,17 +331,17 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                 {/* 失敗原因（v2.18.2 起才有錯誤代碼） */}
                                 {topCodes(history.failCodes).length > 0 && (
                                     <div className="mt-3 b-soft r-card p-3 bg-[var(--paper-2)]">
-                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                        <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
                                             失敗原因
                                         </div>
-                                        <ul className="space-y-1.5 text-[12px]">
+                                        <ul className="space-y-1.5 text-ui-sm">
                                             {topCodes(history.failCodes).map(([code, n]) => {
                                                 const hint = describeGeminiError(code);
                                                 return (
                                                     <li key={code}>
                                                         <span className="font-bold">{hint.title}</span>
                                                         <span className="text-[var(--ink-soft)]"> ×{n}</span>
-                                                        <div className="text-[11px] text-[var(--ink-soft)]">{hint.tip}</div>
+                                                        <div className="text-ui-xs text-[var(--ink-soft)]">{hint.tip}</div>
                                                     </li>
                                                 );
                                             })}
@@ -352,8 +352,8 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                         ) : (
                             <div className="text-center py-8 text-[var(--ink-soft)]">
                                 <div className="text-3xl mb-2" aria-hidden="true">📈</div>
-                                <div className="font-bold text-[13px]">過去 30 天還沒有 API 呼叫記錄</div>
-                                <div className="text-[11.5px] mt-1 text-[var(--ink-mute)]">
+                                <div className="font-bold text-ui-base">過去 30 天還沒有 API 呼叫記錄</div>
+                                <div className="text-ui-xs mt-1 text-[var(--ink-mute)]">
                                     試著生成幾個學生評語後再回來看
                                 </div>
                             </div>
@@ -364,10 +364,10 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {/* === 區塊 3：管理員視角（全校教師本月排行）=== */}
                 {isAdmin && adminData && (
                     <Card className="p-4 sm:p-5" style={{ background: 'var(--coral-soft)' }}>
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <Users size={16} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <Users size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
                             管理員視角 · 本月教師排行
-                            <span className="text-[11px] font-mono text-[var(--ink-soft)] ml-1">
+                            <span className="text-ui-xs font-mono text-[var(--ink-soft)] ml-1">
                                 · {adminData.yearMonth}
                             </span>
                         </h4>
@@ -389,7 +389,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
 
                         {adminData.teachers.length > 0 && adminData.totals.apiCalls > 0 ? (
                             <div className="b-soft r-card p-3 bg-white/60">
-                                <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
                                     各教師本月使用量
                                 </div>
                                 {charts ? (
@@ -399,7 +399,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                 )}
                             </div>
                         ) : (
-                            <div className="text-[12px] text-[var(--ink-soft)] py-3">
+                            <div className="text-ui-sm text-[var(--ink-soft)] py-3">
                                 本月還沒有教師使用 API。
                             </div>
                         )}
@@ -411,17 +411,17 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                             return (
                                 <div className="b-soft r-card p-3 bg-white/60 mt-3">
                                     <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                                        <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider">
+                                        <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider">
                                             🔎 本月錯誤代碼排行（含金鑰測試）
                                         </div>
                                         {totalErrors > 0 && (
-                                            <span className="text-[11px] font-mono text-[var(--ink-soft)]">
+                                            <span className="text-ui-xs font-mono text-[var(--ink-soft)]">
                                                 生成失敗 {adminData.totals?.failed || 0} 次 · 金鑰測試失敗 {adminData.totals?.keyTestFailed || 0} 次
                                             </span>
                                         )}
                                     </div>
                                     {ranking.length > 0 ? (
-                                        <ol className="space-y-1.5 text-[12px]">
+                                        <ol className="space-y-1.5 text-ui-sm">
                                             {ranking.map(([code, count], idx) => {
                                                 const hint = describeGeminiError(code);
                                                 return (
@@ -431,19 +431,19 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                     >
                                                         <div className="min-w-0">
                                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--ink)] text-[var(--paper)] font-mono font-bold text-[10px] shrink-0">
+                                                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--ink)] text-[var(--paper)] font-mono font-bold text-ui-xs shrink-0">
                                                                     {idx + 1}
                                                                 </span>
                                                                 <span className="font-bold">{hint.title}</span>
-                                                                <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--paper-2)] text-[var(--ink-soft)]">
+                                                                <span className="font-mono text-ui-xs px-1.5 py-0.5 rounded bg-[var(--paper-2)] text-[var(--ink-soft)]">
                                                                     {code}
                                                                 </span>
                                                             </div>
-                                                            <div className="text-[11px] text-[var(--ink-soft)] mt-0.5 pl-6">
+                                                            <div className="text-ui-xs text-[var(--ink-soft)] mt-0.5 pl-6">
                                                                 {hint.tip}
                                                             </div>
                                                         </div>
-                                                        <span className="font-mono font-black text-[13px] shrink-0" style={{ color: 'var(--coral)' }}>
+                                                        <span className="font-mono font-black text-ui-base shrink-0" style={{ color: 'var(--coral)' }}>
                                                             ×{count}
                                                         </span>
                                                     </li>
@@ -451,11 +451,11 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                             })}
                                         </ol>
                                     ) : totalErrors > 0 ? (
-                                        <div className="text-[12px] text-[var(--ink-soft)]">
+                                        <div className="text-ui-sm text-[var(--ink-soft)]">
                                             本月失敗皆為未記錄錯誤代碼的舊版紀錄（共 {totalErrors} 次）
                                         </div>
                                     ) : (
-                                        <div className="text-[12px] font-bold" style={{ color: 'var(--mint)' }}>
+                                        <div className="text-ui-sm font-bold" style={{ color: 'var(--mint)' }}>
                                             ✅ 本月零錯誤紀錄，系統運作順暢
                                         </div>
                                     )}
@@ -466,11 +466,11 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                         {/* 需要關心的老師：本月有失敗（含金鑰設定失敗），依失敗多寡排序 */}
                         {troubledTeachers(adminData.teachers).length > 0 && (
                             <div className="b-soft r-card p-3 bg-white/60 mt-3">
-                                <div className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
+                                <div className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider mb-2">
                                     需要關心的老師（本月有失敗）
                                 </div>
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-[12px] min-w-[480px]">
+                                    <table className="w-full text-ui-sm min-w-[30rem]">
                                         <thead>
                                             <tr className="text-left text-[var(--ink-soft)]">
                                                 <th className="py-1 pr-2 font-bold">老師 / 學校</th>
@@ -489,10 +489,10 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                         <td className="py-1.5 pr-2">
                                                             <div className="font-bold">
                                                                 {t.displayName}
-                                                                {t.monthlySuccess === 0 && <span className="ml-1 text-[10px] text-[var(--coral)]">🆘 從沒成功</span>}
+                                                                {t.monthlySuccess === 0 && <span className="ml-1 text-ui-xs text-[var(--coral)]">🆘 從沒成功</span>}
                                                             </div>
                                                             {t.schoolName && (
-                                                                <div className="text-[10.5px] text-[var(--ink-soft)] mt-0.5">
+                                                                <div className="text-ui-xs text-[var(--ink-soft)] mt-0.5">
                                                                     🏫 {t.schoolName}
                                                                 </div>
                                                             )}
@@ -502,7 +502,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                             {hint ? (
                                                                 <>
                                                                     <div>{hint.title}</div>
-                                                                    <div className="text-[10px] font-mono text-[var(--ink-soft)]">{code}</div>
+                                                                    <div className="text-ui-xs font-mono text-[var(--ink-soft)]">{code}</div>
                                                                 </>
                                                             ) : <span className="text-[var(--ink-soft)]">未分類（舊紀錄）</span>}
                                                         </td>

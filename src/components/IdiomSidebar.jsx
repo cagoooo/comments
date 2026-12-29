@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { X, Search, Star, ChevronDown, Sparkles } from 'lucide-react';
+import { X, Search, Star, ChevronDown, Sparkles, Check } from 'lucide-react';
 import { IDIOM_CATEGORIES } from '../data/idiomData';
+import { Chip } from './atoms';
 
 /**
  * 把 15 個既有成語分類映射到 5 個 token 色（語義 mapping）：
@@ -24,13 +25,13 @@ const categoryColor = (cat) => {
  *  - < sm：底部 sheet（max-h 85vh，圓角頂、translate-y）
  *  - ≥ sm：右側 sidebar（400px 寬，translate-x）
  *
- * Props 完全保留：isOpen / onClose / selectedIds / expandedCategories /
- *               onToggleCategory / onIdiomClick / userId
+ * targets：成語會加給哪些學生。只有一位時，上方列出他目前的標籤，再點一次成語就是取消
  */
 const IdiomSidebar = ({
     isOpen,
     onClose,
-    selectedIds,
+    targets,
+    onRemoveTag,
     expandedCategories,
     onToggleCategory,
     onIdiomClick,
@@ -60,7 +61,16 @@ const IdiomSidebar = ({
         }
     };
 
+    // 只幫一位學生選時，標出已經加過的成語
+    const single = targets.length === 1 ? targets[0] : null;
+    // 勾選多人時，全部的人都有才算「已加」
+    const isAdded = (idiom) => targets.length > 0 && targets.every(s => s.selectedTags?.includes(idiom));
+
     const handleIdiomClick = (idiom) => {
+        if (isAdded(idiom)) {
+            targets.forEach(s => onRemoveTag(s.id, idiom));
+            return;
+        }
         recordUsage(idiom);
         onIdiomClick(idiom);
     };
@@ -111,7 +121,7 @@ const IdiomSidebar = ({
                     // mobile: bottom sheet
                     'inset-x-0 bottom-0 max-h-[85vh] rounded-t-[24px] border-t-2 border-x-2 border-[var(--ink)]',
                     // desktop ≥ sm: right sidebar
-                    'sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[400px] sm:max-h-none sm:rounded-none sm:border-t-0 sm:border-x-0 sm:border-l-2',
+                    'sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[25rem] sm:max-h-none sm:rounded-none sm:border-t-0 sm:border-x-0 sm:border-l-2',
                     // shadow only on desktop（mobile 用 rounded-top 視覺已分隔）
                     'sm:sh-card',
                     isOpen
@@ -139,18 +149,8 @@ const IdiomSidebar = ({
 
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
-                                Idiom Library
-                            </div>
-                            <div className="text-[20px] sm:text-[22px] font-black tracking-tight mt-0.5 uw inline-block">
+                            <div className="text-[1.25rem] sm:text-[1.375rem] font-black tracking-tight mt-0.5 uw inline-block">
                                 成語百寶箱
-                            </div>
-                            <div className="text-[12px] text-[var(--ink-soft)] mt-2">
-                                {selectedIds.size > 0 ? (
-                                    <>已選 <span className="font-bold text-[var(--ink)]">{selectedIds.size}</span> 人 · 點擊成語加入他們的標籤</>
-                                ) : (
-                                    <>點擊學生標籤區或勾選學生，再點成語加入</>
-                                )}
                             </div>
                         </div>
                         <button
@@ -159,19 +159,40 @@ const IdiomSidebar = ({
                             className="shrink-0 w-9 h-9 b-ink sh-sm r-btn bg-white inline-flex items-center justify-center btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             aria-label="關閉成語庫"
                         >
-                            <X size={16} strokeWidth={2.2} />
+                            <X size={18} strokeWidth={2.2} />
                         </button>
+                    </div>
+
+                    {/* 正在幫誰選 */}
+                    <div className="mt-3 r-btn b-ink px-3 py-2 text-ui-md" style={{ background: 'var(--honey-soft)' }} aria-live="polite">
+                        {targets.length === 0 ? (
+                            <>還沒選學生，請先勾選或點一位學生</>
+                        ) : single ? (
+                            <>正在幫 <b className="font-black">{single.name}</b> 選標籤</>
+                        ) : (
+                            <>
+                                會加給勾選的 <b className="font-black">{targets.length} 位</b>：
+                                {targets.slice(0, 4).map(s => s.name).join('、')}{targets.length > 4 ? '…' : ''}
+                            </>
+                        )}
+                        {single?.selectedTags.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                                {single.selectedTags.map(tag => (
+                                    <Chip key={tag} color="mint" size="sm" onClose={() => onRemoveTag(single.id, tag)}>{tag}</Chip>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Search */}
                     <div className="mt-4 b-ink r-btn h-10 px-3 bg-white flex items-center gap-2 sh-sm focus-within:ring-2 focus-within:ring-honey-soft">
-                        <Search size={14} strokeWidth={1.8} className="shrink-0 text-[var(--ink-soft)]" />
+                        <Search size={17} strokeWidth={1.8} className="shrink-0 text-[var(--ink-soft)]" />
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="搜尋成語…"
-                            className="flex-1 bg-transparent outline-none text-[13px] placeholder:text-[var(--ink-mute)]"
+                            className="flex-1 bg-transparent outline-none text-ui-base placeholder:text-[var(--ink-mute)]"
                             aria-label="搜尋成語"
                         />
                         {searchQuery ? (
@@ -181,17 +202,17 @@ const IdiomSidebar = ({
                                 className="text-[var(--ink-soft)] hover:text-[var(--coral)] shrink-0"
                                 aria-label="清除搜尋"
                             >
-                                <X size={13} strokeWidth={2.2} />
+                                <X size={16} strokeWidth={2.2} />
                             </button>
                         ) : (
-                            <kbd className="hidden sm:inline font-mono text-[10px] text-[var(--ink-soft)] border border-[var(--line-soft)] rounded px-1.5 py-0.5 bg-[var(--paper-2)] shrink-0">
+                            <kbd className="hidden sm:inline font-mono text-ui-xs text-[var(--ink-soft)] border border-[var(--line-soft)] rounded px-1.5 py-0.5 bg-[var(--paper-2)] shrink-0">
                                 /
                             </kbd>
                         )}
                     </div>
 
                     {searchQuery && (
-                        <div className="mt-2 text-[11px] font-mono text-[var(--ink-soft)]">
+                        <div className="mt-2 text-ui-xs font-mono text-[var(--ink-soft)]">
                             找到 <span className="font-bold text-[var(--ink)]">{totalResults}</span> 個結果
                         </div>
                     )}
@@ -199,8 +220,8 @@ const IdiomSidebar = ({
                     {/* 最常用 chip 列 */}
                     {!searchQuery && popularIdioms.length > 0 && (
                         <div className="mt-3">
-                            <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)] mb-2 inline-flex items-center gap-1">
-                                <Star size={11} strokeWidth={1.8} /> 最常用
+                            <div className="text-ui-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-soft)] mb-2 inline-flex items-center gap-1">
+                                <Star size={14} strokeWidth={1.8} /> 最常用
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                                 {popularIdioms.map(r => (
@@ -208,8 +229,10 @@ const IdiomSidebar = ({
                                         key={r}
                                         type="button"
                                         onClick={() => handleIdiomClick(r)}
-                                        className="px-2.5 h-7 rounded-full bg-white b-ink sh-sm text-[12px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                        className={`px-2.5 h-8 rounded-full b-ink sh-sm text-ui-sm font-bold btn-press inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft ${isAdded(r) ? 'bg-[var(--mint)]' : 'bg-white'}`}
+                                        aria-pressed={isAdded(r)}
                                     >
+                                        {isAdded(r) && <Check size={15} strokeWidth={2.4} />}
                                         {r}
                                     </button>
                                 ))}
@@ -237,10 +260,10 @@ const IdiomSidebar = ({
                                         style={{ background: `var(--${color})` }}
                                         aria-hidden="true"
                                     />
-                                    <span className="font-bold text-[13px] truncate">{cat}</span>
-                                    <span className="font-mono text-[11px] text-[var(--ink-soft)] shrink-0">{list.length}</span>
+                                    <span className="font-bold text-ui-base truncate">{cat}</span>
+                                    <span className="font-mono text-ui-xs text-[var(--ink-soft)] shrink-0">{list.length}</span>
                                     <ChevronDown
-                                        size={14}
+                                        size={17}
                                         strokeWidth={1.8}
                                         className={`ml-auto transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
                                     />
@@ -255,9 +278,11 @@ const IdiomSidebar = ({
                                                 key={idiom}
                                                 type="button"
                                                 onClick={() => handleIdiomClick(idiom)}
-                                                style={{ background: `var(--${color}-soft)` }}
-                                                className="px-2.5 h-7 rounded-full b-ink sh-sm text-[12px] font-bold btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                                style={{ background: isAdded(idiom) ? 'var(--mint)' : `var(--${color}-soft)` }}
+                                                className="px-2.5 h-8 rounded-full b-ink sh-sm text-ui-sm font-bold btn-press inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                                aria-pressed={isAdded(idiom)}
                                             >
+                                                {isAdded(idiom) && <Check size={15} strokeWidth={2.4} />}
                                                 {searchQuery ? (
                                                     <HighlightInline text={idiom} highlight={searchQuery} />
                                                 ) : idiom}
@@ -272,10 +297,10 @@ const IdiomSidebar = ({
                     {searchQuery && Object.keys(filteredCategories).length === 0 && (
                         <div className="text-center py-10">
                             <Sparkles size={32} strokeWidth={1.5} className="mx-auto mb-3 text-[var(--ink-mute)]" />
-                            <p className="text-[var(--ink-soft)] font-bold text-[13px]">
+                            <p className="text-[var(--ink-soft)] font-bold text-ui-base">
                                 找不到「{searchQuery}」相關的成語
                             </p>
-                            <p className="text-[var(--ink-mute)] text-[11px] mt-1">
+                            <p className="text-[var(--ink-mute)] text-ui-xs mt-1">
                                 換個關鍵字試試
                             </p>
                         </div>
@@ -283,13 +308,16 @@ const IdiomSidebar = ({
                 </div>
 
                 {/* Footer */}
-                <div className="px-4 sm:px-5 py-3 border-t-2 border-[var(--ink)]/10 flex items-center justify-between text-[11.5px] font-bold shrink-0">
+                <div className="px-4 sm:px-5 py-3 border-t-2 border-[var(--ink)]/10 flex items-center justify-between text-ui-xs font-bold shrink-0">
                     <span className="text-[var(--ink-soft)] font-mono">共 {totalIdiomCount} 詞彙</span>
-                    {selectedIds.size > 0 && (
-                        <span className="text-[var(--mint)] inline-flex items-center gap-1">
-                            <Star size={11} strokeWidth={1.8} /> 已選 {selectedIds.size} 人準備加入
-                        </span>
-                    )}
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="b-ink sh-sm r-btn h-9 px-4 text-ui-base font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        style={{ background: 'var(--mint)' }}
+                    >
+                        選好了
+                    </button>
                 </div>
             </aside>
         </>

@@ -92,7 +92,7 @@ const SemesterReportModal = ({
                 }
                 footer={
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-[var(--ink-soft)] hidden sm:inline">
+                        <span className="text-ui-xs text-[var(--ink-soft)] hidden sm:inline">
                             列印對話框內選「另存為 PDF」即可下載
                         </span>
                         <div className="flex items-center gap-2 ml-auto">
@@ -102,7 +102,7 @@ const SemesterReportModal = ({
                                 size="sm"
                                 onClick={handlePrint}
                                 disabled={students.length === 0}
-                                icon={<Printer size={14} strokeWidth={1.8} />}
+                                icon={<Printer size={17} strokeWidth={1.8} />}
                             >
                                 列印 / 儲存為 PDF
                             </Btn>
@@ -114,15 +114,15 @@ const SemesterReportModal = ({
 
                     {/* ── 報告基本資訊 ───────────────────────── */}
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <Settings size={16} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <Settings size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
                             報告基本資訊
-                            <span className="text-[11px] font-mono text-[var(--ink-mute)]">會顯示在封面與每頁頁首</span>
+                            <span className="text-ui-xs font-mono text-[var(--ink-mute)]">會顯示在封面與每頁頁首</span>
                         </h4>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label className="block">
-                                <span className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
+                                <span className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
                                     學期 / 時間
                                 </span>
                                 <input
@@ -130,11 +130,11 @@ const SemesterReportModal = ({
                                     value={term}
                                     onChange={(e) => setTerm(e.target.value)}
                                     placeholder="例：114 學年度 上學期"
-                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                                 />
                             </label>
                             <label className="block">
-                                <span className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
+                                <span className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
                                     導師姓名
                                 </span>
                                 <input
@@ -142,11 +142,11 @@ const SemesterReportModal = ({
                                     value={teacherName}
                                     onChange={(e) => setTeacherName(e.target.value)}
                                     placeholder="例：阿凱老師"
-                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                                 />
                             </label>
                             <label className="block sm:col-span-2">
-                                <span className="text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
+                                <span className="text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider block mb-1">
                                     學校名稱
                                 </span>
                                 <input
@@ -154,7 +154,7 @@ const SemesterReportModal = ({
                                     value={schoolName}
                                     onChange={(e) => setSchoolName(e.target.value)}
                                     placeholder="例：桃園市龍潭區石門國民小學"
-                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-[13px] outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="w-full h-10 px-3 b-ink r-btn bg-white font-bold text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                                 />
                             </label>
                         </div>
@@ -162,8 +162,8 @@ const SemesterReportModal = ({
 
                     {/* ── 內容選項 ───────────────────────────── */}
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-[14px] flex items-center gap-2 mb-3">
-                            <FileText size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                            <FileText size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
                             內容選項
                         </h4>
 
@@ -186,8 +186,8 @@ const SemesterReportModal = ({
                                         className="mt-0.5"
                                     />
                                     <div className="min-w-0">
-                                        <div className="font-bold text-[13px] text-[var(--ink)]">{label}</div>
-                                        <div className="text-[11px] text-[var(--ink-soft)] mt-0.5">{desc}</div>
+                                        <div className="font-bold text-ui-base text-[var(--ink)]">{label}</div>
+                                        <div className="text-ui-xs text-[var(--ink-soft)] mt-0.5">{desc}</div>
                                     </div>
                                 </label>
                             ))}
@@ -205,22 +205,22 @@ const SemesterReportModal = ({
                             {options.includeStats && (
                                 <Chip color="lav" size="sm" soft>統計 1 頁</Chip>
                             )}
-                            <span className="ml-auto text-[12px] font-bold text-[var(--ink)]">
-                                總共 <strong className="font-mono text-[14px]">{estimatedPages}</strong> 頁
+                            <span className="ml-auto text-ui-sm font-bold text-[var(--ink)]">
+                                總共 <strong className="font-mono text-ui-md">{estimatedPages}</strong> 頁
                             </span>
                         </div>
 
                         <button
                             type="button"
                             onClick={() => setPreviewExpanded(v => !v)}
-                            className="text-[12px] font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1.5"
+                            className="text-ui-sm font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1.5"
                         >
-                            {previewExpanded ? <EyeOff size={12} /> : <Eye size={12} />}
+                            {previewExpanded ? <EyeOff size={15} /> : <Eye size={15} />}
                             {previewExpanded ? '收起說明' : '報告內容預覽（文字示意）'}
                         </button>
 
                         {previewExpanded && (
-                            <div className="mt-3 pt-3 border-t border-dashed border-[var(--line-soft)] text-[12px] text-[var(--ink-soft)] space-y-1.5 leading-relaxed">
+                            <div className="mt-3 pt-3 border-t border-dashed border-[var(--line-soft)] text-ui-sm text-[var(--ink-soft)] space-y-1.5 leading-relaxed">
                                 <p>📄 <strong className="text-[var(--ink)]">封面頁</strong>：紙膠帶裝飾 + 學校 + 學期 + 班級 + 導師 + 學生人數</p>
                                 {options.includeRoster && students.length > 0 && (
                                     <p>📄 <strong className="text-[var(--ink)]">學生名單頁</strong>：全班 {students.length} 位學生姓名 / 座號 / 評語狀態 / 主要特質</p>
@@ -232,7 +232,7 @@ const SemesterReportModal = ({
                                 {options.includeStats && (
                                     <p>📄 <strong className="text-[var(--ink)]">統計頁</strong>：6 個 KPI（人數/完成率/字數）+ 熱門特質 TOP 12</p>
                                 )}
-                                <p className="text-[11px] text-[var(--ink-mute)] pt-1.5">
+                                <p className="text-ui-xs text-[var(--ink-mute)] pt-1.5">
                                     💡 列印時瀏覽器會自動產生分頁。在列印對話框內選「儲存為 PDF」即可下載完整檔案。
                                 </p>
                             </div>
@@ -243,8 +243,8 @@ const SemesterReportModal = ({
                     {students.length === 0 && (
                         <Card className="p-4 text-center" style={{ background: 'var(--coral-soft)' }}>
                             <div className="text-2xl mb-1" aria-hidden="true">📝</div>
-                            <p className="font-bold text-[13px]">沒有學生資料可匯出</p>
-                            <p className="text-[11px] mt-1 text-[var(--ink-soft)]">請先加入學生並撰寫評語</p>
+                            <p className="font-bold text-ui-base">沒有學生資料可匯出</p>
+                            <p className="text-ui-xs mt-1 text-[var(--ink-soft)]">請先加入學生並撰寫評語</p>
                         </Card>
                     )}
                 </div>

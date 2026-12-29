@@ -26,9 +26,9 @@ const Chip = ({
 }) => {
     const bgVar = soft ? `var(--${color}-soft)` : `var(--${color})`;
     const sizes = {
-        sm: 'h-6 px-2 text-[11.5px]',
-        md: 'h-7 px-2.5 text-[12.5px]',
-        lg: 'h-8 px-3 text-[13px]',
+        sm: 'h-7 px-2 text-ui-xs',
+        md: 'h-7 px-2.5 text-ui-sm',
+        lg: 'h-8 px-3 text-ui-base',
     };
     const interactive = !!onClick;
 
@@ -55,10 +55,10 @@ const Chip = ({
                 <button
                     onClick={(e) => { e.stopPropagation(); onClose(); }}
                     aria-label="移除"
-                    className="opacity-60 hover:opacity-100 inline-flex items-center justify-center"
+                    className="-mr-1 w-6 h-6 min-w-0 min-h-0 opacity-60 hover:opacity-100 inline-flex items-center justify-center"
                     type="button"
                 >
-                    <X size={11} strokeWidth={2.3} />
+                    <X size={14} strokeWidth={2.3} />
                 </button>
             ) : null}
         </span>

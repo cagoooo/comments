@@ -66,7 +66,7 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
             }
             footer={
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="text-[12px] text-[var(--ink-soft)]">
+                    <div className="text-ui-sm text-[var(--ink-soft)]">
                         每次重新生成或調整都會自動保存
                     </div>
                     <Btn variant="outline" size="sm" onClick={onClose}>
@@ -83,8 +83,8 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                 ) : history.length === 0 ? (
                     <div className="text-center py-12 text-[var(--ink-soft)]">
                         <div className="text-4xl mb-3" aria-hidden="true">📜</div>
-                        <div className="font-bold text-[14px]">還沒有歷史記錄</div>
-                        <div className="text-[12px] mt-1 text-[var(--ink-mute)]">
+                        <div className="font-bold text-ui-md">還沒有歷史記錄</div>
+                        <div className="text-ui-sm mt-1 text-[var(--ink-mute)]">
                             生成或調整評語後會自動保存歷史版本
                         </div>
                     </div>
@@ -101,21 +101,21 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                                     style={{ background: 'var(--paper-2)' }}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <Clock size={11} strokeWidth={1.8} className="text-[var(--ink-soft)]" />
-                                        <span className="text-[11.5px] font-mono text-[var(--ink-soft)]">
+                                        <Clock size={14} strokeWidth={1.8} className="text-[var(--ink-soft)]" />
+                                        <span className="text-ui-xs font-mono text-[var(--ink-soft)]">
                                             {formatTime(item.createdAt)}
                                         </span>
                                         {index === 0 && (
                                             <Chip color="mint" soft size="sm">最新</Chip>
                                         )}
                                     </div>
-                                    <span className="text-[11px] font-mono text-[var(--ink-soft)]">
+                                    <span className="text-ui-xs font-mono text-[var(--ink-soft)]">
                                         {item.comment?.length || 0} 字
                                     </span>
                                 </div>
 
                                 {/* 評語內容（紙線稿） */}
-                                <div className="bg-lined px-4 py-3 text-[13.5px] leading-[28px] text-[var(--ink)] max-h-[160px] overflow-y-auto">
+                                <div className="bg-lined px-4 py-3 text-ui-base leading-[1.75rem] text-[var(--ink)] max-h-[10rem] overflow-y-auto">
                                     {item.comment}
                                 </div>
 
@@ -124,7 +124,7 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                                     <Btn
                                         size="sm"
                                         color="sky"
-                                        icon={<RotateCcw size={12} strokeWidth={1.8} />}
+                                        icon={<RotateCcw size={15} strokeWidth={1.8} />}
                                         onClick={() => handleRestore(item.comment)}
                                     >
                                         還原
@@ -136,7 +136,7 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                                         aria-label="刪除此版本"
                                         title="刪除此版本"
                                     >
-                                        <Trash2 size={13} strokeWidth={1.8} />
+                                        <Trash2 size={16} strokeWidth={1.8} />
                                     </button>
                                 </div>
                             </li>

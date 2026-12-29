@@ -53,7 +53,7 @@ class ErrorBoundary extends React.Component {
                 <div className="min-h-screen flex items-center justify-center p-4" role="status">
                     <div className="text-center">
                         <div className="text-5xl mb-4" aria-hidden="true">🐝</div>
-                        <p className="text-[18px] font-black">網站剛更新，正在載入最新版本…</p>
+                        <p className="text-[1.125rem] font-black">網站剛更新，正在載入最新版本…</p>
                     </div>
                 </div>
             );
@@ -83,10 +83,10 @@ class ErrorBoundary extends React.Component {
                         {/* 錯誤詳情（開發模式） */}
                         {process.env.NODE_ENV === 'development' && this.state.error && (
                             <div className="mb-6 p-3 bg-[#FF6B6B]/10 border-2 border-[#FF6B6B]/30 rounded-lg text-left">
-                                <p className="text-xs font-bold text-[#FF6B6B] mb-1">
+                                <p className="text-ui-xs font-bold text-[#FF6B6B] mb-1">
                                     錯誤訊息（僅開發模式顯示）
                                 </p>
-                                <pre className="text-xs text-[#2D3436] overflow-auto max-h-32">
+                                <pre className="text-ui-xs text-[#2D3436] overflow-auto max-h-32">
                                     {this.state.error.toString()}
                                 </pre>
                             </div>
@@ -110,7 +110,7 @@ class ErrorBoundary extends React.Component {
                         </div>
 
                         {/* 提示 */}
-                        <p className="mt-6 text-xs text-[#636E72]">
+                        <p className="mt-6 text-ui-xs text-[#636E72]">
                             如果問題持續發生，請聯繫系統管理員
                         </p>
                     </div>

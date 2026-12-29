@@ -61,10 +61,10 @@ const LoadingOverlay = ({ progress, onStop }) => {
                 </div>
 
                 {/* 標題 */}
-                <div className="mb-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
+                <div className="mb-1 text-ui-xs sm:text-ui-xs font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
                     AI Writing in Progress
                 </div>
-                <h2 className="text-[24px] sm:text-[32px] font-black tracking-tight mb-5 sm:mb-6 uw inline-block">
+                <h2 className="text-[1.5rem] sm:text-[2rem] font-black tracking-tight mb-5 sm:mb-6 uw inline-block">
                     評語產生中…
                 </h2>
 
@@ -85,30 +85,30 @@ const LoadingOverlay = ({ progress, onStop }) => {
                             borderRight: percentage > 0 && percentage < 100 ? '2px solid var(--ink)' : 'none',
                         }}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center font-mono font-black text-[12px] sm:text-[13px]">
+                    <div className="absolute inset-0 flex items-center justify-center font-mono font-black text-ui-sm sm:text-ui-base">
                         {percentage}%
                     </div>
                 </div>
 
                 {/* 進度數字 */}
-                <p className="text-[14px] sm:text-[16px] font-bold text-[var(--ink)] mb-4">
+                <p className="text-ui-md sm:text-ui-lg font-bold text-[var(--ink)] mb-4">
                     <span className="font-mono">{progress?.current ?? 0}</span>
                     <span className="text-[var(--ink-mute)] mx-1.5">/</span>
                     <span className="font-mono">{progress?.total ?? 0}</span>
-                    <span className="ml-1.5 text-[var(--ink-soft)] text-[13px]">位同學</span>
+                    <span className="ml-1.5 text-[var(--ink-soft)] text-ui-base">位同學</span>
                 </p>
 
                 {/* 鼓勵語 */}
-                <p className="text-[14px] sm:text-[16px] font-bold" style={{ color: 'var(--coral)' }}>
+                <p className="text-ui-md sm:text-ui-lg font-bold" style={{ color: 'var(--coral)' }}>
                     辛苦了各位老師 ❤️
                 </p>
 
                 {onStop && (
                     <div className="mt-5 flex flex-col items-center gap-2">
-                        <Btn size="lg" onClick={onStop} icon={<Square size={14} strokeWidth={2.4} />}>
+                        <Btn size="lg" onClick={onStop} icon={<Square size={17} strokeWidth={2.4} />}>
                             停止產生
                         </Btn>
-                        <p className="text-[13px] text-[var(--ink-soft)]">已完成的評語會保留，其他學生不會變動</p>
+                        <p className="text-ui-base text-[var(--ink-soft)]">已完成的評語會保留，其他學生不會變動</p>
                     </div>
                 )}
             </Card>

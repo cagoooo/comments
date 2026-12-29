@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Search, X, MessageSquare, Tag, History } from 'lucide-react';
+import { shortcutLabel } from '../utils/shortcut';
 
 // 搜尋歷史 localStorage key
 const SEARCH_HISTORY_KEY = 'student_search_history';
@@ -8,10 +9,10 @@ const MAX_HISTORY_SIZE = 5;
 /**
  * 學生搜尋與篩選列
  *
- * 新設計：紙質 chunky 搜尋框 + ⌘K hint + 兩個 3-態 filter chip + 結果統計徽章。
+ * 新設計：紙質 chunky 搜尋框 + 快捷鍵提示 + 兩個 3-態 filter chip + 結果統計徽章。
  * 保留既有：搜尋歷史 dropdown、hasComment/hasTag null↔true↔false 切換、結果計數。
  *
- * App.jsx 全域 ⌘K shortcut 尚未實作（Batch 11），但這個元件已掛 forwardRef 給未來連結。
+ * App.jsx 的全域快捷鍵（Ctrl+K／⌘K）透過 forwardRef 聚焦這個搜尋框。
  */
 const SearchBar = forwardRef(function SearchBar({
     searchQuery,
@@ -130,7 +131,7 @@ const SearchBar = forwardRef(function SearchBar({
                 {/* 搜尋框 */}
                 <div className="relative flex-1">
                     <div className="b-ink r-btn h-12 px-4 flex items-center gap-2 bg-white sh-sm focus-within:ring-2 focus-within:ring-honey-soft">
-                        <Search size={16} strokeWidth={1.8} className="text-[var(--ink-soft)] shrink-0" />
+                        <Search size={18} strokeWidth={1.8} className="text-[var(--ink-soft)] shrink-0" />
                         <input
                             ref={inputRef}
                             type="text"
@@ -140,7 +141,7 @@ const SearchBar = forwardRef(function SearchBar({
                             onBlur={() => setTimeout(handleSearchConfirm, 200)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSearchConfirm()}
                             placeholder="搜尋姓名、標籤、評語內容…"
-                            className="flex-1 bg-transparent outline-none text-[14px] placeholder:text-[var(--ink-mute)]"
+                            className="flex-1 bg-transparent outline-none text-ui-md placeholder:text-[var(--ink-mute)]"
                             aria-label="搜尋學生"
                         />
                         {searchQuery ? (
@@ -150,11 +151,11 @@ const SearchBar = forwardRef(function SearchBar({
                                 aria-label="清除搜尋"
                                 type="button"
                             >
-                                <X size={16} strokeWidth={1.8} />
+                                <X size={18} strokeWidth={1.8} />
                             </button>
                         ) : (
-                            <kbd className="font-mono text-[10px] text-[var(--ink-soft)] border border-[var(--line-soft)] rounded px-1.5 py-0.5 bg-[var(--paper-2)] shrink-0 hidden sm:inline">
-                                ⌘ K
+                            <kbd className="font-mono text-ui-xs text-[var(--ink-soft)] border border-[var(--line-soft)] rounded px-1.5 py-0.5 bg-[var(--paper-2)] shrink-0 hidden sm:inline">
+                                {shortcutLabel('K')}
                             </kbd>
                         )}
                     </div>
@@ -162,15 +163,15 @@ const SearchBar = forwardRef(function SearchBar({
                     {/* 搜尋歷史 dropdown */}
                     {showHistory && searchHistory.length > 0 && (
                         <div className="absolute top-full left-0 right-0 mt-2 bg-white b-ink sh-card r-card z-20 overflow-hidden">
-                            <div className="px-3 py-2 bg-[var(--paper-2)] border-b border-[var(--line-soft)] flex items-center gap-2 text-[11px] font-bold text-[var(--ink-soft)] uppercase tracking-wider">
-                                <History size={12} strokeWidth={1.8} />
+                            <div className="px-3 py-2 bg-[var(--paper-2)] border-b border-[var(--line-soft)] flex items-center gap-2 text-ui-xs font-bold text-[var(--ink-soft)] uppercase tracking-wider">
+                                <History size={15} strokeWidth={1.8} />
                                 最近搜尋
                             </div>
                             {searchHistory.map((item, idx) => (
                                 <div
                                     key={`${item}-${idx}`}
                                     onClick={() => selectHistory(item)}
-                                    className="px-4 py-2.5 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--honey-soft)] cursor-pointer flex items-center justify-between group transition-colors"
+                                    className="px-4 py-2.5 text-ui-base font-medium text-[var(--ink)] hover:bg-[var(--honey-soft)] cursor-pointer flex items-center justify-between group transition-colors"
                                 >
                                     <span className="truncate">{item}</span>
                                     <button
@@ -179,7 +180,7 @@ const SearchBar = forwardRef(function SearchBar({
                                         aria-label="移除此筆歷史"
                                         type="button"
                                     >
-                                        <X size={13} strokeWidth={1.8} />
+                                        <X size={16} strokeWidth={1.8} />
                                     </button>
                                 </div>
                             ))}
@@ -192,21 +193,21 @@ const SearchBar = forwardRef(function SearchBar({
                     <button
                         onClick={() => toggleFilter('hasComment')}
                         style={filterChipStyle(filters.hasComment)}
-                        className="b-ink sh-sm r-btn h-12 px-3 inline-flex items-center gap-1.5 font-bold text-[12.5px] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="b-ink sh-sm r-btn h-12 px-3 inline-flex items-center gap-1.5 font-bold text-ui-sm btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         aria-label={`評語篩選：${filterLabels.hasComment[String(filters.hasComment)] || '評語'}`}
                         aria-pressed={filters.hasComment !== null}
                     >
-                        <MessageSquare size={13} strokeWidth={1.8} />
+                        <MessageSquare size={16} strokeWidth={1.8} />
                         <span>{filterLabels.hasComment[String(filters.hasComment)] || '評語'}</span>
                     </button>
                     <button
                         onClick={() => toggleFilter('hasTag')}
                         style={filterChipStyle(filters.hasTag)}
-                        className="b-ink sh-sm r-btn h-12 px-3 inline-flex items-center gap-1.5 font-bold text-[12.5px] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="b-ink sh-sm r-btn h-12 px-3 inline-flex items-center gap-1.5 font-bold text-ui-sm btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         aria-label={`標籤篩選：${filterLabels.hasTag[String(filters.hasTag)] || '標籤'}`}
                         aria-pressed={filters.hasTag !== null}
                     >
-                        <Tag size={13} strokeWidth={1.8} />
+                        <Tag size={16} strokeWidth={1.8} />
                         <span>{filterLabels.hasTag[String(filters.hasTag)] || '標籤'}</span>
                     </button>
                 </div>
@@ -215,7 +216,7 @@ const SearchBar = forwardRef(function SearchBar({
             {/* ── 結果統計徽章（僅在有篩選時顯示） ───────────────────── */}
             {isFiltered && (
                 <div className="flex justify-end">
-                    <span className="font-mono text-[11px] font-bold text-[var(--ink-soft)] bg-[var(--paper-2)] px-3 py-1.5 r-btn border border-[var(--line-soft)]">
+                    <span className="font-mono text-ui-xs font-bold text-[var(--ink-soft)] bg-[var(--paper-2)] px-3 py-1.5 r-btn border border-[var(--line-soft)]">
                         顯示 <span className="text-[var(--ink)]">{filteredCount}</span> / {totalCount} 位
                     </span>
                 </div>

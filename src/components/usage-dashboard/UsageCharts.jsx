@@ -32,10 +32,10 @@ const PaperTooltip = ({ active, payload, label, isDate = false }) => {
     if (!active || !payload || !payload.length) return null;
     return (
         <div
-            className="b-ink r-btn sh-btn px-3 py-2 text-[11px]"
+            className="b-ink r-btn sh-btn px-3 py-2 text-ui-xs"
             style={{ background: 'var(--paper)', fontFamily: 'var(--font-sans)' }}
         >
-            <div className="font-black text-[12px] text-[var(--ink)] mb-0.5">
+            <div className="font-black text-ui-sm text-[var(--ink)] mb-0.5">
                 {isDate ? shortDate(label) : label}
             </div>
             {payload.map((p, i) => (
@@ -69,13 +69,13 @@ const LineDaily = ({ data }) => {
                     <XAxis
                         dataKey="date"
                         tickFormatter={shortDate}
-                        tick={{ fontSize: 10, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
+                        tick={{ fontSize: 13, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
                         stroke={ink}
                         strokeWidth={1.5}
                         interval={Math.max(0, Math.floor(data.length / 8))}
                     />
                     <YAxis
-                        tick={{ fontSize: 10, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
+                        tick={{ fontSize: 13, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
                         stroke={ink}
                         strokeWidth={1.5}
                         allowDecimals={false}
@@ -112,7 +112,7 @@ const PieSuccess = ({ success, failed }) => {
 
     if (data.length === 0) {
         return (
-            <div className="h-40 flex items-center justify-center text-[11px] text-[var(--ink-soft)]">
+            <div className="h-40 flex items-center justify-center text-ui-xs text-[var(--ink-soft)]">
                 無資料
             </div>
         );
@@ -145,7 +145,7 @@ const PieSuccess = ({ success, failed }) => {
             </ResponsiveContainer>
 
             {/* 圖例（手做，避免 recharts 預設不好客製） */}
-            <div className="flex justify-center gap-3 mt-1 text-[10.5px] font-mono">
+            <div className="flex justify-center gap-3 mt-1 text-ui-xs font-mono">
                 {data.map(d => (
                     <div key={d.name} className="flex items-center gap-1">
                         <span
@@ -190,7 +190,7 @@ const BarTeachers = ({ teachers }) => {
                     <CartesianGrid strokeDasharray="2 4" stroke={lineSoft} horizontal={false} />
                     <XAxis
                         type="number"
-                        tick={{ fontSize: 10, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
+                        tick={{ fontSize: 13, fill: inkSoft, fontFamily: 'JetBrains Mono, monospace' }}
                         stroke={ink}
                         strokeWidth={1.5}
                         allowDecimals={false}
@@ -198,7 +198,7 @@ const BarTeachers = ({ teachers }) => {
                     <YAxis
                         dataKey="name"
                         type="category"
-                        tick={{ fontSize: 11, fill: ink, fontWeight: 700 }}
+                        tick={{ fontSize: 13, fill: ink, fontWeight: 700 }}
                         stroke={ink}
                         strokeWidth={1.5}
                         width={70}
@@ -208,10 +208,10 @@ const BarTeachers = ({ teachers }) => {
                             if (!active || !payload?.length) return null;
                             const p = payload[0].payload;
                             return (
-                                <div className="b-ink r-btn sh-btn px-3 py-2 text-[11px]" style={{ background: 'var(--paper)' }}>
+                                <div className="b-ink r-btn sh-btn px-3 py-2 text-ui-xs" style={{ background: 'var(--paper)' }}>
                                     <div className="font-black text-[var(--ink)]">{p.fullName}</div>
                                     {p.role === 'admin' && (
-                                        <div className="text-[10px] text-[var(--coral)] font-bold uppercase">Admin</div>
+                                        <div className="text-ui-xs text-[var(--coral)] font-bold uppercase">Admin</div>
                                     )}
                                     <div className="font-mono mt-1">
                                         <span className="text-[var(--ink-soft)]">本月呼叫</span>
@@ -227,7 +227,7 @@ const BarTeachers = ({ teachers }) => {
                             dataKey="calls"
                             position="right"
                             fill={ink}
-                            style={{ fontSize: 10, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}
+                            style={{ fontSize: 13, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}
                         />
                     </Bar>
                 </BarChart>

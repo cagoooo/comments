@@ -163,7 +163,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                         />
                     ) : (
                         <div
-                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-[var(--ink)] sh-card flex items-center justify-center text-[24px] sm:text-[30px] font-black"
+                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-[var(--ink)] sh-card flex items-center justify-center text-[1.5rem] sm:text-[1.875rem] font-black"
                             style={{ background: 'var(--honey)' }}
                         >
                             {(user?.displayName || '?').charAt(0).toUpperCase()}
@@ -172,13 +172,13 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                 </div>
 
                 <div className="text-center mb-5">
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-[var(--ink-soft)]">
+                    <div className="text-ui-xs sm:text-ui-xs font-mono uppercase tracking-[0.25em] text-[var(--ink-soft)]">
                         Welcome
                     </div>
-                    <h2 className="text-[20px] sm:text-[24px] font-black tracking-tight mt-1 uw inline-block">
+                    <h2 className="text-[1.25rem] sm:text-[1.5rem] font-black tracking-tight mt-1 uw inline-block">
                         嗨，{user?.displayName || '使用者'}！
                     </h2>
-                    <p className="text-[12px] text-[var(--ink-soft)] mt-2 font-mono break-all">
+                    <p className="text-ui-sm text-[var(--ink-soft)] mt-2 font-mono break-all">
                         {user?.email}
                     </p>
                 </div>
@@ -188,8 +188,8 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                     className="b-dash r-btn p-3.5 flex items-start gap-3 mb-4"
                     style={{ background: 'var(--sky-soft)' }}
                 >
-                    <div className="text-[16px] leading-none mt-0.5" aria-hidden="true">📝</div>
-                    <div className="text-[12.5px] leading-[1.7] text-[var(--ink)]">
+                    <div className="text-ui-lg leading-none mt-0.5" aria-hidden="true">📝</div>
+                    <div className="text-ui-sm leading-[1.7] text-[var(--ink)]">
                         只要 <span className="font-bold">10 秒</span>！填寫<span className="font-bold">學校 & 一個班級</span>即可
                         <span className="font-bold">立即開通</span>（無需等待審核），進入後隨時都能增刪修改。
                     </div>
@@ -197,8 +197,8 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
 
                 {/* 學校選擇 */}
                 <div className="b-ink r-card p-3.5 bg-white mb-3">
-                    <h4 className="font-black text-[13px] mb-3 flex items-center gap-2">
-                        <Building2 size={15} strokeWidth={1.8} />
+                    <h4 className="font-black text-ui-base mb-3 flex items-center gap-2">
+                        <Building2 size={18} strokeWidth={1.8} />
                         您的學校
                     </h4>
 
@@ -208,9 +208,9 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                             type="button"
                             onClick={() => setSchoolMode('custom')}
                             style={{
-                                background: schoolMode === 'custom' ? 'var(--lav)' : 'white',
+                                background: schoolMode === 'custom' ? 'var(--lav)' : 'var(--card)',
                             }}
-                            className="flex-1 b-ink r-btn px-3 h-9 font-bold text-[12.5px] btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 b-ink r-btn px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             aria-pressed={schoolMode === 'custom'}
                         >
                             ✏️ 輸入學校
@@ -220,9 +220,9 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                 type="button"
                                 onClick={() => setSchoolMode('select')}
                                 style={{
-                                    background: schoolMode === 'select' ? 'var(--lav)' : 'white',
+                                    background: schoolMode === 'select' ? 'var(--lav)' : 'var(--card)',
                                 }}
-                                className="flex-1 b-ink r-btn px-3 h-9 font-bold text-[12.5px] btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="flex-1 b-ink r-btn px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-pressed={schoolMode === 'select'}
                             >
                                 📋 選擇現有
@@ -236,7 +236,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                 <select
                                     value={customCity}
                                     onChange={(e) => setCustomCity(e.target.value)}
-                                    className="px-3 h-10 b-ink r-btn font-medium text-[13px] bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="px-3 h-10 b-ink r-btn font-medium text-ui-base bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                                     aria-label="縣市"
                                 >
                                     {CITIES.map(city => (
@@ -248,13 +248,13 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                     value={customSchoolName}
                                     onChange={(e) => setCustomSchoolName(e.target.value)}
                                     placeholder="輸入學校名稱（例：石門國小）"
-                                    className="flex-1 px-3 h-10 b-ink r-btn text-[13px] font-medium outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="flex-1 px-3 h-10 b-ink r-btn text-ui-base font-medium outline-none focus:ring-2 focus:ring-honey-soft"
                                     aria-label="學校名稱"
                                 />
                             </div>
                             {customSchoolName.trim() && (
-                                <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--mint)' }}>
-                                    <Check size={14} strokeWidth={2} />
+                                <div className="flex items-center gap-2 text-ui-sm" style={{ color: 'var(--mint)' }}>
+                                    <Check size={17} strokeWidth={2} />
                                     <span>將申請：{customCity} {customSchoolName.trim()}</span>
                                 </div>
                             )}
@@ -267,11 +267,11 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                     type="button"
                                     onClick={() => setSelectedSchool(selectedSchool === school.id ? null : school.id)}
                                     style={{
-                                        background: selectedSchool === school.id ? 'var(--lav)' : 'white',
+                                        background: selectedSchool === school.id ? 'var(--lav)' : 'var(--card)',
                                     }}
-                                    className="px-2.5 h-8 b-ink r-btn text-[12.5px] font-bold inline-flex items-center gap-1 btn-press"
+                                    className="px-2.5 h-8 b-ink r-btn text-ui-sm font-bold inline-flex items-center gap-1 btn-press"
                                 >
-                                    {selectedSchool === school.id && <Check size={11} strokeWidth={2.2} />}
+                                    {selectedSchool === school.id && <Check size={14} strokeWidth={2.2} />}
                                     🏫 {school.name}
                                     {school.city && (
                                         <span className="text-[var(--ink-soft)] ml-0.5">({school.city})</span>
@@ -284,8 +284,8 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
 
                 {/* 班級輸入 */}
                 <div className="b-ink r-card p-3.5 bg-white mb-3">
-                    <h4 className="font-black text-[13px] mb-3 flex items-center gap-2">
-                        <School size={15} strokeWidth={1.8} />
+                    <h4 className="font-black text-ui-base mb-3 flex items-center gap-2">
+                        <School size={18} strokeWidth={1.8} />
                         您的班級
                     </h4>
 
@@ -316,13 +316,13 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                 }
                             }}
                             placeholder="輸入班級名稱（例：六年七班）"
-                            className="flex-1 px-3 h-10 b-ink r-btn text-[13px] font-medium outline-none focus:ring-2 focus:ring-honey-soft"
+                            className="flex-1 px-3 h-10 b-ink r-btn text-ui-base font-medium outline-none focus:ring-2 focus:ring-honey-soft"
                             aria-label="新班級名稱"
                         />
                         <Btn
                             color="mint"
                             size="md"
-                            icon={<Plus size={15} strokeWidth={1.8} />}
+                            icon={<Plus size={18} strokeWidth={1.8} />}
                             onClick={handleAddClass}
                             disabled={!newClassName.trim()}
                             ariaLabel="新增班級"
@@ -332,7 +332,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                     </div>
 
                     <div className="mt-2.5 pt-2.5 border-t border-[var(--ink)]/10">
-                        <div className="text-[11px] font-bold text-[var(--ink-soft)] mb-1.5">
+                        <div className="text-ui-xs font-bold text-[var(--ink-soft)] mb-1.5">
                             想先試用？點一下快速帶入（之後都能改）：
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -344,10 +344,10 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                         type="button"
                                         onClick={() => handleToggleQuickClass(name)}
                                         style={{ background: active ? 'var(--mint)' : 'var(--paper-2)' }}
-                                        className="px-2.5 h-7 b-ink r-btn text-[11.5px] font-bold inline-flex items-center gap-1 btn-press"
+                                        className="px-2.5 h-7 b-ink r-btn text-ui-xs font-bold inline-flex items-center gap-1 btn-press"
                                         aria-pressed={active}
                                     >
-                                        {active ? <Check size={11} strokeWidth={2.4} /> : <Plus size={11} strokeWidth={2.2} />}
+                                        {active ? <Check size={14} strokeWidth={2.4} /> : <Plus size={14} strokeWidth={2.2} />}
                                         {name}
                                     </button>
                                 );
@@ -359,7 +359,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                 {/* 驗證錯誤 */}
                 {validationError && (
                     <div
-                        className="b-ink r-btn p-3 mb-3 text-[13px] font-bold text-center"
+                        className="b-ink r-btn p-3 mb-3 text-ui-base font-bold text-center"
                         style={{ background: 'var(--coral-soft)', color: 'var(--coral)' }}
                         role="alert"
                     >
@@ -377,7 +377,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                         onClick={handleSubmit}
                         disabled={isSubmitting}
                         className="flex-1"
-                        icon={<Send size={15} strokeWidth={1.8} />}
+                        icon={<Send size={18} strokeWidth={1.8} />}
                     >
                         {isSubmitting ? '註冊中…' : '完成註冊'}
                     </Btn>

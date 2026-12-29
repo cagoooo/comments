@@ -42,6 +42,14 @@ export default {
                     soft: 'var(--peach-soft)',
                 },
             },
+            // 介面文字五級（rem，跟著 index.css 的根字級在大螢幕放大），不要再寫死 px 小字
+            fontSize: {
+                'ui-xs': '0.875rem',
+                'ui-sm': '0.9rem',
+                'ui-base': '0.95rem',
+                'ui-md': '1rem',
+                'ui-lg': '1.0625rem',
+            },
             borderRadius: {
                 card: 'var(--r-card)', // 16px
                 btn: 'var(--r-btn)',   // 10px

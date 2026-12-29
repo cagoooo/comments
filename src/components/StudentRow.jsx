@@ -1,10 +1,12 @@
 import React from 'react';
 import {
-    Sparkles, Trash2, Heart, Clock, Loader2, X, Check, AlertCircle, BookOpen,
+    Sparkles, Trash2, Heart, Clock, Loader2, Check, AlertCircle, BookOpen, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { Chip } from './atoms';
 import HighlightText from './HighlightText';
 import CommentAdjuster from './CommentAdjuster';
+import CopyButton from './CopyButton';
+import AutoTextarea from './AutoTextarea';
 
 /**
  * 學生卡列（單一響應式元件）
@@ -13,7 +15,7 @@ import CommentAdjuster from './CommentAdjuster';
  * - 桌面（≥ md）：4 欄 grid [44px checkbox][1fr 學生資訊][2fr 評語][130px 操作]
  * - 行動（< md）：grid-cols-1，內部 stack — header row（checkbox + 姓名 + 生成 + 刪除）→ 標籤 → 評語 → adjuster
  *
- * 全部 props 保留並對應既有用法。
+ * 已完成的學生可以收合成一行（isCollapsed），仍可勾選、複製，點一下展開。
  */
 
 // ── status 推導 ─────────────────────────────────────
@@ -25,6 +27,9 @@ function deriveStatus(student, isGenerating) {
     if (c.includes('撰寫中')) return 'generating';
     return 'done';
 }
+
+/** 已經有寫好的評語，可以收合 */
+export const isStudentDone = (student) => deriveStatus(student, false) === 'done';
 
 const STATUS_META = {
     done: { label: '已完成', color: 'mint', Icon: Check },
@@ -39,7 +44,7 @@ const StatusBadge = ({ status }) => {
     const { Icon } = m;
     return (
         <Chip color={m.color} soft size="sm">
-            <Icon size={11} strokeWidth={2.2} className={status === 'generating' ? 'animate-spin' : ''} />
+            <Icon size={14} strokeWidth={2.2} className={status === 'generating' ? 'animate-spin' : ''} />
             {m.label}
         </Chip>
     );
@@ -73,6 +78,8 @@ const StudentRow = ({
     searchQuery = '',
     onAdjustComment,
     adjustingStudentId,
+    isCollapsed = false,
+    onToggleCollapse,
 }) => {
     const isThisGenerating = isGeneratingSingle === student.id;
     const isThisAdjusting = adjustingStudentId === student.id;
@@ -85,12 +92,56 @@ const StudentRow = ({
         if (!isGenerating && !isThisGenerating) onFocus(student.id);
     };
 
+    const checkbox = (
+        <input
+            type="checkbox"
+            checked={isSelected}
+            disabled={isGenerating || isThisGenerating}
+            onChange={(e) => { e.stopPropagation(); onToggleSelection(student.id); }}
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0"
+            aria-label={`選取學生 ${student.name}`}
+        />
+    );
+    const seatNumber = String(student.number).padStart(2, '0');
+
+    if (isCollapsed) {
+        return (
+            <div
+                onClick={() => onToggleCollapse(student.id)}
+                className={`r-card b-ink sh-sm cursor-pointer flex items-center gap-2.5 sm:gap-4 px-3 sm:px-4 py-2 ${isSelected ? 'bg-[var(--paper-2)]' : 'bg-white'}`}
+            >
+                {checkbox}
+                <span className="font-mono text-ui-md font-black shrink-0">{seatNumber}</span>
+                <div className="flex-1 min-w-0 sm:flex sm:items-baseline sm:gap-4">
+                    <div className="font-black text-ui-lg truncate sm:shrink-0 sm:w-28">
+                        <HighlightText text={student.name} highlight={searchQuery} />
+                    </div>
+                    <div className="text-ui-base text-[var(--ink-soft)] truncate min-w-0">
+                        <HighlightText text={student.comment} highlight={searchQuery} />
+                    </div>
+                </div>
+                <CopyButton text={student.comment} className="shrink-0 px-2 sm:px-2.5" />
+                <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onToggleCollapse(student.id); }}
+                    className="shrink-0 h-8 px-1 inline-flex items-center justify-center gap-1 text-ui-sm font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                    aria-expanded="false"
+                    aria-label={`展開 ${student.name}`}
+                >
+                    <ChevronDown size={18} strokeWidth={2} />
+                    <span className="hidden sm:inline">展開</span>
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div
             onClick={handleRowClick}
             className={[
                 'r-card b-ink transition-all duration-150 overflow-hidden cursor-pointer',
-                'grid grid-cols-1 md:grid-cols-[44px_minmax(200px,1fr)_minmax(0,2fr)_130px]',
+                'grid grid-cols-[minmax(0,1fr)] md:grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,2fr)_8.125rem]',
                 isFocused ? 'sh-card -translate-x-[1px] -translate-y-[1px]' : 'sh-sm',
                 isThisGenerating ? 'ring-2 ring-offset-2 ring-[var(--honey)]' : '',
             ].filter(Boolean).join(' ')}
@@ -99,19 +150,12 @@ const StudentRow = ({
                     ? 'var(--honey-soft)'
                     : isSelected
                         ? 'var(--paper-2)'
-                        : 'white',
+                        : 'var(--card)',
             }}
         >
             {/* ── 第 1 欄：checkbox ───────────────────── */}
             <div className="hidden md:flex p-4 items-start justify-center border-r border-[var(--line-soft)]">
-                <input
-                    type="checkbox"
-                    checked={isSelected}
-                    disabled={isGenerating || isThisGenerating}
-                    onChange={(e) => { e.stopPropagation(); onToggleSelection(student.id); }}
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`選取學生 ${student.name}`}
-                />
+                {checkbox}
             </div>
 
             {/* ── 第 2 欄：學生資訊（號碼 + 姓名 + status + 標籤 + 手動補充） ───────────────────── */}
@@ -124,45 +168,50 @@ const StudentRow = ({
                         style={{ background: isFocused ? 'var(--honey)' : 'var(--honey-soft)' }}
                         aria-hidden="true"
                     >
-                        <div className="text-[8px] font-mono leading-none text-[var(--ink-soft)]">NO.</div>
-                        <div className={`${String(student.number).length > 3 ? 'text-[10px]' : 'text-[15px]'} font-mono leading-none mt-0.5`}>
-                            {String(student.number).padStart(2, '0')}
+                        <div className="text-ui-xs font-mono leading-none text-[var(--ink-soft)]">NO.</div>
+                        <div className={`${seatNumber.length > 3 ? 'text-ui-xs' : 'text-ui-lg'} font-mono leading-none mt-0.5`}>
+                            {seatNumber}
                         </div>
                     </div>
-                    <input
-                        type="checkbox"
-                        checked={isSelected}
-                        disabled={isGenerating || isThisGenerating}
-                        onChange={(e) => { e.stopPropagation(); onToggleSelection(student.id); }}
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`選取學生 ${student.name}`}
-                    />
-                    <span className="font-black text-[16px] truncate flex-1">
+                    {checkbox}
+                    <span className="font-black text-ui-lg truncate flex-1">
                         <HighlightText text={student.name} highlight={searchQuery} />
                     </span>
+                    <StatusBadge status={status} />
+                    {status === 'done' && (
+                        <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); onToggleCollapse(student.id); }}
+                            className="shrink-0 w-9 h-9 min-w-0 min-h-0 inline-flex items-center justify-center text-[var(--ink-soft)]"
+                            aria-expanded="true"
+                            aria-label={`收合 ${student.name}`}
+                        >
+                            <ChevronUp size={18} strokeWidth={2} />
+                        </button>
+                    )}
                 </div>
 
                 {/* desktop 用：No. + 大姓名 */}
                 <div className="hidden md:block">
                     <div className="flex items-baseline gap-1.5">
-                        <span className="font-mono text-[11px] text-[var(--ink-mute)] uppercase tracking-widest">No.</span>
-                        <span className="font-mono text-[20px] font-black tracking-tight leading-none">
-                            {String(student.number).padStart(2, '0')}
+                        <span className="font-mono text-ui-xs text-[var(--ink-mute)] uppercase tracking-widest">No.</span>
+                        <span className="font-mono text-[1.25rem] font-black tracking-tight leading-none">
+                            {seatNumber}
                         </span>
                     </div>
-                    <div className="text-[20px] font-black tracking-tight mt-2 leading-tight">
+                    <div className="text-[1.25rem] font-black tracking-tight mt-2 leading-tight">
                         <HighlightText text={student.name} highlight={searchQuery} />
                     </div>
                 </div>
 
-                {/* status */}
-                <div>
+                {/* status（手機放在姓名旁邊） */}
+                <div className="hidden md:block">
                     <StatusBadge status={status} />
                 </div>
 
                 {/* 標籤區 */}
                 <div>
-                    <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)] mb-1.5">
+                    <div className="text-ui-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)] mb-1.5">
                         特質標籤
                     </div>
 
@@ -172,7 +221,7 @@ const StudentRow = ({
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onFocus(student.id);
-                                onOpenSidebar?.();
+                                onOpenSidebar?.(student.id);
                             }}
                             className="flex flex-wrap gap-1.5 cursor-pointer mb-2"
                             role="button"
@@ -201,17 +250,15 @@ const StudentRow = ({
                         onClick={(e) => {
                             e.stopPropagation();
                             onFocus(student.id);
-                            onOpenSidebar?.();
+                            onOpenSidebar?.(student.id);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-3 text-[13px] sm:text-[14px] font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="w-full inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-3 text-ui-base sm:text-ui-md font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         style={{ background: 'var(--honey)' }}
                         title={`為 ${student.name} 開啟成語庫`}
                         aria-label={`為 ${student.name} 開啟成語庫挑選特質標籤`}
                     >
                         <BookOpen size={18} strokeWidth={2.2} />
-                        <span className="truncate">
-                            {student.selectedTags?.length > 0 ? '開啟成語庫 · 加更多標籤' : '開啟成語庫挑選標籤'}
-                        </span>
+                        開啟成語庫
                     </button>
                 </div>
 
@@ -223,7 +270,7 @@ const StudentRow = ({
                     onClick={(e) => e.stopPropagation()}
                     placeholder="✏️ 手動輸入補充…"
                     disabled={isGenerating || isThisGenerating}
-                    className="w-full px-2.5 h-9 text-[12.5px] font-medium b-soft r-btn bg-white outline-none disabled:opacity-50 focus:border-[var(--ink)] focus:ring-2 focus:ring-honey-soft text-[var(--ink)] placeholder:text-[var(--ink-mute)]"
+                    className="w-full px-2.5 h-9 text-ui-sm font-medium b-soft r-btn bg-white outline-none disabled:opacity-50 focus:border-[var(--ink)] focus:ring-2 focus:ring-honey-soft text-[var(--ink)] placeholder:text-[var(--ink-mute)]"
                     aria-label="手動補充特質"
                 />
             </div>
@@ -231,7 +278,7 @@ const StudentRow = ({
             {/* ── 第 3 欄：評語 ───────────────────── */}
             <div className="p-4 min-w-0">
                 <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
+                    <div className="flex items-center gap-2 text-ui-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
                         🐝 AI 評語
                     </div>
                     <div className="flex items-center gap-2">
@@ -239,24 +286,24 @@ const StudentRow = ({
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onOpenHistory(student); }}
-                                className="text-[11px] font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1"
+                                className="text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1"
                                 title="查看評語歷史"
                             >
-                                <Clock size={11} strokeWidth={1.8} /> 歷史
+                                <Clock size={14} strokeWidth={1.8} /> 歷史
                             </button>
                         )}
                         {onSaveTemplate && canSaveTemplate && (
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onSaveTemplate(student); }}
-                                className="text-[11px] font-bold text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1"
+                                className="text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1"
                                 title="收藏為範本"
                             >
-                                <Heart size={11} strokeWidth={1.8} /> 收藏
+                                <Heart size={14} strokeWidth={1.8} /> 收藏
                             </button>
                         )}
                         {!isEmpty && (
-                            <span className={`font-mono text-[11px] ${getWordCountColor(student.comment.length)}`}>
+                            <span className={`font-mono text-ui-xs ${getWordCountColor(student.comment.length)}`}>
                                 {student.comment.length} <span className="text-[var(--ink-mute)]">字</span>
                             </span>
                         )}
@@ -265,10 +312,10 @@ const StudentRow = ({
 
                 {isEmpty ? (
                     <div
-                        className="b-dash r-btn p-4 min-h-[120px] flex flex-col items-center justify-center text-center gap-2"
-                        style={{ background: 'rgba(245, 236, 212, 0.4)' }}
+                        className="b-dash r-btn p-4 min-h-[7.5rem] flex flex-col items-center justify-center text-center gap-2"
+                        style={{ background: 'var(--well)' }}
                     >
-                        <div className="text-[13px] text-[var(--ink-soft)] font-bold">
+                        <div className="text-ui-base text-[var(--ink-soft)] font-bold">
                             尚未產生評語
                         </div>
                         <button
@@ -276,25 +323,25 @@ const StudentRow = ({
                             onClick={(e) => { e.stopPropagation(); onGenerateSingle(student.id); }}
                             disabled={isGenerating || isThisGenerating}
                             style={{ background: 'var(--honey)' }}
-                            className="b-ink sh-sm r-btn px-3 h-8 text-[12px] font-bold inline-flex items-center gap-1.5 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="b-ink sh-sm r-btn px-3 h-8 text-ui-sm font-bold inline-flex items-center gap-1.5 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         >
                             {isThisGenerating ? (
-                                <Loader2 size={12} strokeWidth={1.8} className="animate-spin" />
+                                <Loader2 size={15} strokeWidth={1.8} className="animate-spin" />
                             ) : (
-                                <Sparkles size={12} strokeWidth={1.8} />
+                                <Sparkles size={15} strokeWidth={1.8} />
                             )}
                             立即生成
                         </button>
                     </div>
                 ) : (
-                    <textarea
+                    <AutoTextarea
                         value={student.comment}
                         onChange={(e) => onUpdateStudent(student.id, 'comment', e.target.value)}
                         onClick={(e) => e.stopPropagation()}
                         disabled={isThisGenerating}
                         className={[
-                            'bg-lined r-btn b-soft p-3.5 leading-[28px] text-[14px] tracking-[0.01em]',
-                            'w-full min-h-[120px] md:min-h-[140px] resize-y outline-none',
+                            'bg-lined r-btn b-soft p-3.5 leading-[1.75rem] text-ui-md tracking-[0.01em]',
+                            'block w-full min-h-[7.5rem] md:min-h-[8.75rem] outline-none',
                             'text-[var(--ink)] focus:border-[var(--ink)] focus:ring-2 focus:ring-honey-soft',
                             isThisGenerating ? 'opacity-70 animate-pulse' : '',
                             isError ? 'text-[var(--coral)]' : '',
@@ -318,7 +365,7 @@ const StudentRow = ({
 
             {/* ── 第 4 欄：操作 ───────────────────── */}
             <div
-                className="p-3 md:p-4 flex flex-row md:flex-col items-stretch gap-2 md:w-[130px] md:bg-[var(--paper-2)]/40 md:border-l md:border-[var(--line-soft)]"
+                className="p-3 md:p-4 flex flex-row md:flex-col items-stretch gap-2 md:w-[8.125rem] md:bg-[var(--paper-2)]/40 md:border-l md:border-[var(--line-soft)]"
             >
                 {/* 主動作：生成 / 重生 */}
                 <button
@@ -326,15 +373,15 @@ const StudentRow = ({
                     onClick={(e) => { e.stopPropagation(); onGenerateSingle(student.id); }}
                     disabled={isGenerating || isThisGenerating}
                     style={{ background: isEmpty ? 'var(--honey)' : 'var(--mint)' }}
-                    className="flex-1 md:flex-none b-ink sh-btn r-btn md:h-[70px] py-2 md:py-0 flex flex-row md:flex-col items-center justify-center gap-1 font-black btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                    className="flex-1 md:flex-none b-ink sh-btn r-btn md:h-[4.375rem] py-2 md:py-0 flex flex-row md:flex-col items-center justify-center gap-1 font-black btn-press disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                     aria-label={isEmpty ? `為 ${student.name} 生成評語` : `重新生成 ${student.name} 的評語`}
                 >
                     {isThisGenerating ? (
-                        <Loader2 size={16} strokeWidth={1.8} className="animate-spin" />
+                        <Loader2 size={18} strokeWidth={1.8} className="animate-spin" />
                     ) : (
                         <Sparkles size={isEmpty ? 18 : 16} strokeWidth={1.8} />
                     )}
-                    <span className="text-[12px]">
+                    <span className="text-ui-sm">
                         {isThisGenerating ? '生成中' : (isEmpty ? '生成' : '重生')}
                     </span>
                 </button>
@@ -348,15 +395,28 @@ const StudentRow = ({
                     title="刪除學生"
                     aria-label={`刪除學生 ${student.name}`}
                 >
-                    <Trash2 size={15} strokeWidth={1.8} />
-                    <span className="md:hidden text-[12px] font-bold">刪除</span>
+                    <Trash2 size={18} strokeWidth={1.8} />
+                    <span className="text-ui-sm font-bold">刪除</span>
                 </button>
+
+                {status === 'done' && (
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onToggleCollapse(student.id); }}
+                        className="hidden md:inline-flex h-7 r-btn text-ui-sm font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        aria-expanded="true"
+                        aria-label={`收合 ${student.name}`}
+                    >
+                        <ChevronUp size={18} strokeWidth={1.8} /> 收合
+                    </button>
+                )}
             </div>
         </div>
     );
 };
 
-// memo: 只在相關 props 變化時才 re-render（既有設計，避免 30+ 列表全體重繪）
+// memo: 只在相關 props 變化時才 re-render（避免 30+ 列表全體重繪）
+// 事件函式不比對，所以 StudentTable 必須傳固定不變、內部永遠呼叫最新版本的函式
 const areEqual = (prev, next) => {
     if (prev.student.id !== next.student.id) return false;
     if (prev.student.name !== next.student.name) return false;
@@ -371,6 +431,7 @@ const areEqual = (prev, next) => {
     if (prev.isGeneratingSingle !== next.isGeneratingSingle) return false;
     if (prev.adjustingStudentId !== next.adjustingStudentId) return false;
     if (prev.searchQuery !== next.searchQuery) return false;
+    if (prev.isCollapsed !== next.isCollapsed) return false;
     return true;
 };
 

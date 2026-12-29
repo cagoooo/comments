@@ -12,7 +12,7 @@ import { Btn } from './atoms';
 const StepCard = ({ number, color, strong, children }) => (
     <li className={`${strong ? 'b-ink sh-sm' : 'b-soft'} r-card p-4 bg-white flex items-start gap-3`}>
         <span
-            className="w-8 h-8 b-ink r-btn flex items-center justify-center shrink-0 font-black text-[15px]"
+            className="w-8 h-8 b-ink r-btn flex items-center justify-center shrink-0 font-black text-ui-lg"
             style={{ background: `var(--${color})` }}
             aria-hidden="true"
         >
@@ -29,10 +29,10 @@ const LinkBtn = ({ href, color = 'sky-soft', onClick, children }) => (
         onClick={onClick}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 b-ink r-btn text-[14px] font-bold btn-press text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+        className="inline-flex items-center gap-1.5 min-h-[2.5rem] px-3.5 py-1.5 b-ink r-btn text-ui-md font-bold btn-press text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
         style={{ background: `var(--${color})` }}
     >
-        <ExternalLink size={15} strokeWidth={2} className="shrink-0" />
+        <ExternalLink size={18} strokeWidth={2} className="shrink-0" />
         {children}
     </a>
 );
@@ -297,7 +297,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
             title="API Key 設定"
             subtitle={
                 <span className="inline-flex items-center gap-1.5">
-                    <Cloud size={12} strokeWidth={1.8} />
+                    <Cloud size={15} strokeWidth={1.8} />
                     安全儲存於您的個人帳號，不會與他人共用
                 </span>
             }
@@ -335,8 +335,8 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                     <Gift size={18} strokeWidth={1.8} />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="font-black text-[16px]">🎉 管理員已授權共享 API Key</p>
-                                    <p className="text-[14px] text-[var(--ink-soft)] mt-0.5">
+                                    <p className="font-black text-ui-lg">🎉 管理員已授權共享 API Key</p>
+                                    <p className="text-ui-md text-[var(--ink-soft)] mt-0.5">
                                         您無需自行申請，系統已自動設定可直接使用
                                     </p>
                                 </div>
@@ -346,18 +346,18 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 className="b-ink r-card sh-sm p-4 space-y-2"
                                 style={{ background: savedKey ? 'var(--mint-soft)' : 'var(--coral-soft)' }}
                             >
-                                <div className="flex items-center gap-2 text-[15px] font-bold flex-wrap">
+                                <div className="flex items-center gap-2 text-ui-lg font-bold flex-wrap">
                                     {savedKey ? (
                                         <>
-                                            <CheckCircle size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                                            <CheckCircle size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
                                             <span>已設定</span>
-                                            <span className="font-mono text-[13px] text-[var(--ink-soft)]">
+                                            <span className="font-mono text-ui-base text-[var(--ink-soft)]">
                                                 ({maskKey(savedKey)})
                                             </span>
                                         </>
                                     ) : (
                                         <>
-                                            <AlertCircle size={16} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                                            <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
                                             <span>尚未設定 API Key</span>
                                         </>
                                     )}
@@ -370,12 +370,12 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                             <ol className="space-y-3">
                                 {/* 先選帳號再開 AI Studio：很多老師的瀏覽器會自動帶入學校帳號 */}
                                 <StepCard number={1} color="coral-soft">
-                                    <p className="font-black text-[16px]">選「個人 Gmail」，打開 Google AI Studio</p>
-                                    <p className="text-[14px] leading-relaxed text-[var(--ink-soft)] mt-1">
+                                    <p className="font-black text-ui-lg">選「個人 Gmail」，打開 Google AI Studio</p>
+                                    <p className="text-ui-md leading-relaxed text-[var(--ink-soft)] mt-1">
                                         學校帳號（@xxx.edu.tw）常被 Google 擋下，請選<strong className="text-[var(--ink)]">個人 Gmail</strong>，免費額度就夠日常使用
                                     </p>
                                     {isSchoolLogin && (
-                                        <p className="mt-2 px-3 py-2 r-btn text-[14px] leading-relaxed font-bold" style={{ background: 'var(--honey-soft)' }}>
+                                        <p className="mt-2 px-3 py-2 r-btn text-ui-md leading-relaxed font-bold" style={{ background: 'var(--honey-soft)' }}>
                                             您現在用學校帳號登入本站，這沒有關係，只有申請金鑰時要換成個人 Gmail
                                         </p>
                                     )}
@@ -385,25 +385,25 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 </StepCard>
 
                                 <StepCard number={2} color="sky-soft">
-                                    <p className="font-black text-[16px]">建立金鑰，按「複製圖示」</p>
-                                    <p className="text-[14px] leading-relaxed text-[var(--ink-soft)] mt-1">
+                                    <p className="font-black text-ui-lg">建立金鑰，按「複製圖示」</p>
+                                    <p className="text-ui-md leading-relaxed text-[var(--ink-soft)] mt-1">
                                         按「建立 API 金鑰」，再點金鑰旁的複製圖示，不要用滑鼠拖曳選取，會只複製到一段
                                     </p>
                                 </StepCard>
 
                                 <StepCard number={3} color="honey-soft" strong>
                                     <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                                        <label htmlFor="api-key-input" className="block font-black text-[16px]">
+                                        <label htmlFor="api-key-input" className="block font-black text-ui-lg">
                                             回來貼上金鑰
                                         </label>
                                         <button
                                             type="button"
                                             onClick={handlePasteKey}
                                             disabled={isTesting || isSaving}
-                                            className="inline-flex items-center gap-1.5 px-3.5 h-10 b-ink r-btn text-[14px] font-bold btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                            className="inline-flex items-center gap-1.5 px-3.5 h-10 b-ink r-btn text-ui-md font-bold btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                             style={{ background: 'var(--sky-soft)' }}
                                         >
-                                            <ClipboardPaste size={15} strokeWidth={2} />
+                                            <ClipboardPaste size={18} strokeWidth={2} />
                                             一鍵貼上並檢查
                                         </button>
                                     </div>
@@ -423,7 +423,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                                 setPasteNote('');
                                             }}
                                             placeholder="貼上 AQ. 或 AIza 開頭的金鑰"
-                                            className="w-full pl-3 pr-12 h-12 b-ink r-btn bg-white font-mono text-[16px] outline-none focus:ring-2 focus:ring-honey-soft placeholder:text-[var(--ink-mute)] placeholder:text-[14px]"
+                                            className="w-full pl-3 pr-12 h-12 b-ink r-btn bg-white font-mono text-ui-lg outline-none focus:ring-2 focus:ring-honey-soft placeholder:text-[var(--ink-mute)] placeholder:text-ui-md"
                                         />
                                         <button
                                             type="button"
@@ -436,11 +436,11 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         </button>
                                     </div>
                                     {pasteNote && (
-                                        <p className="mt-2 text-[14px] font-bold text-[var(--ink)]" role="status">
+                                        <p className="mt-2 text-ui-md font-bold text-[var(--ink)]" role="status">
                                             💡 {pasteNote}
                                         </p>
                                     )}
-                                    <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-soft)]">
+                                    <p className="mt-2 text-ui-base leading-relaxed text-[var(--ink-soft)]">
                                         <span className="font-mono font-bold text-[var(--ink)]">AQ.</span> 或 <span className="font-mono font-bold text-[var(--ink)]">AIza</span> 開頭都可以用
                                     </p>
                                 </StepCard>
@@ -450,15 +450,15 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                         {/* 已鎖定（共享模式下顯示遮蔽輸入框） */}
                         {hasSharedAccess && (
                             <div className="b-soft r-card p-3.5 bg-[var(--paper-2)]/40 opacity-70">
-                                <label className="block font-bold text-[13px] mb-1.5 flex items-center gap-2">
+                                <label className="block font-bold text-ui-base mb-1.5 flex items-center gap-2">
                                     🔑 Gemini API Key
-                                    <span className="text-[10px] font-mono bg-[var(--ink)] text-[var(--paper)] px-2 py-0.5 rounded-full">已鎖定</span>
+                                    <span className="text-ui-xs font-mono bg-[var(--ink)] text-[var(--paper)] px-2 py-0.5 rounded-full">已鎖定</span>
                                 </label>
                                 <input
                                     type="password"
                                     value="••••••••••••••••"
                                     disabled
-                                    className="w-full px-3 h-11 b-ink r-btn bg-white font-mono text-[13px] outline-none cursor-not-allowed"
+                                    className="w-full px-3 h-11 b-ink r-btn bg-white font-mono text-ui-base outline-none cursor-not-allowed"
                                 />
                             </div>
                         )}
@@ -468,7 +468,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                             {testResult === 'success' && (
                                 <div className="b-ink r-card p-4 flex items-start gap-3" style={{ background: 'var(--mint-soft)' }}>
                                     <CheckCircle size={22} strokeWidth={2} className="shrink-0" />
-                                    <p className="text-[16px] font-black">
+                                    <p className="text-ui-lg font-black">
                                         {hasSharedAccess ? '共享金鑰運作正常 ✨' : '金鑰可以用，已經存好了 ✨'}
                                     </p>
                                 </div>
@@ -477,8 +477,8 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 <div className="b-ink r-card p-4 flex items-start gap-3" style={{ background: 'var(--coral-soft)' }}>
                                     <AlertCircle size={22} strokeWidth={2} className="shrink-0" />
                                     <div className="min-w-0">
-                                        <p className="text-[16px] font-black">金鑰格式不太對，還沒有儲存</p>
-                                        <p className="text-[14px] leading-relaxed mt-1">{formatError}</p>
+                                        <p className="text-ui-lg font-black">金鑰格式不太對，還沒有儲存</p>
+                                        <p className="text-ui-md leading-relaxed mt-1">{formatError}</p>
                                     </div>
                                 </div>
                             )}
@@ -486,8 +486,8 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 <div className="b-ink r-card p-4 flex items-start gap-3" style={{ background: 'var(--coral-soft)' }}>
                                     <AlertCircle size={22} strokeWidth={2} className="shrink-0" />
                                     <div className="min-w-0">
-                                        <p className="text-[16px] font-black">金鑰沒有存成功</p>
-                                        <p className="text-[14px] leading-relaxed mt-1">請確認網路後，再按一次「檢查並儲存」</p>
+                                        <p className="text-ui-lg font-black">金鑰沒有存成功</p>
+                                        <p className="text-ui-md leading-relaxed mt-1">請確認網路後，再按一次「檢查並儲存」</p>
                                     </div>
                                 </div>
                             )}
@@ -498,14 +498,14 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 >
                                     <AlertCircle size={22} strokeWidth={2} className="shrink-0" />
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-[16px] font-black">{hint.title}</p>
-                                        <p className="text-[14px] leading-relaxed mt-1">{hint.tip}</p>
-                                        {saveNote && <p className="text-[14px] leading-relaxed mt-1 font-bold">{saveNote}</p>}
+                                        <p className="text-ui-lg font-black">{hint.title}</p>
+                                        <p className="text-ui-md leading-relaxed mt-1">{hint.tip}</p>
+                                        {saveNote && <p className="text-ui-md leading-relaxed mt-1 font-bold">{saveNote}</p>}
 
                                         {!hasSharedAccess && hint.steps && (
                                             <ol className="mt-3 space-y-2.5">
                                                 {hint.steps.map((step, i) => (
-                                                    <li key={step.text} className="r-btn bg-white b-soft p-3 flex items-start gap-2.5 text-[14px] leading-relaxed">
+                                                    <li key={step.text} className="r-btn bg-white b-soft p-3 flex items-start gap-2.5 text-ui-md leading-relaxed">
                                                         <span className="font-black shrink-0">{i + 1}.</span>
                                                         <div className="min-w-0 flex-1">
                                                             <p>{step.text}</p>
@@ -523,7 +523,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         {!hasSharedAccess && testResult !== 'network' && (
                                             <div className="mt-3 pt-3 border-t-2 border-[var(--ink)]/15">
                                                 {helpState === 'sent' || helpState === 'already' ? (
-                                                    <p className="text-[14px] font-bold">
+                                                    <p className="text-ui-md font-bold">
                                                         {helpState === 'sent' ? '✅ 已經通知管理員了' : '✅ 今天已經通知過管理員了'}
                                                     </p>
                                                 ) : (
@@ -532,12 +532,12 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                                             onClick={handleHelp}
                                                             disabled={helpState === 'sending'}
                                                             icon={helpState === 'sending'
-                                                                ? <Loader2 size={16} strokeWidth={2} className="animate-spin" />
-                                                                : <LifeBuoy size={16} strokeWidth={2} />}
+                                                                ? <Loader2 size={18} strokeWidth={2} className="animate-spin" />
+                                                                : <LifeBuoy size={18} strokeWidth={2} />}
                                                         >
                                                             {helpState === 'sending' ? '通知中…' : '試過還是不行，請管理員協助'}
                                                         </Btn>
-                                                        <p className="text-[13px] leading-relaxed mt-1.5">
+                                                        <p className="text-ui-base leading-relaxed mt-1.5">
                                                             {helpState === 'failed'
                                                                 ? '通知沒有送出，請確認網路後再按一次'
                                                                 : '會把您的姓名、學校、信箱和錯誤代碼傳給管理員，不會傳送金鑰'}
@@ -548,7 +548,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         )}
 
                                         {testCode && testCode !== 'network' && (
-                                            <p className="text-[12px] font-mono mt-2 text-[var(--ink-soft)]">錯誤代碼 {testCode}</p>
+                                            <p className="text-ui-sm font-mono mt-2 text-[var(--ink-soft)]">錯誤代碼 {testCode}</p>
                                         )}
                                     </div>
                                 </div>
@@ -585,7 +585,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 type="button"
                                 onClick={handleClear}
                                 disabled={isSaving}
-                                className="w-full min-h-[40px] text-center text-[14px] text-[var(--ink-soft)] hover:underline font-bold disabled:opacity-50"
+                                className="w-full min-h-[2.5rem] text-center text-ui-md text-[var(--ink-soft)] hover:underline font-bold disabled:opacity-50"
                             >
                                 🗑️ 清除已儲存的 API Key
                             </button>

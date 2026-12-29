@@ -14,7 +14,7 @@ import React from 'react';
 const StickerTab = ({ children, color = 'honey', number }) => (
     <div className="sticker-tab" style={{ background: `var(--${color})` }}>
         {number != null ? (
-            <span className="font-mono text-[11px] bg-[var(--ink)] text-[var(--paper)] rounded-full w-5 h-5 inline-flex items-center justify-center">
+            <span className="font-mono text-ui-xs bg-[var(--ink)] text-[var(--paper)] rounded-full w-5 h-5 inline-flex items-center justify-center">
                 {number}
             </span>
         ) : null}

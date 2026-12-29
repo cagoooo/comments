@@ -143,22 +143,22 @@ const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) =
                 style={cardStyle}
             >
                 <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[12px] font-bold text-[var(--ink-soft)]">
+                    <span className="font-mono text-ui-sm font-bold text-[var(--ink-soft)]">
                         教學導覽 {index + 1} / {steps.length}
                     </span>
                     <button
                         type="button"
                         onClick={onSkip}
-                        className="shrink-0 h-8 px-2 inline-flex items-center gap-1 text-[13px] font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] r-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="shrink-0 h-8 px-2 inline-flex items-center gap-1 text-ui-base font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] r-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                     >
-                        略過 <X size={14} strokeWidth={2.2} />
+                        略過 <X size={17} strokeWidth={2.2} />
                     </button>
                 </div>
 
-                <h2 id="guide-tour-title" className="mt-1 text-[18px] sm:text-[20px] font-black text-[var(--ink)] leading-snug">
+                <h2 id="guide-tour-title" className="mt-1 text-[1.125rem] sm:text-[1.25rem] font-black text-[var(--ink)] leading-snug">
                     {step.title}
                 </h2>
-                <div id="guide-tour-body" className="mt-2 text-[15px] leading-relaxed text-[var(--ink)]">
+                <div id="guide-tour-body" className="mt-2 text-ui-lg leading-relaxed text-[var(--ink)]">
                     {step.body(where)}
                 </div>
 
@@ -177,19 +177,19 @@ const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) =
                         type="button"
                         onClick={prev}
                         disabled={index === 0}
-                        className="b-ink r-btn bg-white h-11 px-4 inline-flex items-center gap-1.5 text-[14px] font-bold btn-press disabled:invisible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="b-ink r-btn bg-white h-11 px-4 inline-flex items-center gap-1.5 text-ui-md font-bold btn-press disabled:invisible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                     >
-                        <ArrowLeft size={15} strokeWidth={2.2} /> 上一步
+                        <ArrowLeft size={18} strokeWidth={2.2} /> 上一步
                     </button>
                     <button
                         ref={primaryRef}
                         type="button"
                         onClick={next}
-                        className="b-ink sh-btn r-btn h-11 px-5 inline-flex items-center gap-1.5 text-[15px] font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="b-ink sh-btn r-btn h-11 px-5 inline-flex items-center gap-1.5 text-ui-lg font-black btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         style={{ background: 'var(--honey)' }}
                     >
                         {isLast ? finishLabel : '下一步'}
-                        {!isLast && <ArrowRight size={15} strokeWidth={2.2} />}
+                        {!isLast && <ArrowRight size={18} strokeWidth={2.2} />}
                     </button>
                 </div>
             </div>

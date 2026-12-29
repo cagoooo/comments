@@ -21,7 +21,7 @@ import { X } from 'lucide-react';
  *
  * Props:
  * - open / onClose
- * - width (default 920) — 數字 px 或字串（'90vw'）
+ * - width (default 920) — 數字（以一般字級的 px 計，會跟著大螢幕字級放大）或字串（'90vw'）
  * - title — 主標（自動套 .uw wave underline）
  * - eyebrow — 英文小寫鎖鍵字距小標
  * - subtitle — 副標（ReactNode）
@@ -73,7 +73,7 @@ const ModalShell = ({
 
     if (!open) return null;
 
-    const widthStyle = typeof width === 'number' ? `${width}px` : width;
+    const widthStyle = typeof width === 'number' ? `${width / 16}rem` : width;
 
     return (
         <div
@@ -126,7 +126,7 @@ const ModalShell = ({
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
                         <div className="min-w-0">
                             {eyebrow && (
-                                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
+                                <div className="text-ui-xs font-mono uppercase tracking-[0.2em] text-[var(--ink-soft)]">
                                     {eyebrow}
                                 </div>
                             )}
@@ -140,13 +140,13 @@ const ModalShell = ({
                                     </div>
                                 )}
                                 {title && (
-                                    <h2 className="text-[20px] sm:text-[26px] font-black tracking-tight uw inline-block">
+                                    <h2 className="text-[1.25rem] sm:text-[1.625rem] font-black tracking-tight uw inline-block">
                                         {title}
                                     </h2>
                                 )}
                             </div>
                             {subtitle && (
-                                <div className="text-[12px] sm:text-[13px] text-[var(--ink-soft)] mt-2">
+                                <div className="text-ui-sm sm:text-ui-base text-[var(--ink-soft)] mt-2">
                                     {subtitle}
                                 </div>
                             )}
@@ -159,7 +159,7 @@ const ModalShell = ({
                             aria-label="關閉"
                             className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 b-ink sh-sm r-btn bg-white inline-flex items-center justify-center btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         >
-                            <X size={16} strokeWidth={2.2} />
+                            <X size={18} strokeWidth={2.2} />
                         </button>
                     </div>
                 </header>
@@ -173,7 +173,7 @@ const ModalShell = ({
                 {footer && (
                     <footer
                         className="px-5 sm:px-7 py-3 sm:py-4 border-t-2 border-[var(--ink)]/10 shrink-0"
-                        style={{ background: 'rgba(245, 236, 212, 0.4)' }}
+                        style={{ background: 'var(--well)' }}
                     >
                         {footer}
                     </footer>

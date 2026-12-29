@@ -54,20 +54,20 @@ const InstallPrompt = () => {
                 <div className="text-3xl">🐝</div>
                 <div className="flex-1">
                     <h3 className="font-black text-sm">安裝到桌面</h3>
-                    <p className="text-xs text-white/70 mt-0.5">離線也能使用，更方便！</p>
+                    <p className="text-ui-xs text-white/70 mt-0.5">離線也能使用，更方便！</p>
                 </div>
                 <button
                     onClick={handleInstall}
-                    className="btn-pop px-3 py-2 bg-[#FECA57] text-[#2D3436] text-xs font-bold flex items-center gap-1"
+                    className="btn-pop px-3 py-2 bg-[#FECA57] text-[#2D3436] text-ui-xs font-bold flex items-center gap-1"
                 >
-                    <Download size={14} />
+                    <Download size={17} />
                     安裝
                 </button>
                 <button
                     onClick={handleDismiss}
                     className="text-white/50 hover:text-white p-1"
                 >
-                    <X size={16} />
+                    <X size={18} />
                 </button>
             </div>
         </div>

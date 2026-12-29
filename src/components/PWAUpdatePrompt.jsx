@@ -156,7 +156,7 @@ const PWAUpdatePrompt = () => {
 
     return (
         <div
-            className="fixed left-1/2 -translate-x-1/2 bottom-[88px] md:bottom-6 z-[60] w-[calc(100%-1.5rem)] max-w-[520px] pointer-events-none"
+            className="fixed left-1/2 -translate-x-1/2 bottom-[88px] md:bottom-6 z-[60] w-[calc(100%-1.5rem)] max-w-[32.5rem] pointer-events-none"
             role="status"
             aria-live="polite"
         >
@@ -164,7 +164,7 @@ const PWAUpdatePrompt = () => {
                 <div className="pointer-events-auto relative b-ink sh-card r-card bg-[var(--paper)] p-4 sm:p-5">
                     {/* NEW 貼紙 */}
                     <span
-                        className="absolute -top-3 left-5 b-ink r-btn px-2.5 h-6 inline-flex items-center text-[12px] font-black tracking-wider"
+                        className="absolute -top-3 left-5 b-ink r-btn px-2.5 h-6 inline-flex items-center text-ui-sm font-black tracking-wider"
                         style={{ background: 'var(--coral-soft)', transform: 'rotate(-4deg)' }}
                         aria-hidden="true"
                     >
@@ -180,11 +180,11 @@ const PWAUpdatePrompt = () => {
                             <Sparkles size={22} strokeWidth={2} />
                         </span>
                         <div className="min-w-0 flex-1">
-                            <div className="font-black text-[17px] sm:text-[18px] text-[var(--ink)] leading-snug">
+                            <div className="font-black text-[1.125rem] sm:text-[1.125rem] text-[var(--ink)] leading-snug">
                                 有新版本可以用了 🎉
                             </div>
                             {remote && (
-                                <div className="mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] sm:text-[15px] text-[var(--ink)]">
+                                <div className="mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-ui-md sm:text-ui-lg text-[var(--ink)]">
                                     {sameVersion ? (
                                         <span className="font-bold">{currentLabel} 小幅更新</span>
                                     ) : (
@@ -199,7 +199,7 @@ const PWAUpdatePrompt = () => {
                                     )}
                                 </div>
                             )}
-                            <div className="text-[14px] sm:text-[15px] text-[var(--ink-soft)] mt-1 leading-relaxed">
+                            <div className="text-ui-md sm:text-ui-lg text-[var(--ink-soft)] mt-1 leading-relaxed">
                                 正在編輯的評語請先儲存，再按「更新」載入最新版
                             </div>
                         </div>
@@ -210,7 +210,7 @@ const PWAUpdatePrompt = () => {
                             aria-label="稍後再更新"
                             title="稍後再更新"
                         >
-                            <X size={16} strokeWidth={2.2} />
+                            <X size={18} strokeWidth={2.2} />
                         </button>
                     </div>
 
@@ -219,7 +219,7 @@ const PWAUpdatePrompt = () => {
                             type="button"
                             onClick={handleUpdate}
                             disabled={updating}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-5 text-[16px] font-bold btn-press disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-5 text-ui-lg font-bold btn-press disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             style={{ background: 'var(--mint)' }}
                         >
                             <RefreshCw size={17} strokeWidth={2.2} className={updating ? 'animate-spin' : ''} />
@@ -228,14 +228,14 @@ const PWAUpdatePrompt = () => {
                         <button
                             type="button"
                             onClick={handleDismiss}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center b-ink sh-sm r-btn h-11 px-5 text-[16px] font-bold bg-white btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center b-ink sh-sm r-btn h-11 px-5 text-ui-lg font-bold bg-white btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         >
                             稍後
                         </button>
                     </div>
                 </div>
             ) : (
-                <div className="pointer-events-auto b-ink sh-card r-card bg-[var(--paper)] px-4 py-3 flex items-center gap-2.5 text-[15px] font-bold text-[var(--ink)]">
+                <div className="pointer-events-auto b-ink sh-card r-card bg-[var(--paper)] px-4 py-3 flex items-center gap-2.5 text-ui-lg font-bold text-[var(--ink)]">
                     <WifiOff size={17} strokeWidth={2} style={{ color: 'var(--mint)' }} aria-hidden="true" />
                     已可離線使用 ✓
                 </div>

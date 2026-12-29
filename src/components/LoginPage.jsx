@@ -33,15 +33,15 @@ const FeatureChip = ({ icon, label, sub, color }) => (
         className="flex items-center gap-3 lg:gap-4 bg-white b-ink sh-sm r-btn px-4 lg:px-5 py-3 lg:py-4"
     >
         <div
-            className="w-10 h-10 lg:w-12 lg:h-12 rounded-full b-ink flex items-center justify-center text-[18px] lg:text-[22px] shrink-0"
+            className="w-10 h-10 lg:w-12 lg:h-12 rounded-full b-ink flex items-center justify-center text-[1.125rem] lg:text-[1.375rem] shrink-0"
             style={{ background: `var(--${color})` }}
             aria-hidden="true"
         >
             {icon}
         </div>
         <div className="leading-snug min-w-0">
-            <div className="font-bold text-[16px] lg:text-[18px]">{label}</div>
-            <div className="text-[14px] lg:text-[15px] text-[var(--ink-soft)] mt-0.5">{sub}</div>
+            <div className="font-bold text-ui-lg lg:text-[1.125rem]">{label}</div>
+            <div className="text-ui-md lg:text-ui-lg text-[var(--ink-soft)] mt-0.5">{sub}</div>
         </div>
     </div>
 );
@@ -154,14 +154,14 @@ const LoginPage = ({ onLogin }) => {
             />
 
             {/* 桌機：置中寬容器（min(1400px, 94vw)），兩欄靠攏，不再各佔半個螢幕造成中間大片空白 */}
-            <div className="relative z-10 min-h-screen mx-auto w-full max-w-[min(1400px,94vw)] px-4 sm:px-8 lg:px-[clamp(24px,3vw,48px)] py-10 lg:py-[clamp(16px,4vh,64px)] grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-8 lg:gap-[clamp(40px,5vw,96px)]">
+            <div className="relative z-10 min-h-screen mx-auto w-full max-w-[min(87.5rem,94vw)] px-4 sm:px-8 lg:px-[clamp(24px,3vw,48px)] py-10 lg:py-[clamp(16px,4vh,64px)] grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-8 lg:gap-[clamp(40px,5vw,96px)]">
 
                 {/* ── LEFT: 品牌介紹 ────────────────────────── */}
                 <div className="flex flex-col justify-center order-2 lg:order-1">
-                    <div className="max-w-[640px] mx-auto lg:mx-0 w-full">
+                    <div className="max-w-[40rem] mx-auto lg:mx-0 w-full">
 
                         {/* 版本小 chip */}
-                        <div className="inline-flex items-center gap-2 b-ink r-btn sh-sm bg-white px-4 h-10 text-[14px] lg:text-[15px] font-bold mb-6">
+                        <div className="inline-flex items-center gap-2 b-ink r-btn sh-sm bg-white px-4 h-10 text-ui-md lg:text-ui-lg font-bold mb-6">
                             <span className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--mint)' }} />
                             {DISPLAY_VERSION} · AI 智慧期末評語產生器
                         </div>
@@ -181,12 +181,12 @@ const LoginPage = ({ onLogin }) => {
 
                         </h1>
 
-                        <p className="text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.75] text-[var(--ink-soft)] mt-6 max-w-[600px]">
+                        <p className="text-ui-lg sm:text-[1.125rem] lg:text-[1.25rem] leading-[1.75] text-[var(--ink-soft)] mt-6 max-w-[37.5rem]">
                             阿凱老師設計的期末評語工具，挑選特質標籤、補上課堂觀察，就能為每位學生擬出一段繁體中文評語
                             <a href="#examples" className="block font-bold underline underline-offset-4 mt-2 text-[var(--ink)]">先看兩則評語範例 ↓</a>
                         </p>
 
-                        <div className="mt-8 lg:mt-7 grid grid-cols-1 gap-3 max-w-[600px]">
+                        <div className="mt-8 lg:mt-7 grid grid-cols-1 gap-3 max-w-[37.5rem]">
                             <FeatureChip icon="⚡" color="honey-soft" label="批次生成全班評語" sub="依每位學生的特質撰寫草稿" />
                             <FeatureChip icon="✏️" color="peach-soft" label="一鍵改寫風格" sub="精簡 / 詳細 / 換句話說" />
                             <FeatureChip icon="🐝" color="mint-soft" label="下載與列印" sub="TXT、CSV、XLSX 與另存 PDF" />
@@ -196,7 +196,7 @@ const LoginPage = ({ onLogin }) => {
 
                 {/* ── RIGHT: 登入卡 ────────────────────────── */}
                 <div className="flex items-center justify-center lg:justify-end order-1 lg:order-2">
-                    <div className="relative w-full max-w-[480px] lg:max-w-[540px]">
+                    <div className="relative w-full max-w-[30rem] lg:max-w-[33.75rem]">
                         {/* 紙膠帶 */}
                         <div
                             className="tape"
@@ -226,7 +226,7 @@ const LoginPage = ({ onLogin }) => {
                             {/* bee mascot bob */}
                             <div className="flex justify-center mt-4 mb-5">
                                 <div
-                                    className="bee-bob w-[92px] h-[92px] text-[52px] lg:w-[112px] lg:h-[112px] lg:text-[64px]"
+                                    className="bee-bob w-[5.75rem] h-[5.75rem] text-[3.25rem] lg:w-[7rem] lg:h-[7rem] lg:text-[4rem]"
                                     style={{
                                         background: 'var(--honey)',
                                         border: 'var(--b-w) solid var(--ink)',
@@ -245,10 +245,10 @@ const LoginPage = ({ onLogin }) => {
 
                             {/* 標題 */}
                             <div className="text-center">
-                                <div className="text-[13px] lg:text-[14px] font-bold tracking-[0.3em] text-[var(--ink-soft)]">
+                                <div className="text-ui-base lg:text-ui-md font-bold tracking-[0.3em] text-[var(--ink-soft)]">
                                     點石成金蜂
                                 </div>
-                                <h2 className="text-[28px] sm:text-[32px] lg:text-[38px] font-black tracking-tight mt-1">
+                                <h2 className="text-[1.75rem] sm:text-[2rem] lg:text-[2.375rem] font-black tracking-tight mt-1">
                                     <span className="relative inline-block">
                                         <span className="relative z-10">歡迎回來</span>
                                         <span
@@ -258,7 +258,7 @@ const LoginPage = ({ onLogin }) => {
                                         />
                                     </span>
                                 </h2>
-                                <p className="text-[15px] lg:text-[17px] text-[var(--ink-soft)] mt-2">
+                                <p className="text-ui-lg lg:text-[1.125rem] text-[var(--ink-soft)] mt-2">
                                     登入後即可繼續你的評語工作
                                 </p>
                             </div>
@@ -273,17 +273,17 @@ const LoginPage = ({ onLogin }) => {
                                     <div className="flex items-start gap-2 mb-2.5">
                                         <AlertTriangle size={20} strokeWidth={1.8} className="shrink-0 mt-0.5" style={{ color: 'var(--coral)' }} />
                                         <div>
-                                            <p className="font-bold text-[16px] lg:text-[17px] text-[var(--ink)]">
+                                            <p className="font-bold text-ui-lg lg:text-[1.125rem] text-[var(--ink)]">
                                                 偵測到您使用 App 內建瀏覽器
                                             </p>
-                                            <p className="text-[14px] lg:text-[15px] text-[var(--ink-soft)] mt-0.5">
+                                            <p className="text-ui-md lg:text-ui-lg text-[var(--ink-soft)] mt-0.5">
                                                 Google 登入無法在 LINE / Facebook 等 App 內運作
                                             </p>
                                         </div>
                                     </div>
                                     <div className="bg-white b-soft r-btn p-3">
-                                        <p className="text-[14px] lg:text-[15px] font-bold mb-1.5">📱 請以系統瀏覽器開啟：</p>
-                                        <ol className="text-[14px] lg:text-[15px] text-[var(--ink-soft)] space-y-1 ml-4 list-decimal">
+                                        <p className="text-ui-md lg:text-ui-lg font-bold mb-1.5">📱 請以系統瀏覽器開啟：</p>
+                                        <ol className="text-ui-md lg:text-ui-lg text-[var(--ink-soft)] space-y-1 ml-4 list-decimal">
                                             {browserInfo.isIOS ? (
                                                 <>
                                                     <li>點右上角 <strong>⋯ / ⋮</strong> 選單</li>
@@ -305,13 +305,13 @@ const LoginPage = ({ onLogin }) => {
                                     <button
                                         type="button"
                                         onClick={handleCopyUrl}
-                                        className="mt-3 w-full b-ink sh-sm r-btn h-12 inline-flex items-center justify-center gap-2 font-bold text-[15px] lg:text-[16px] btn-press"
+                                        className="mt-3 w-full b-ink sh-sm r-btn h-12 inline-flex items-center justify-center gap-2 font-bold text-ui-lg lg:text-ui-lg btn-press"
                                         style={{ background: 'var(--coral)' }}
                                     >
                                         {copied ? (
-                                            <><Check size={16} strokeWidth={2.2} /> 已複製網址</>
+                                            <><Check size={18} strokeWidth={2.2} /> 已複製網址</>
                                         ) : (
-                                            <><Copy size={16} strokeWidth={1.8} /> 複製網址到外部瀏覽器</>
+                                            <><Copy size={18} strokeWidth={1.8} /> 複製網址到外部瀏覽器</>
                                         )}
                                     </button>
                                 </div>
@@ -322,8 +322,8 @@ const LoginPage = ({ onLogin }) => {
                                         className="mt-6 b-dash r-btn p-4 lg:p-5 flex items-start gap-3"
                                         style={{ background: 'var(--sky-soft)' }}
                                     >
-                                        <div className="text-[20px] lg:text-[22px] leading-none mt-0.5" aria-hidden="true">📚</div>
-                                        <div className="text-[15px] lg:text-[16px] leading-[1.75] text-[var(--ink)]">
+                                        <div className="text-[1.25rem] lg:text-[1.375rem] leading-none mt-0.5" aria-hidden="true">📚</div>
+                                        <div className="text-ui-lg lg:text-ui-lg leading-[1.75] text-[var(--ink)]">
                                             使用 <span className="font-bold">Google 帳號</span>登入，填寫學校與班級，
                                             <span className="font-bold text-[var(--ink)]">產生評語前請先確認 AI 金鑰設定</span>
                                         </div>
@@ -338,25 +338,25 @@ const LoginPage = ({ onLogin }) => {
                                         >
                                             {error === 'popup-blocked' ? (
                                                 <>
-                                                    <p className="font-bold text-[15px] mb-2" style={{ color: 'var(--coral)' }}>
+                                                    <p className="font-bold text-ui-lg mb-2" style={{ color: 'var(--coral)' }}>
                                                         ⚠️ Google 登入彈出視窗被阻擋
                                                     </p>
-                                                    <p className="text-[14px] text-[var(--ink-soft)] mb-2">
+                                                    <p className="text-ui-md text-[var(--ink-soft)] mb-2">
                                                         請在系統瀏覽器（Safari / Chrome）重新開啟並登入
                                                     </p>
                                                     <button
                                                         type="button"
                                                         onClick={handleCopyUrl}
-                                                        className="w-full b-ink sh-sm r-btn h-11 inline-flex items-center justify-center gap-1.5 font-bold text-[15px] btn-press"
+                                                        className="w-full b-ink sh-sm r-btn h-11 inline-flex items-center justify-center gap-1.5 font-bold text-ui-lg btn-press"
                                                         style={{ background: 'var(--coral)' }}
                                                     >
                                                         {copied
-                                                            ? <><Check size={12} strokeWidth={2.2} /> 已複製</>
-                                                            : <><Copy size={12} strokeWidth={1.8} /> 複製網址</>}
+                                                            ? <><Check size={15} strokeWidth={2.2} /> 已複製</>
+                                                            : <><Copy size={15} strokeWidth={1.8} /> 複製網址</>}
                                                     </button>
                                                 </>
                                             ) : (
-                                                <p className="text-[15px] font-bold" style={{ color: 'var(--coral)' }}>⚠️ {error}</p>
+                                                <p className="text-ui-lg font-bold" style={{ color: 'var(--coral)' }}>⚠️ {error}</p>
                                             )}
                                         </div>
                                     )}
@@ -366,7 +366,7 @@ const LoginPage = ({ onLogin }) => {
                                         type="button"
                                         onClick={handleGoogleLogin}
                                         disabled={isLoading}
-                                        className="mt-5 w-full b-ink sh-btn r-btn h-14 lg:h-16 inline-flex items-center justify-center gap-3 font-bold text-[17px] lg:text-[19px] btn-press bg-white disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                        className="mt-5 w-full b-ink sh-btn r-btn h-14 lg:h-16 inline-flex items-center justify-center gap-3 font-bold text-[1.125rem] lg:text-[1.1875rem] btn-press bg-white disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                     >
                                         {isLoading ? (
                                             <span className="text-2xl bee-bob inline-block" aria-hidden="true">🐝</span>
@@ -380,7 +380,7 @@ const LoginPage = ({ onLogin }) => {
 
                                     <a href="./examples/" className="block text-center mt-4 font-bold underline underline-offset-4">免登入看 300 則評語與三種改寫 →</a>
                                     {/* 條款 */}
-                                    <div className="mt-4 text-center text-[13px] lg:text-[14px] text-[var(--ink-mute)]">
+                                    <div className="mt-4 text-center text-ui-base lg:text-ui-md text-[var(--ink-mute)]">
                                         登入即表示同意我們的
                                         <a className="text-[var(--ink-soft)] underline mx-1 cursor-pointer">服務條款</a>與
                                         <a className="text-[var(--ink-soft)] underline mx-1 cursor-pointer">隱私政策</a>
@@ -390,7 +390,7 @@ const LoginPage = ({ onLogin }) => {
                         </Card>
 
                         {/* 信任條 */}
-                        <div className="mt-5 flex items-center justify-center gap-3 text-[14px] lg:text-[15px] text-[var(--ink-soft)] tracking-wide flex-wrap">
+                        <div className="mt-5 flex items-center justify-center gap-3 text-ui-md lg:text-ui-lg text-[var(--ink-soft)] tracking-wide flex-wrap">
                             <span className="inline-flex items-center gap-1.5">
                                 <span className="w-2 h-2 rounded-full" style={{ background: 'var(--mint)' }} />
                                 老師專屬工具

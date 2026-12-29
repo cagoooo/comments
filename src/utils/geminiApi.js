@@ -1,4 +1,5 @@
 import { STYLE_DEFINITIONS } from '../data/styleDefinitions';
+import { stripStyleHeading } from './styleHeading';
 import { reportGeminiUsage, callSharedGemini } from './cloudFunctionsApi';
 import { describeGeminiError, reasonFrom403Message } from './geminiErrorHints';
 
@@ -130,6 +131,8 @@ export const sendPrompt = async (prompt, { maxOutputTokens } = {}) => {
 /** 共享模式的錯誤：老師不能自己換金鑰，照後端的說明顯示 */
 const sharedErrorText = (result) => `❌ ${result.message || '共享金鑰暫時無法使用，請稍後再試。'}`;
 
+const EMPTY_RESULT = '❌ 評語生成失敗，請稍後再試。';
+
 /**
  * 呼叫 Gemini API 產生評語
  * @param {string} name - 學生姓名
@@ -186,12 +189,9 @@ ${styleInstructions}
 4. **提到特質詞彙時，請勿使用「」或引號包裹**，請直接將特質自然融入語句中。
 5. 針對負面特質（若有），請用婉轉、建議或期許的方式表達。
 6. **再次強調：所有文字必須是繁體中文（正體中文），絕對禁止出現任何簡體字！**
-7. 輸出格式請清晰分隔，例如：
-【風格名稱】
-評語內容...
-(空行)
-【風格名稱】
-評語內容...
+${styles.length > 1
+        ? '7. 輸出格式請清晰分隔，例如：\n【風格名稱】\n評語內容...\n(空行)\n【風格名稱】\n評語內容...'
+        : '7. 直接輸出評語內容，不要加上風格名稱、標題或任何說明。'}
 `;
 
     let retries = 0;
@@ -223,7 +223,10 @@ ${styleInstructions}
                 return formatGeminiFailure(result.status, lastErrorCode);
             }
 
-            return result.text || "評語生成失敗，請稍後再試。";
+            // AI 回空白也算失敗（要有 ❌，才不會被當成評語蓋掉原本的）
+            const text = result.text?.trim();
+            if (!text) return EMPTY_RESULT;
+            return styles.length > 1 ? text : stripStyleHeading(text, { anyHeading: true });
         } catch (error) {
             lastErrorCode = 'network';
             lastFailureReason = 'network';
@@ -314,7 +317,7 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
                 return formatGeminiFailure(result.status, lastErrorCode);
             }
 
-            return result.text?.trim() || "❌ 調整失敗，請稍後再試。";
+            return stripStyleHeading(result.text?.trim()) || "❌ 調整失敗，請稍後再試。";
         } catch (error) {
             lastErrorCode = 'network';
             lastFailureReason = 'network';
@@ -332,7 +335,7 @@ ${toneDescriptions[tone] || toneDescriptions[3]}
 // 沒設定金鑰、或評語本身不能調整時，根本沒有呼叫 Gemini，不記錄。
 // 共享模式由後端代為呼叫，後端自己記帳，這裡不重複回報。
 const NOT_CALLED = ['尚未設定 API Key', '無法調整此評語'];
-const isFailure = (text) => !text || text.startsWith('❌') || text === '評語生成失敗，請稍後再試。';
+const isFailure = (text) => !text || text.startsWith('❌');
 
 /**
  * 失敗原因分類（給使用量儀表板與每日報告看是哪一種問題）

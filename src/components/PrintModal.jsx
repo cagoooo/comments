@@ -44,7 +44,7 @@ const PrintModal = ({
     if (!isOpen) return null;
 
     const renderTable = (isPrintSheet = false) => (
-        <table className={isPrintSheet ? undefined : 'w-full border-collapse text-[12px]'}>
+        <table className={isPrintSheet ? undefined : 'w-full border-collapse text-ui-sm'}>
             <thead>
                 <tr style={isPrintSheet ? undefined : { background: 'var(--paper-2)' }}>
                     {options.includeNumber && (
@@ -69,7 +69,7 @@ const PrintModal = ({
                             {student.name}
                         </td>
                         {options.includeTraits && (
-                            <td className={isPrintSheet ? 'cps-col-traits' : 'border border-[var(--ink)] p-2 text-[11px] text-[var(--ink-soft)]'}>
+                            <td className={isPrintSheet ? 'cps-col-traits' : 'border border-[var(--ink)] p-2 text-ui-xs text-[var(--ink-soft)]'}>
                                 {(student.selectedTags || []).join('、') || '—'}
                             </td>
                         )}
@@ -112,7 +112,7 @@ const PrintModal = ({
                 }
                 footer={
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-[var(--ink-soft)] hidden sm:inline">
+                        <span className="text-ui-xs text-[var(--ink-soft)] hidden sm:inline">
                             瀏覽器原生排版：自動分頁、字體銳利不縮字
                         </span>
                         <Btn variant="outline" size="sm" onClick={onClose} className="ml-auto">
@@ -132,10 +132,10 @@ const PrintModal = ({
                                 : 'var(--coral-soft)',
                         }}
                     >
-                        <p className="font-black text-[13px] mb-1 uppercase tracking-wider text-[var(--ink-soft)]">
+                        <p className="font-black text-ui-base mb-1 uppercase tracking-wider text-[var(--ink-soft)]">
                             📊 匯出資訊
                         </p>
-                        <p className="text-[13px]">
+                        <p className="text-ui-base">
                             總學生數：<strong>{students.length}</strong> 人
                             <span className="mx-2 text-[var(--ink-mute)]">·</span>
                             有評語：<strong style={{ color: studentsWithComments.length > 0 ? 'var(--mint)' : 'var(--coral)' }}>
@@ -143,7 +143,7 @@ const PrintModal = ({
                             </strong> 人
                         </p>
                         {studentsWithComments.length === 0 && (
-                            <p className="mt-2 text-[12px] font-bold" style={{ color: 'var(--coral)' }}>
+                            <p className="mt-2 text-ui-sm font-bold" style={{ color: 'var(--coral)' }}>
                                 ⚠️ 目前沒有任何學生有評語，請先生成評語後再匯出
                             </p>
                         )}
@@ -151,7 +151,7 @@ const PrintModal = ({
 
                     {/* 選項 */}
                     <div className="b-ink sh-sm r-card bg-white p-4">
-                        <h4 className="font-black text-[13px] mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
+                        <h4 className="font-black text-ui-base mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
                             顯示選項
                         </h4>
                         <div className="space-y-2">
@@ -169,7 +169,7 @@ const PrintModal = ({
                                         checked={options[key]}
                                         onChange={(e) => setOptions(p => ({ ...p, [key]: e.target.checked }))}
                                     />
-                                    <span className="font-bold text-[12.5px]">{label}</span>
+                                    <span className="font-bold text-ui-sm">{label}</span>
                                 </label>
                             ))}
                         </div>
@@ -181,7 +181,7 @@ const PrintModal = ({
                         size="md"
                         onClick={() => setShowPreview(!showPreview)}
                         className="w-full"
-                        icon={<Eye size={15} strokeWidth={1.8} />}
+                        icon={<Eye size={18} strokeWidth={1.8} />}
                     >
                         {showPreview ? '隱藏預覽' : '預覽內容'}
                     </Btn>
@@ -190,14 +190,14 @@ const PrintModal = ({
                     {showPreview && (
                         <div className="b-ink sh-sm r-card bg-white p-4 max-h-72 overflow-y-auto">
                             <div className="text-center mb-4">
-                                <h2 className="text-[18px] font-bold">{currentClassName}</h2>
-                                <p className="text-[11px] text-[var(--ink-soft)]">{today}</p>
+                                <h2 className="text-[1.125rem] font-bold">{currentClassName}</h2>
+                                <p className="text-ui-xs text-[var(--ink-soft)]">{today}</p>
                             </div>
                             {studentsToExport.length === 0 ? (
                                 <div className="text-center py-8 text-[var(--ink-soft)]">
                                     <div className="text-3xl mb-2" aria-hidden="true">📝</div>
-                                    <p className="font-bold text-[13px]">沒有可匯出的內容</p>
-                                    <p className="text-[11px] mt-1 text-[var(--ink-mute)]">
+                                    <p className="font-bold text-ui-base">沒有可匯出的內容</p>
+                                    <p className="text-ui-xs mt-1 text-[var(--ink-mute)]">
                                         請先為學生生成評語，或取消「僅匯出有評語的學生」選項
                                     </p>
                                 </div>
@@ -219,7 +219,7 @@ const PrintModal = ({
                         >
                             列印 / 儲存為 PDF
                         </Btn>
-                        <p className="text-center text-[11px] text-[var(--ink-soft)]">
+                        <p className="text-center text-ui-xs text-[var(--ink-soft)]">
                             💡 在列印視窗將「目的地」選為「另存為 PDF」，即可下載清晰且自動換頁的 PDF 檔案
                         </p>
                     </div>
