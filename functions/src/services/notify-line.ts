@@ -22,6 +22,7 @@ import { keyProgressText, KeyStage } from '../utils/keyProgress';
 
 const LINE_PUSH_API = 'https://api.line.me/v2/bot/message/push';
 const APP_NAME = '評語產生器';
+const APP_URL = 'https://cagoooo.github.io/comments/';
 
 type CardStatus = 'started' | 'success' | 'failed' | 'warning';
 
@@ -49,7 +50,11 @@ export type CardSpec = {
     alwaysLine?: boolean;
     /** Google Chat 推送目標。預設 'default'（註冊／申請）；錯誤、卡住、日報使用 'smallTools'。 */
     chatChannel?: ChatChannel;
+    /** 卡片最下方的按鈕，點了直接開網頁（Google Chat 才有；純文字備援會改列網址）。 */
+    link?: { text: string; url: string };
 };
+
+const OPEN_APP_LINK = { text: '開啟點石成金蜂', url: APP_URL };
 
 /**
  * 取得 LINE 推播所需 secret (best-effort, 缺一律放棄)
@@ -160,7 +165,7 @@ async function notifyGoogleChatCard(card: CardSpec): Promise<void> {
         hour12: false
     }).format(new Date());
 
-    const widgets = card.fields.map((f) => ({
+    const widgets: Array<Record<string, unknown>> = card.fields.map((f) => ({
         decoratedText: {
             topLabel: f.label,
             text: (f.icon ? `${f.icon} ` : '') + (f.value || '—'),
@@ -182,6 +187,16 @@ async function notifyGoogleChatCard(card: CardSpec): Promise<void> {
                 topLabel: '時間',
                 text: `🕒 ${now}`,
                 wrapText: true
+            }
+        });
+    }
+
+    if (card.link) {
+        widgets.push({
+            buttonList: {
+                buttons: [
+                    { text: card.link.text, onClick: { openLink: { url: card.link.url } } }
+                ]
             }
         });
     }
@@ -398,7 +413,8 @@ function cardToPlainText(card: CardSpec): string {
         card.appName ? `(${card.appName})` : '',
         '',
         ...card.fields.map((f) => `${f.icon || ''} ${f.label}：${f.value || '—'}`),
-        card.footerNote ? `\n${card.footerNote}` : ''
+        card.footerNote ? `\n${card.footerNote}` : '',
+        card.link ? `\n${card.link.text}：${card.link.url}` : ''
     ]
         .filter(Boolean)
         .join('\n')
@@ -427,7 +443,8 @@ export async function notifyUserCreated(params: {
             { icon: '📧', label: '信箱', value: params.email },
             { icon: '🏷️', label: '角色', value: roleToZh(params.role) },
             { icon: '🆔', label: 'UID', value: params.uid.substring(0, 12) + '…' }
-        ]
+        ],
+        link: OPEN_APP_LINK
     });
 }
 
@@ -453,7 +470,8 @@ export async function notifyApplicationSubmitted(params: {
             { icon: '🏫', label: '學校', value: `${params.schoolName}${params.schoolCity ? ` (${params.schoolCity})` : ''}` },
             { icon: '👥', label: '班級', value: params.requestedClasses.length > 0 ? params.requestedClasses.join('、') : '—' },
             { icon: '🎯', label: '狀態', value: params.autoApproved ? '已自動核准為教師' : '待管理員審核' }
-        ]
+        ],
+        link: OPEN_APP_LINK
     });
 }
 
