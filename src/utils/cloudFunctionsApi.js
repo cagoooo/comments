@@ -257,6 +257,30 @@ export const reportKeyTest = async (ok, code) => {
     }
 };
 
+const sentKeySteps = new Set();
+
+/**
+ * 回報設定金鑰走到哪一步，讓管理員知道新老師停在哪裡（同一人同一天每步只送一次）
+ * 只送步驟名稱，不送金鑰或貼上的內容
+ * @param {'open'|'link'|'format'} step - 打開設定／去申請金鑰／貼到的不是金鑰
+ */
+export const reportKeyStep = async (step) => {
+    const id = `${auth.currentUser?.uid}:${new Date().toDateString()}:${step}`;
+    if (sentKeySteps.has(id)) return;
+    sentKeySteps.add(id);
+    try {
+        const headers = await buildHeaders({ 'Content-Type': 'application/json' });
+        await fetch(`${getApiBaseUrl()}/usage/record`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ success: 0, failed: 0, keyStep: step }),
+            keepalive: true,
+        });
+    } catch (error) {
+        console.warn('設定步驟回報失敗（不影響設定）:', error);
+    }
+};
+
 /**
  * 老師在「API 設定」按「請管理員協助」→ 通知管理員（每人每天一次）
  * 只送錯誤代碼，不送金鑰；姓名、學校、信箱由後端從帳號資料帶出

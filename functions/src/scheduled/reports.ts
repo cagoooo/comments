@@ -4,6 +4,7 @@ import * as logger from 'firebase-functions/logger';
 import { defineSecret } from 'firebase-functions/params';
 import { notifyDailyReport } from '../services/notify-line';
 import { taipeiDateKey, shiftDateKey } from '../utils/dateKey';
+import { keyStageOf, KEY_STEPS_SINCE, KeyStage } from '../utils/keyProgress';
 import { loadSchoolMap, formatSchoolFromMap } from '../utils/schoolName';
 
 const getDb = () => admin.firestore();
@@ -34,7 +35,7 @@ const smallToolsChatWebhook = defineSecret('SMALL_TOOLS_CHAT_WEBHOOK_URL');
  * 台灣晚上 9 點到隔天早上 8 點的使用永遠不會出現在任何日報裡。
  *
  * 卡片內容：活躍教師、評語生成次數、成功率、失敗原因與錯誤代碼、
- * 整天都沒成功的老師（含只卡在金鑰測試的人）、最高使用（以成功次數排名）。
+ * 新老師設定金鑰走到哪一步、整天都沒成功的老師（含只卡在金鑰測試的人）、最高使用（以成功次數排名）。
  * 同時把彙整資料寫進 reports/daily_YYYY-MM-DD 供未來查詢。
  * 失敗率 ≥ 20% 自動升級為 warning 卡。
  */
@@ -56,10 +57,12 @@ export const dailyUsageReport = onSchedule(
 
         try {
             // 並行抓所有已審核教師（不含 pending）與學校對照表
-            const [usersSnapshot, schoolMap] = await Promise.all([
+            const [usersSnapshot, schoolMap, sharedDoc] = await Promise.all([
                 db.collection('users').where('role', 'in', ['admin', 'teacher']).get(),
-                loadSchoolMap()
+                loadSchoolMap(),
+                db.doc('adminConfig/shared').get()
             ]);
+            const sharedUsers = new Set<string>(sharedDoc.data()?.authorizedUsers || []);
 
             // 並行抓每位教師那天的 usage doc
             const userStats = await Promise.all(
@@ -80,6 +83,7 @@ export const dailyUsageReport = onSchedule(
                         failedCount: d.failedCount || 0,
                         keyTestSuccess: d.keyTestSuccess || 0,
                         keyTestFailed: d.keyTestFailed || 0,
+                        keySteps: (d.keySteps || {}) as Record<string, number>,
                         failReasons: (d.failReasons || {}) as Record<string, number>,
                         failCodes: mergeCounts(d.failCodes, d.keyTestCodes),
                         // 那天才註冊的新老師（全部失敗多半是金鑰還沒設好）
@@ -94,6 +98,16 @@ export const dailyUsageReport = onSchedule(
             const totalFailed = userStats.reduce((sum, u) => sum + u.failedCount, 0);
             const newTeacherCount = userStats.filter(u => u.isNewToday).length;
             const keyTestFailed = userStats.reduce((sum, u) => sum + u.keyTestFailed, 0);
+
+            // 當天新加入的老師，設定金鑰走到哪一步（用共享金鑰的人不用設定，不算）
+            const keyProgress: Partial<Record<KeyStage, number>> = {};
+            if (todayKey >= KEY_STEPS_SINCE) {
+                for (const u of userStats) {
+                    if (!u.isNewToday || sharedUsers.has(u.userId)) continue;
+                    const stage = keyStageOf(u);
+                    keyProgress[stage] = (keyProgress[stage] || 0) + 1;
+                }
+            }
 
             // 失敗原因加總（v2.18.1 起才有，舊紀錄算在「未分類」）
             const failReasons: Record<string, number> = {};
@@ -140,6 +154,7 @@ export const dailyUsageReport = onSchedule(
                 totalFailedCount: totalFailed,
                 newTeacherCount,
                 keyTestFailed,
+                keyProgress,
                 failReasons,
                 failCodes,
                 topUser: topUser ? {
@@ -179,6 +194,7 @@ export const dailyUsageReport = onSchedule(
                 failReasons,
                 failCodes,
                 keyTestFailed,
+                keyProgress,
                 stuckTeachers: stuckTeachers.map(u => ({
                     displayName: u.displayName,
                     schoolName: u.schoolName,

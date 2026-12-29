@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Key, CheckCircle, AlertCircle, Loader2, ExternalLink, Cloud, Gift, Eye, EyeOff, ClipboardPaste, LifeBuoy } from 'lucide-react';
 import { settingsService } from '../firebase';
-import { fetchSharedKeyStatus, reportKeyTest, requestKeyHelp } from '../utils/cloudFunctionsApi';
+import { fetchSharedKeyStatus, reportKeyTest, reportKeyStep, requestKeyHelp } from '../utils/cloudFunctionsApi';
 import { sendPrompt, setSharedKeyMode, toErrorCode, geminiFetch } from '../utils/geminiApi';
 import { describeGeminiError, findVerifyUrl, PICK_ACCOUNT_KEY_URL } from '../utils/geminiErrorHints';
 import { parseGeminiApiKey } from '../utils/apiKeyFormat';
@@ -23,9 +23,10 @@ const StepCard = ({ number, color, strong, children }) => (
 );
 
 /** 外連按鈕（開新分頁） */
-const LinkBtn = ({ href, color = 'sky-soft', children }) => (
+const LinkBtn = ({ href, color = 'sky-soft', onClick, children }) => (
     <a
         href={href}
+        onClick={onClick}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 b-ink r-btn text-[14px] font-bold btn-press text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
@@ -58,6 +59,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     const [savedKey, setSavedKey] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [hasSharedAccess, setHasSharedAccess] = useState(false);
+    const [sharedChecked, setSharedChecked] = useState(false);
     const inputRef = useRef(null);
     const resultRef = useRef(null);
     const editedRef = useRef(false); // 老師已經動過輸入框，就不要被雲端設定的更新蓋掉
@@ -86,6 +88,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
     useEffect(() => {
         if (!isOpen || !currentUser) return;
         let cancelled = false;
+        setSharedChecked(false);
         fetchSharedKeyStatus()
             .catch((error) => {
                 console.error('檢查共享授權失敗:', error);
@@ -95,9 +98,17 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                 if (cancelled) return;
                 setHasSharedAccess(authorized);
                 setSharedKeyMode(authorized);
+                setSharedChecked(true);
             });
         return () => { cancelled = true; };
     }, [isOpen, currentUser]);
+
+    // 記錄走到哪一步：只記「還沒有金鑰、也沒有共享授權」的老師，才看得出新老師停在哪裡
+    const needsKey = !isLoading && sharedChecked && !hasSharedAccess && !savedKey;
+    const trackStep = (step) => { if (needsKey) reportKeyStep(step); };
+    useEffect(() => {
+        if (isOpen && needsKey) reportKeyStep('open');
+    }, [isOpen, needsKey]);
 
     // 結果出現時捲到看得見的地方（手機上結果常在畫面外）
     useEffect(() => {
@@ -156,6 +167,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                 setTestResult('format');
                 setTestCode('');
                 setFormatError(parsed.error);
+                trackStep('format');
                 return;
             }
             key = parsed.key;
@@ -243,6 +255,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                 setTestResult('format');
                 setTestCode('');
                 setFormatError(parsed.error);
+                trackStep('format');
                 return;
             }
             setApiKey(parsed.key);
@@ -367,7 +380,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         </p>
                                     )}
                                     <div className="mt-3">
-                                        <LinkBtn href={PICK_ACCOUNT_KEY_URL}>選帳號並打開 AI Studio</LinkBtn>
+                                        <LinkBtn href={PICK_ACCOUNT_KEY_URL} onClick={() => trackStep('link')}>選帳號並打開 AI Studio</LinkBtn>
                                     </div>
                                 </StepCard>
 

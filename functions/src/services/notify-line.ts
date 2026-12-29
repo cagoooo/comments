@@ -18,6 +18,7 @@
  * 2026-12-25 起: 錯誤告警、老師卡住與每日使用日報改送小工具專屬聊天室，避免被原共用聊天室淹沒。
  */
 import * as logger from 'firebase-functions/logger';
+import { keyProgressText, KeyStage } from '../utils/keyProgress';
 
 const LINE_PUSH_API = 'https://api.line.me/v2/bot/message/push';
 const APP_NAME = '評語產生器';
@@ -522,6 +523,7 @@ export async function notifyDailyReport(params: {
     failReasons?: Record<string, number>;
     failCodes?: Record<string, number>;
     keyTestFailed?: number;   // 在「API 設定」按測試／儲存時失敗的次數（不算在評語生成裡）
+    keyProgress?: Partial<Record<KeyStage, number>>;   // 當天新老師設定金鑰走到哪一步
     stuckTeachers?: Array<{ displayName: string; schoolName?: string; failedCount: number; isNewToday: boolean; keyTestOnly?: boolean; mainReason?: string; mainCode?: string }>;
 }): Promise<void> {
     const successRate = params.totalApiCalls > 0
@@ -558,6 +560,9 @@ export async function notifyDailyReport(params: {
     if (params.keyTestFailed && params.keyTestFailed > 0) {
         fields.push({ icon: '🔑', label: '金鑰設定失敗', value: `${params.keyTestFailed} 次（在 API 設定測試金鑰時）` });
     }
+
+    const progress = keyProgressText(params.keyProgress || {});
+    if (progress) fields.push({ icon: '🧭', label: '新老師設定金鑰', value: progress });
 
     const stuck = params.stuckTeachers || [];
     if (stuck.length > 0) {

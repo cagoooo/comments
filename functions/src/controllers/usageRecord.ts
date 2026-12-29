@@ -2,6 +2,7 @@ import { Response } from 'express';
 import * as admin from 'firebase-admin';
 import { taipeiDateKey } from '../utils/dateKey';
 import { maybeAlertStuckTeacher } from '../services/stuckAlert';
+import { isKeyStep } from '../utils/keyProgress';
 import { AuthenticatedRequest, ApiResponse } from '../types';
 
 /** 一次回報最多幾次，避免被灌數字 */
@@ -27,6 +28,7 @@ const toCount = (value: unknown): number | null => {
  *
  * 另外可帶 keyTest: { ok, code }：老師在「API 設定」測試／儲存金鑰的結果，
  * 記在 keyTestSuccess / keyTestFailed / keyTestCodes，不算進評語生成次數。
+ * 也可帶 keyStep：'open' | 'link' | 'format'，記在 keySteps，看新老師停在設定金鑰的哪一步。
  * 有失敗時順便檢查這位老師是不是卡住了，卡住就即時通知管理員。
  */
 export const handleRecordUsage = async (
@@ -39,7 +41,7 @@ export const handleRecordUsage = async (
         return;
     }
 
-    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown; reasons?: unknown; codes?: unknown; keyTest?: unknown };
+    const body = (req.body ?? {}) as { success?: unknown; failed?: unknown; reasons?: unknown; codes?: unknown; keyTest?: unknown; keyStep?: unknown };
     const success = toCount(body.success);
     const failed = toCount(body.failed);
 
@@ -51,7 +53,9 @@ export const handleRecordUsage = async (
         keyTest = { ok: kt.ok === true, code };
     }
 
-    if (success === null || failed === null || (success + failed === 0 && !keyTest)) {
+    const keyStep = isKeyStep(body.keyStep) ? body.keyStep : null;
+
+    if (success === null || failed === null || (success + failed === 0 && !keyTest && !keyStep)) {
         res.status(400).json({ success: false, error: `次數需為 0～${MAX_PER_REQUEST} 的整數，且至少一次` } as ApiResponse);
         return;
     }
@@ -96,6 +100,7 @@ export const handleRecordUsage = async (
             ...(keyTest && (keyTest.ok
                 ? { keyTestSuccess: increment(1) }
                 : { keyTestFailed: increment(1), keyTestCodes: { [keyTest.code]: increment(1) } })),
+            ...(keyStep && { keySteps: { [keyStep]: increment(1) } }),
             updatedAt: serverTimestamp()
         }, { merge: true });
 
