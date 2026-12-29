@@ -26,6 +26,13 @@ import { USER_ROLES } from './roles';
 // 管理員 Email（寫死在 code 中做基本驗證，Firestore 規則會再驗證一次）
 const ADMIN_EMAIL = 'cagooo@gmail.com';
 
+// 註冊到一半失敗再按一次時，沿用剛才已經建好的學校和班級，不會重複建立
+const createdInSignup = new Map();
+const createOnce = async (key, create) => {
+    if (!createdInSignup.has(key)) createdInSignup.set(key, await create());
+    return createdInSignup.get(key);
+};
+
 // 集合名稱
 const COLLECTIONS = {
     USERS: 'users'
@@ -270,10 +277,10 @@ export const userService = {
             // 如果是新學校，自動建立
             if (!finalSchoolId && finalSchoolName) {
                 try {
-                    finalSchoolId = await schoolService.add({
+                    finalSchoolId = await createOnce(`${uid}|school|${finalSchoolCity}|${finalSchoolName}`, () => schoolService.add({
                         name: finalSchoolName,
                         city: finalSchoolCity || ''
-                    });
+                    }));
                 } catch (err) {
                     console.error('自動建立學校失敗:', err);
                     // 如果建立失敗，仍繼續流程，但可能會有資料不一致
@@ -285,11 +292,11 @@ export const userService = {
             if (requestedClasses && requestedClasses.length > 0) {
                 for (const className of requestedClasses) {
                     try {
-                        const classId = await classService.add({
+                        const classId = await createOnce(`${uid}|class|${finalSchoolId}|${className}`, () => classService.add({
                             name: className,
                             schoolId: finalSchoolId,
                             teacherId: uid // 記錄建立者/導師
-                        });
+                        }));
                         assignedClassIds.push(classId);
                     } catch (err) {
                         console.error(`自動建立班級 ${className} 失敗:`, err);
@@ -322,7 +329,7 @@ export const userService = {
             return { success: true };
         } catch (error) {
             console.error('提交申請失敗:', error);
-            return { success: false, error: error.message };
+            return { success: false, error: error.message, code: error.code };
         }
     },
 

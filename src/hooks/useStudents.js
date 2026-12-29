@@ -1,25 +1,45 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { studentService, setCurrentUserId } from '../firebase';
 import { stripStyleHeading } from '../utils/styleHeading';
+import { createSaveQueue } from '../utils/saveQueue';
 
 /**
  * 學生資料管理 Hook（整合 Firebase）
  * 提供學生資料的 CRUD 操作，即時同步至 Firestore
+ *
+ * 修改先更新畫面，再排進存檔佇列；saveState 會說還有幾筆沒存好、幾筆沒存成功
  * @param {string} userId - 當前使用者 ID，用於資料隔離
  */
 export const useStudents = (userId) => {
     const [students, setStudents] = useState([]);
     const [selectedIds, setSelectedIds] = useState(new Set());
     const [isLoading, setIsLoading] = useState(true);
-    const [isSyncing, setIsSyncing] = useState(false);
+    const [isLoadFailed, setIsLoadFailed] = useState(false);
+    const [saveState, setSaveState] = useState({ pending: 0, failed: 0, jobFailed: false });
+
+    const queueRef = useRef(null);
+    if (!queueRef.current) {
+        queueRef.current = createSaveQueue({
+            write: (id, fields) => studentService.update(id, fields),
+            onChange: setSaveState,
+        });
+    }
+    const queue = queueRef.current;
+
+    // 畫面上最新的名單；連續快速操作時也不會拿到舊的
+    const latest = useRef([]);
+    const change = useCallback((updater) => {
+        latest.current = typeof updater === 'function' ? updater(latest.current) : updater;
+        setStudents(latest.current);
+    }, []);
 
     // 訂閱 Firestore 即時更新
     useEffect(() => {
         // 如果沒有 userId，不進行訂閱
         if (!userId) {
-            setStudents([]);
+            change([]);
             setIsLoading(false);
-            return;
+            return undefined;
         }
 
         // 設定當前使用者 ID（用於資料隔離）
@@ -28,210 +48,163 @@ export const useStudents = (userId) => {
         setIsLoading(true);
         const unsubscribe = studentService.subscribe((data) => {
             // 將 Firestore 資料轉換為本地格式
-            const formattedData = data.map(student => ({
+            change(data.map(student => queue.overlay({
                 ...student,
                 id: parseInt(student.id) || student.id,
                 selectedTags: student.selectedTags || [],
                 manualTraits: student.manualTraits || '',
                 comment: stripStyleHeading(student.comment || '')
-            }));
-            setStudents(formattedData);
+            })));
             setIsLoading(false);
+            setIsLoadFailed(false);
+        }, null, () => {
+            // 讀不到名單：保留畫面上已經有的，不要讓老師以為資料不見了
+            setIsLoading(false);
+            setIsLoadFailed(true);
         });
 
-        return () => unsubscribe();
-    }, [userId]);
+        return () => {
+            queue.flushAll();
+            unsubscribe();
+        };
+    }, [userId, change, queue]);
 
-    // 從原始輸入產生學生並儲存至 Firebase
-    const generateStudents = useCallback(async (rawInput) => {
-        const lines = rawInput.split('\n').map(line => line.trim()).filter(line => line !== '');
-        if (lines.length === 0) return [];
+    // 切到別的分頁或關閉網頁前，先把還沒送出的送出去
+    useEffect(() => {
+        const flush = () => { if (document.visibilityState === 'hidden') queue.flushAll(); };
+        document.addEventListener('visibilitychange', flush);
+        return () => document.removeEventListener('visibilitychange', flush);
+    }, [queue]);
 
-        const newStudents = lines.map((name, index) => ({
-            id: Date.now() + index,
-            name: name,
+    // 還有沒存好的內容就關閉網頁：瀏覽器會先問一次
+    const isUnsaved = saveState.pending > 0 || saveState.failed > 0;
+    useEffect(() => {
+        if (!isUnsaved) return undefined;
+        const warn = (e) => {
+            queue.flushAll();
+            e.preventDefault();
+            e.returnValue = '';
+        };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isUnsaved, queue]);
+
+    /** 加入學生（{ number?, name }），沒存成功會丟出錯誤 */
+    const addStudents = useCallback((incoming) => {
+        const stamp = Date.now();
+        return queue.run(() => studentService.addBatch(incoming.map((student, index) => ({
             selectedTags: [],
-            manualTraits: "",
-            comment: "",
-        }));
-
-        setIsSyncing(true);
-        try {
-            await studentService.addBatch(newStudents);
-        } catch (error) {
-            console.error('新增學生失敗:', error);
-        }
-        setIsSyncing(false);
-
-        return newStudents;
-    }, []);
+            manualTraits: '',
+            comment: '',
+            ...student,
+            id: stamp + index,
+        }))));
+    }, [queue]);
 
     // 匯入學生（Excel）。先寫入新資料、成功後才刪舊的：中途失敗原本名單還在
     const importStudents = useCallback(async (incoming, mode) => {
-        const oldIds = students.map(s => s.id);
-        const stamp = Date.now();
-        await studentService.addBatch(incoming.map((s, index) => ({ ...s, id: stamp + index })));
+        const oldIds = latest.current.map(s => s.id);
+        await addStudents(incoming);
 
         if (mode === 'replace' && oldIds.length > 0) {
-            await studentService.deleteBatch(oldIds);
+            queue.drop(oldIds);
+            await queue.run(() => studentService.deleteBatch(oldIds));
             setSelectedIds(new Set());
         }
-    }, [students]);
+    }, [addStudents, queue]);
 
-    // 更新單一學生欄位
-    const updateStudent = useCallback(async (id, field, value) => {
-        // 先更新本地狀態（樂觀更新）
-        setStudents(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
+    /** 改學生的欄位。now = true 立刻存並回傳有沒有成功，否則停止打字後才存 */
+    const saveFields = useCallback((id, fields, options) => {
+        change(prev => prev.map(s => s.id === id ? { ...s, ...fields } : s));
+        return queue.push(id, fields, options);
+    }, [change, queue]);
 
-        // 同步到 Firebase
-        try {
-            const student = students.find(s => s.id === id);
-            if (student) {
-                await studentService.update(id, { ...student, [field]: value });
-            }
-        } catch (error) {
-            console.error('更新學生失敗:', error);
-        }
-    }, [students]);
+    const updateStudent = useCallback((id, field, value) => {
+        saveFields(id, { [field]: value });
+    }, [saveFields]);
 
-    // 刪除單一學生
-    const deleteStudent = useCallback(async (id) => {
-        setStudents(prev => prev.filter(s => s.id !== id));
-        setSelectedIds(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(id);
-            return newSet;
-        });
+    const syncComment = useCallback((id, comment) => saveFields(id, { comment }, { now: true }), [saveFields]);
+
+    // 刪除學生：先從畫面拿掉，雲端沒刪成功就放回來。回傳有沒有成功
+    const removeStudents = useCallback(async (ids, job) => {
+        const before = latest.current;
+        const removing = new Set(ids);
+        queue.drop(ids);
+        change(prev => prev.filter(s => !removing.has(s.id)));
+        setSelectedIds(prev => new Set([...prev].filter(id => !removing.has(id))));
 
         try {
-            await studentService.delete(id);
+            await queue.run(job);
+            return true;
         } catch (error) {
             console.error('刪除學生失敗:', error);
+            change(prev => {
+                const now = new Map(prev.map(s => [s.id, s]));
+                const old = new Set(before.map(s => s.id));
+                return [
+                    ...before.filter(s => removing.has(s.id) || now.has(s.id)).map(s => now.get(s.id) || s),
+                    ...prev.filter(s => !old.has(s.id)),
+                ];
+            });
+            return false;
         }
-    }, []);
+    }, [change, queue]);
 
-    // 刪除已選學生
-    const deleteSelected = useCallback(async () => {
-        const idsToDelete = Array.from(selectedIds);
-        setStudents(prev => prev.filter(s => !selectedIds.has(s.id)));
-        setSelectedIds(new Set());
+    const deleteStudent = useCallback(
+        (id) => removeStudents([id], () => studentService.delete(id)),
+        [removeStudents]
+    );
 
-        try {
-            await studentService.deleteBatch(idsToDelete);
-        } catch (error) {
-            console.error('批次刪除學生失敗:', error);
-        }
-    }, [selectedIds]);
+    const deleteStudents = useCallback(
+        (ids) => removeStudents(ids, () => studentService.deleteBatch(ids)),
+        [removeStudents]
+    );
 
-    // 清空所有學生
-    const resetStudents = useCallback(async () => {
-        setStudents([]);
-        setSelectedIds(new Set());
-
-        try {
-            await studentService.deleteAll();
-        } catch (error) {
-            console.error('清空學生失敗:', error);
-        }
-    }, []);
+    const resetStudents = useCallback(
+        () => removeStudents(latest.current.map(s => s.id), () => studentService.deleteAll()),
+        [removeStudents]
+    );
 
     // 切換單一選擇
     const toggleSelection = useCallback((id) => {
-        setSelectedIds(prev => {
-            const newSelected = new Set(prev);
-            if (newSelected.has(id)) newSelected.delete(id);
-            else newSelected.add(id);
-            return newSelected;
-        });
+        setSelectedIds(prev => toggleIds(prev, [id]));
     }, []);
 
-    // 全選/取消全選
-    const toggleAllSelection = useCallback(() => {
-        if (selectedIds.size === students.length && students.length > 0) {
-            setSelectedIds(new Set());
-        } else {
-            const allIds = new Set(students.map(s => s.id));
-            setSelectedIds(allIds);
-        }
-    }, [selectedIds.size, students]);
+    // 全選／取消全選：只動傳進來的（畫面上看得到的）學生
+    const toggleAllSelection = useCallback((ids) => {
+        setSelectedIds(prev => toggleIds(prev, ids));
+    }, []);
 
     // 加入標籤到指定學生
-    const addTagToStudents = useCallback(async (targetIds, idiom) => {
-        // 樂觀更新
-        setStudents(prev => prev.map(s => {
-            if (targetIds.includes(s.id)) {
-                if (s.selectedTags.includes(idiom)) return s;
-                return { ...s, selectedTags: [...s.selectedTags, idiom] };
-            }
-            return s;
-        }));
-
-        // 同步到 Firebase
-        try {
-            for (const id of targetIds) {
-                const student = students.find(s => s.id === id);
-                if (student && !student.selectedTags.includes(idiom)) {
-                    await studentService.update(id, {
-                        selectedTags: [...student.selectedTags, idiom]
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('新增標籤失敗:', error);
-        }
-    }, [students]);
+    const addTagToStudents = useCallback((targetIds, idiom) => {
+        latest.current
+            .filter(s => targetIds.includes(s.id) && !s.selectedTags.includes(idiom))
+            .forEach(s => saveFields(s.id, { selectedTags: [...s.selectedTags, idiom] }, { now: true }));
+    }, [saveFields]);
 
     // 移除標籤
-    const removeTag = useCallback(async (studentId, tagToRemove) => {
-        // 樂觀更新
-        setStudents(prev => prev.map(s => {
-            if (s.id === studentId) {
-                return { ...s, selectedTags: s.selectedTags.filter(t => t !== tagToRemove) };
-            }
-            return s;
-        }));
+    const removeTag = useCallback((studentId, tagToRemove) => {
+        const student = latest.current.find(s => s.id === studentId);
+        if (!student) return;
+        saveFields(studentId, { selectedTags: student.selectedTags.filter(t => t !== tagToRemove) }, { now: true });
+    }, [saveFields]);
 
-        // 同步到 Firebase
-        try {
-            const student = students.find(s => s.id === studentId);
-            if (student) {
-                await studentService.update(studentId, {
-                    selectedTags: student.selectedTags.filter(t => t !== tagToRemove)
-                });
-            }
-        } catch (error) {
-            console.error('移除標籤失敗:', error);
-        }
-    }, [students]);
-
-    // 直接設定學生（用於 AI 生成評語時）
-    const setStudentsDirectly = useCallback((updater) => {
-        setStudents(prev => {
-            const newStudents = typeof updater === 'function' ? updater(prev) : updater;
-            return newStudents;
-        });
-    }, []);
-
-    // 同步評語到 Firebase
-    const syncComment = useCallback(async (studentId, comment) => {
-        try {
-            await studentService.update(studentId, { comment });
-        } catch (error) {
-            console.error('同步評語失敗:', error);
-        }
-    }, []);
+    /** 馬上把所有修改存到雲端（包含上次沒存成功的），回傳有沒有全部成功 */
+    const saveNow = useCallback(() => queue.flushAll({ retry: true }), [queue]);
 
     return {
         students,
-        setStudents: setStudentsDirectly,
+        setStudents: change,
         selectedIds,
         isLoading,
-        isSyncing,
-        generateStudents,
+        isLoadFailed,
+        saveState,
+        saveNow,
+        addStudents,
         importStudents,
         updateStudent,
         deleteStudent,
-        deleteSelected,
+        deleteStudents,
         resetStudents,
         toggleSelection,
         toggleAllSelection,
@@ -239,6 +212,14 @@ export const useStudents = (userId) => {
         removeTag,
         syncComment
     };
+};
+
+/** ids 全部都選了就取消，否則全部選起來；其他學生的勾選不變 */
+export const toggleIds = (selected, ids) => {
+    const next = new Set(selected);
+    const allSelected = ids.length > 0 && ids.every(id => next.has(id));
+    ids.forEach(id => (allSelected ? next.delete(id) : next.add(id)));
+    return next;
 };
 
 export default useStudents;

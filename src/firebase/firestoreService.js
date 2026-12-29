@@ -84,7 +84,8 @@ const getUserDoc = (collectionName, docId) => {
  * 學生資料服務
  */
 export const studentService = {
-    subscribe: (callback, classId = null) => {
+    /** onError 有傳的話，讀取失敗時呼叫它；沒傳則回傳空名單 */
+    subscribe: (callback, classId = null, onError = null) => {
         if (!currentUserId) {
             console.error('使用者 ID 未設定');
             callback([]);
@@ -106,7 +107,8 @@ export const studentService = {
             callback(students);
         }, (error) => {
             console.error('Firestore 訂閱錯誤:', error);
-            callback([]);
+            if (onError) onError(error);
+            else callback([]);
         });
     },
 

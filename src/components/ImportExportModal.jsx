@@ -1,23 +1,26 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
     Upload, Download, FileSpreadsheet, AlertCircle, Check, Loader2, FileDown,
 } from 'lucide-react';
-import { parseExcelFile, guessColumnMapping, downloadExcel, downloadTemplate } from '../utils/excelHelper';
+import { parseExcelFile, downloadExcel, downloadTemplate } from '../utils/excelHelper';
 import { useToast } from '../contexts/ToastContext';
 import ModalShell from './ui/ModalShell';
-import { buildImportedStudents } from '../utils/studentData';
+import { buildImportedStudents, findDuplicates } from '../utils/studentData';
+import ConfirmStrip from './ConfirmStrip';
 import { Btn } from './atoms';
 
 /**
  * 匯入/匯出 Modal — 2 tab：匯出選項 / 匯入欄位對應
  *
  * Props 保留：isOpen / onClose / students / onImport / currentClassName
+ * - initialFile：從「學生名單」區選好的檔案，打開後直接到匯入預覽
  */
 const ImportExportModal = ({
     isOpen,
     onClose,
     students,
     onImport,
+    initialFile = null,
     currentClassName = '學生資料',
 }) => {
     const { toast } = useToast();
@@ -38,6 +41,9 @@ const ImportExportModal = ({
     const [columnMapping, setColumnMapping] = useState({});
     const [importMode, setImportMode] = useState('append');
     const [isDragOver, setIsDragOver] = useState(false);
+    const [skipDuplicates, setSkipDuplicates] = useState(true);
+    const [isConfirmingReplace, setIsConfirmingReplace] = useState(false);
+    const [isMappingOpen, setIsMappingOpen] = useState(false);
 
     const handleFileSelect = async (file) => {
         if (!file) return;
@@ -52,11 +58,13 @@ const ImportExportModal = ({
         }
         setIsProcessing(true);
         try {
-            const { headers, rows, sheetName } = await parseExcelFile(file);
-            const mapping = guessColumnMapping(headers);
+            const { headers, rows, sheetName, mapping } = await parseExcelFile(file);
             setImportData({ headers, rows, sheetName, fileName: file.name });
             setColumnMapping(mapping);
-            toast.success(`已讀取 ${rows.length} 筆資料`);
+            setImportMode('append');
+            setSkipDuplicates(true);
+            setIsConfirmingReplace(false);
+            setIsMappingOpen(mapping.name < 0);
         } catch (error) {
             toast.error(error.message);
             setImportData(null);
@@ -73,6 +81,29 @@ const ImportExportModal = ({
         if (file) handleFileSelect(file);
     }, []);
 
+    useEffect(() => {
+        if (!isOpen || !initialFile) return;
+        setActiveTab('import');
+        setImportData(null);
+        handleFileSelect(initialFile);
+        // 只在換檔案時讀一次
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, initialFile]);
+
+    // 依目前選的欄位，實際會匯入的學生
+    const preview = useMemo(
+        () => (importData && columnMapping.name >= 0 ? buildImportedStudents(importData.rows, columnMapping) : []),
+        [importData, columnMapping]
+    );
+    const duplicates = useMemo(
+        () => (importMode === 'append' ? findDuplicates(preview, students) : preview.map(() => false)),
+        [preview, students, importMode]
+    );
+    const duplicateCount = duplicates.filter(Boolean).length;
+    const toImport = skipDuplicates ? preview.filter((_, i) => !duplicates[i]) : preview;
+    // 姓名欄選錯時，常會看到一整排數字
+    const looksWrong = preview.length > 0 && preview.filter(s => /^\d+$/.test(s.name)).length > preview.length / 2;
+
     const handleImport = async () => {
         if (!importData || columnMapping.name < 0) {
             toast.error('請至少指定姓名欄位');
@@ -82,21 +113,21 @@ const ImportExportModal = ({
             toast.warning('正在檢視其他老師的資料，不能匯入');
             return;
         }
-        const newStudents = buildImportedStudents(importData.rows, columnMapping);
-        if (newStudents.length === 0) {
-            toast.error('沒有有效的學生資料');
+        if (toImport.length === 0) {
+            toast.error(preview.length === 0 ? '沒有有效的學生資料' : '這些學生都已經在名單裡了');
             return;
         }
         // 「取代」會刪掉現有名單（含評語），按下去前再問一次
-        if (importMode === 'replace' && students.length > 0
-            && !window.confirm(`確定要用這 ${newStudents.length} 位取代目前的 ${students.length} 位學生嗎？\n舊名單的標籤與評語會一起刪除，無法復原。`)) {
+        if (importMode === 'replace' && students.length > 0 && !isConfirmingReplace) {
+            setIsConfirmingReplace(true);
             return;
         }
+        setIsConfirmingReplace(false);
         setIsProcessing(true);
         try {
             // 真的寫進去了才說成功
-            await onImport(newStudents, importMode);
-            toast.success(`已匯入 ${newStudents.length} 位學生`);
+            await onImport(toImport, importMode);
+            toast.success(`已匯入 ${toImport.length} 位學生`);
             setImportData(null);
             setColumnMapping({});
             onClose();
@@ -122,6 +153,8 @@ const ImportExportModal = ({
         toast.info('範本下載完成');
     };
 
+    const isPreviewing = activeTab === 'import' && Boolean(importData);
+
     if (!isOpen) return null;
 
     return (
@@ -136,17 +169,40 @@ const ImportExportModal = ({
             subtitle={
                 <>📚 <span className="font-bold text-[var(--ink)]">{currentClassName}</span> · {students.length} 位</>
             }
-            footer={
+            footer={isPreviewing && isConfirmingReplace ? (
+                <ConfirmStrip
+                    className="b-ink r-btn p-3"
+                    message={`目前的 ${students.length} 位學生和他們的標籤、評語都會刪除，換成這 ${toImport.length} 位，無法復原`}
+                    confirmLabel="確定取代"
+                    onCancel={() => setIsConfirmingReplace(false)}
+                    onConfirm={handleImport}
+                />
+            ) : isPreviewing ? (
+                <div className="flex gap-2.5">
+                    <Btn variant="outline" onClick={() => { setImportData(null); setColumnMapping({}); }} className="flex-1">
+                        重新選擇
+                    </Btn>
+                    <Btn
+                        color="mint"
+                        onClick={handleImport}
+                        disabled={toImport.length === 0 || isProcessing}
+                        className="flex-1"
+                        icon={<Upload size={18} strokeWidth={1.8} />}
+                    >
+                        {isProcessing ? '匯入中…' : `匯入 ${toImport.length} 位`}
+                    </Btn>
+                </div>
+            ) : (
                 <div className="flex items-center justify-end">
                     <Btn variant="outline" size="sm" onClick={onClose}>
                         關閉
                     </Btn>
                 </div>
-            }
+            )}
         >
             <div className="px-5 sm:px-7 pt-4">
                 {/* Tab segmented control */}
-                <div className="b-ink r-btn p-1 bg-white sh-sm h-11 inline-flex w-full sm:w-auto mb-4">
+                <div className="b-ink r-btn p-1 bg-white sh-sm min-h-11 inline-flex w-full sm:w-auto mb-4">
                     <button
                         type="button"
                         onClick={() => setActiveTab('export')}
@@ -246,7 +302,11 @@ const ImportExportModal = ({
                                         ref={fileInputRef}
                                         type="file"
                                         accept=".xlsx,.xls,.csv"
-                                        onChange={(e) => handleFileSelect(e.target.files[0])}
+                                        onChange={(e) => {
+                                            const file = e.target.files[0];
+                                            e.target.value = '';
+                                            handleFileSelect(file);
+                                        }}
                                         className="hidden"
                                     />
 
@@ -281,14 +341,70 @@ const ImportExportModal = ({
                                     style={{ background: 'var(--sky-soft)' }}
                                 >
                                     <p className="font-bold text-[var(--ink)]">📄 {importData.fileName}</p>
-                                    <p className="text-[var(--ink-soft)] mt-0.5">共 {importData.rows.length} 筆資料</p>
+                                    <p className="text-[var(--ink-soft)] mt-0.5">請先看下面的名單對不對，再按匯入</p>
                                 </div>
 
+                                {/* 預覽：實際會加入的樣子 */}
+                                {preview.length > 0 && (
+                                    <div className="b-ink sh-sm r-card bg-white overflow-hidden">
+                                        <div className="px-4 py-2.5 font-black text-ui-base border-b-2 border-[var(--ink)]/10">
+                                            匯入預覽 <span className="text-ui-sm font-bold text-[var(--ink-soft)]">共 {preview.length} 位</span>
+                                        </div>
+                                        <ul className="max-h-[15rem] overflow-y-auto divide-y divide-[var(--line-soft)]" tabIndex={0} aria-label="匯入預覽名單">
+                                            {preview.map((student, i) => (
+                                                <li
+                                                    key={i}
+                                                    className={`px-4 py-1.5 flex items-baseline gap-3 text-ui-base ${duplicates[i] && skipDuplicates ? 'opacity-60' : ''}`}
+                                                >
+                                                    <span className="w-14 shrink-0 font-mono text-ui-sm text-[var(--ink-soft)] truncate">
+                                                        {student.number || '—'}
+                                                    </span>
+                                                    <span className="font-bold shrink-0 max-w-[10rem] truncate">{student.name}</span>
+                                                    <span className="flex-1 min-w-0 truncate text-ui-sm text-[var(--ink-soft)]">
+                                                        {[...student.selectedTags, student.manualTraits, student.comment].filter(Boolean).join('、')}
+                                                    </span>
+                                                    {duplicates[i] && (
+                                                        <span className="shrink-0 text-ui-xs font-bold px-2 rounded-full" style={{ background: 'var(--honey-soft)' }}>
+                                                            已在名單
+                                                        </span>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        {duplicateCount > 0 && (
+                                            <label className="flex items-center gap-2.5 px-4 py-2.5 border-t-2 border-[var(--ink)]/10 text-ui-sm font-bold cursor-pointer" style={{ background: 'var(--honey-soft)' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={skipDuplicates}
+                                                    onChange={(e) => setSkipDuplicates(e.target.checked)}
+                                                />
+                                                跳過已經在名單裡的 {duplicateCount} 位
+                                            </label>
+                                        )}
+                                    </div>
+                                )}
+
+                                {looksWrong && (
+                                    <div
+                                        className="b-ink r-btn p-3 flex items-center gap-2 text-ui-sm font-bold text-[var(--ink)]"
+                                        style={{ background: 'var(--coral-soft)' }}
+                                        role="alert"
+                                    >
+                                        <AlertCircle size={18} strokeWidth={1.8} className="shrink-0" />
+                                        姓名看起來都是數字，請在下面的「姓名」換一欄試試
+                                    </div>
+                                )}
+
                                 {/* 欄位對應 */}
-                                <div className="b-ink sh-sm r-card bg-white p-4">
-                                    <h4 className="font-black text-ui-base mb-3 uppercase tracking-wider text-[var(--ink-soft)]">
-                                        欄位對應
-                                    </h4>
+                                <details
+                                    className="b-ink sh-sm r-card bg-white p-4"
+                                    open={isMappingOpen}
+                                    onToggle={(e) => setIsMappingOpen(e.currentTarget.open)}
+                                >
+                                    <summary className="font-black text-ui-base cursor-pointer">
+                                        名單不對？調整欄位
+                                    </summary>
+                                    <p className="text-ui-sm text-[var(--ink-soft)] mt-1 mb-3">選 Excel 的哪一欄要當成姓名、座號</p>
                                     <div className="space-y-2.5">
                                         {[
                                             { key: 'number', label: '座號', required: false },
@@ -304,7 +420,10 @@ const ImportExportModal = ({
                                                 </span>
                                                 <select
                                                     value={columnMapping[key] ?? -1}
-                                                    onChange={(e) => setColumnMapping(p => ({ ...p, [key]: parseInt(e.target.value) }))}
+                                                    onChange={(e) => {
+                                                        setColumnMapping(p => ({ ...p, [key]: parseInt(e.target.value) }));
+                                                        setIsConfirmingReplace(false);
+                                                    }}
                                                     className="flex-1 px-3 h-9 b-ink r-btn font-medium text-ui-sm bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                                                     aria-label={`${label} 對應欄位`}
                                                 >
@@ -321,7 +440,7 @@ const ImportExportModal = ({
                                             </div>
                                         ))}
                                     </div>
-                                </div>
+                                </details>
 
                                 {/* 匯入模式 */}
                                 <div className="b-ink sh-sm r-card bg-white p-4">
@@ -336,7 +455,7 @@ const ImportExportModal = ({
                                             <button
                                                 key={opt.val}
                                                 type="button"
-                                                onClick={() => setImportMode(opt.val)}
+                                                onClick={() => { setImportMode(opt.val); setIsConfirmingReplace(false); }}
                                                 style={{
                                                     background: importMode === opt.val ? `var(--${opt.color}-soft)` : 'var(--card)',
                                                 }}
@@ -353,32 +472,14 @@ const ImportExportModal = ({
                                 {columnMapping.name < 0 && (
                                     <div
                                         className="b-ink r-btn p-3 flex items-center gap-2 text-ui-sm font-bold"
-                                        style={{ background: 'var(--coral-soft)', color: 'var(--coral)' }}
+                                        style={{ background: 'var(--coral-soft)', color: 'var(--ink)' }}
                                         role="alert"
                                     >
                                         <AlertCircle size={18} strokeWidth={1.8} />
-                                        請至少指定「姓名」欄位
+                                        看不出哪一欄是姓名，請在上面的「姓名」選一欄
                                     </div>
                                 )}
 
-                                <div className="flex gap-2">
-                                    <Btn
-                                        variant="outline"
-                                        onClick={() => { setImportData(null); setColumnMapping({}); }}
-                                        className="flex-1"
-                                    >
-                                        重新選擇
-                                    </Btn>
-                                    <Btn
-                                        color="coral"
-                                        onClick={handleImport}
-                                        disabled={columnMapping.name < 0 || isProcessing}
-                                        className="flex-1"
-                                        icon={<Upload size={18} strokeWidth={1.8} />}
-                                    >
-                                        確認匯入
-                                    </Btn>
-                                </div>
                             </>
                         )}
                     </div>

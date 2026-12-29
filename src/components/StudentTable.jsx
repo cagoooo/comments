@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import StudentRow, { isStudentDone } from './StudentRow';
+import { Btn } from './atoms';
 
 const COLLAPSE_DONE_KEY = 'collapse_done_students';
 
@@ -14,6 +15,16 @@ const useLatest = (fn) => {
     return useCallback((...args) => ref.current?.(...args), []);
 };
 
+/** 名單空白時的說明卡 */
+const EmptyCard = ({ icon, title, hint, children }) => (
+    <div className="b-dash r-card p-10 text-center bg-white">
+        <div className="text-4xl mb-3" aria-hidden="true">{icon}</div>
+        <div className="text-[var(--ink-soft)] font-bold text-ui-lg">{title}</div>
+        <div className="text-[var(--ink-soft)] text-ui-sm mt-1">{hint}</div>
+        {children && <div className="mt-4">{children}</div>}
+    </div>
+);
+
 /**
  * 學生列表 wrapper
  *
@@ -25,7 +36,11 @@ const useLatest = (fn) => {
  */
 const StudentTable = ({
     students,
-    selectedIds,
+    selectedIds, // 只有畫面上看得到的
+    hiddenSelectedCount = 0, // 勾過但被篩選藏起來的
+    isFiltering = false,
+    onClearFilters,
+    isLoadFailed = false,
     focusedStudentId,
     isGenerating,
     isGeneratingSingle,
@@ -100,17 +115,25 @@ const StudentTable = ({
         localStorage.setItem(COLLAPSE_DONE_KEY, collapsed ? '1' : '0');
     };
 
+    if (total === 0 && isLoadFailed) {
+        return (
+            <EmptyCard icon="📡" title="名單暫時讀不到" hint="資料還在雲端，請確認網路後重新整理">
+                <Btn color="honey" onClick={() => window.location.reload()}>重新整理</Btn>
+            </EmptyCard>
+        );
+    }
+
+    if (total === 0 && isFiltering) {
+        return (
+            <EmptyCard icon="🔍" title="沒有符合的學生" hint="學生資料都還在，只是被搜尋或篩選條件藏起來了">
+                <Btn color="honey" onClick={onClearFilters}>顯示全部學生</Btn>
+            </EmptyCard>
+        );
+    }
+
     if (total === 0) {
         return (
-            <div className="b-dash r-card p-10 text-center bg-white">
-                <div className="text-4xl mb-3" aria-hidden="true">📝</div>
-                <div className="text-[var(--ink-soft)] font-bold text-ui-lg">
-                    還沒有學生資料
-                </div>
-                <div className="text-[var(--ink-mute)] text-ui-sm mt-1">
-                    在上方「① 學生名單」輸入姓名，或把 Excel 檔拖進去
-                </div>
-            </div>
+            <EmptyCard icon="📝" title="還沒有學生資料" hint="在上方「① 學生名單」輸入姓名，或把 Excel 檔拖進去" />
         );
     }
 
@@ -122,9 +145,9 @@ const StudentTable = ({
                     <input
                         type="checkbox"
                         checked={allSelected}
-                        onChange={onToggleAllSelection}
+                        onChange={() => onToggleAllSelection(students.map(s => s.id))}
                         disabled={isGenerating}
-                        aria-label={allSelected ? '取消全選' : '全選'}
+                        aria-label={allSelected ? '取消全選' : `全選畫面上的 ${total} 位`}
                     />
                     <span className="text-ui-sm">
                         學生 <span className="font-mono text-[var(--ink)]">{total}</span> 人
@@ -135,6 +158,11 @@ const StudentTable = ({
                                 <span className="mx-1.5 text-[var(--ink-mute)]">·</span>
                                 已選 <span className="font-mono text-[var(--ink)]">{selectedCount}</span>
                             </>
+                        )}
+                        {hiddenSelectedCount > 0 && (
+                            <span className="text-[var(--ink)]">
+                                （另有 {hiddenSelectedCount} 位勾選的沒顯示，不會動到）
+                            </span>
                         )}
                     </span>
                 </label>

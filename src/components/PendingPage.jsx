@@ -84,15 +84,32 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
             return;
         }
 
+        if (!navigator.onLine) {
+            setValidationError('目前沒有網路，資料還沒送出，連上網路後請再按一次「完成註冊」');
+            return;
+        }
+
         setValidationError(null);
         setIsSubmitting(true);
+        // 網路不穩時不會馬上失敗，只會一直等，要讓老師知道
+        const slowTimer = setTimeout(() => {
+            setValidationError('網路有點慢，還在送出，請再等一下，先不要關閉網頁');
+        }, 10000);
+        let result;
         try {
-            await onSubmitApplication(user.uid, schoolInfo, finalClassList);
+            result = await onSubmitApplication(user.uid, schoolInfo, finalClassList);
         } catch (error) {
             console.error('提交申請失敗:', error);
-            setValidationError('提交失敗，請稍後再試');
+            result = { success: false, code: error.code };
         }
+        clearTimeout(slowTimer);
         setIsSubmitting(false);
+        if (result?.success) {
+            setValidationError(result.needsReload ? '註冊完成了，請重新整理網頁就能開始使用' : null);
+        } else {
+            const code = result?.code ? `（代碼：${result.code}）` : '';
+            setValidationError(`註冊沒有完成，填好的資料還在，請再按一次「完成註冊」。還是不行的話，請重新整理網頁，或把這個畫面傳給管理員${code}`);
+        }
     };
 
     return (
@@ -360,7 +377,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                 {validationError && (
                     <div
                         className="b-ink r-btn p-3 mb-3 text-ui-base font-bold text-center"
-                        style={{ background: 'var(--coral-soft)', color: 'var(--coral)' }}
+                        style={{ background: 'var(--coral-soft)', color: 'var(--ink)' }}
                         role="alert"
                     >
                         ⚠️ {validationError}

@@ -2,17 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { Heart, Trash2, Copy, BookOpen, Search, Check } from 'lucide-react';
 import { templateService } from '../firebase';
 import ModalShell from './ui/ModalShell';
+import ConfirmStrip from './ConfirmStrip';
+import { useToast } from '../contexts/ToastContext';
 import { Btn, Chip } from './atoms';
 
 /**
  * 範本庫 Modal — 查看、套用、刪除、分類收藏的評語範本
  *
- * Props 保留：isOpen / onClose / onApplyTemplate。
+ * Props：isOpen / onClose
+ * - students / defaultStudentId：可以套用的學生，預設是剛點過的那一位
+ * - onApplyTemplate(studentId, template) → Promise<boolean>，有套用才關閉
  * Firebase 邏輯（subscribe / update / delete / incrementUsage）完全保留。
  *
  * 視覺：ModalShell + 2-col 範本卡 grid + bg-lined 預覽 + hover 浮起 + chip 標籤
  */
-const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
+const TemplateModal = ({ isOpen, onClose, onApplyTemplate, students = [], defaultStudentId = null }) => {
+    const { toast } = useToast();
+    const [targetId, setTargetId] = useState('');
+    const [isApplying, setIsApplying] = useState(false);
     const [templates, setTemplates] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedCategory, setSelectedCategory] = useState('全部');
@@ -31,22 +38,31 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
         return () => unsubscribe();
     }, [isOpen]);
 
+    // 每次打開都先選剛點過的那位學生
+    useEffect(() => {
+        if (isOpen) setTargetId(defaultStudentId === null ? '' : String(defaultStudentId));
+    }, [isOpen, defaultStudentId]);
+    const target = students.find(s => String(s.id) === targetId);
+
     const handleDelete = async (id) => {
         try {
             await templateService.delete(id);
         } catch (error) {
             console.error('刪除範本失敗:', error);
+            toast.error('範本沒有刪除成功，請稍後再試');
         }
     };
 
     const handleApply = async (template) => {
-        try {
-            await templateService.incrementUsage(template.id);
-            onApplyTemplate(template.content);
-            onClose();
-        } catch (error) {
-            console.error('套用範本失敗:', error);
-        }
+        if (!target || isApplying) return;
+        setIsApplying(true);
+        const applied = await onApplyTemplate(target.id, template);
+        setIsApplying(false);
+        if (!applied) return;
+        // 使用次數只是統計，沒記到不影響套用
+        templateService.incrementUsage(template.id)
+            .catch((error) => console.error('記錄範本使用次數失敗:', error));
+        onClose();
     };
 
     const handleCopy = async (content) => {
@@ -97,7 +113,7 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
             subtitle={
                 <>
                     你已收藏 <span className="font-bold text-[var(--ink)]">{templates.length}</span> 則範本 ·
-                    點任一張即可套用到目前聚焦的學生
+                    套用時會自動換成該位學生的名字
                 </>
             }
             footer={
@@ -112,9 +128,33 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
             }
         >
             <div className="px-5 sm:px-7 pt-4 pb-2">
+                {/* 套用給誰 */}
+                {students.length > 0 && (
+                    <div
+                        className="b-ink r-btn px-3 py-2.5 mb-3 flex flex-wrap items-center gap-x-3 gap-y-2"
+                        style={{ background: target ? 'var(--mint-soft)' : 'var(--honey-soft)' }}
+                    >
+                        <label htmlFor="template-target" className="font-black text-ui-base shrink-0">套用給</label>
+                        <select
+                            id="template-target"
+                            value={targetId}
+                            onChange={(e) => setTargetId(e.target.value)}
+                            className="flex-1 sm:flex-none sm:w-60 h-10 px-3 b-ink r-btn bg-white font-bold text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
+                        >
+                            <option value="">請先選一位學生</option>
+                            {students.map(s => (
+                                <option key={s.id} value={String(s.id)}>{s.number}　{s.name}</option>
+                            ))}
+                        </select>
+                        {target?.comment?.trim() && (
+                            <span className="text-ui-sm text-[var(--ink-soft)]">這位已經有評語，套用前會先存進「歷史」</span>
+                        )}
+                    </div>
+                )}
+
                 {/* 搜尋 + 分類 chip */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
-                    <div className="flex-1 b-ink r-btn h-11 px-3 bg-white flex items-center gap-2 sh-sm focus-within:ring-2 focus-within:ring-honey-soft">
+                    <div className="sm:flex-1 b-ink r-btn h-11 px-3 bg-white flex items-center gap-2 sh-sm focus-within:ring-2 focus-within:ring-honey-soft">
                         <Search size={17} strokeWidth={1.8} className="text-[var(--ink-soft)]" />
                         <input
                             type="text"
@@ -125,7 +165,7 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
                             aria-label="搜尋範本"
                         />
                     </div>
-                    <div className="flex items-center gap-1 b-ink r-btn p-1 bg-white sh-sm h-11 overflow-x-auto">
+                    <div className="flex items-center gap-1 b-ink r-btn p-1 bg-white sh-sm min-h-11 overflow-x-auto">
                         {categories.map(cat => {
                             const active = selectedCategory === cat;
                             const n = countByCategory(cat);
@@ -180,6 +220,8 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
                                 template={template}
                                 categories={categories}
                                 onApply={handleApply}
+                                canApply={Boolean(target) && !isApplying}
+                                targetName={target?.name}
                                 onCopy={handleCopy}
                                 onDelete={handleDelete}
                                 onCategoryChange={handleCategoryChange}
@@ -194,8 +236,9 @@ const TemplateModal = ({ isOpen, onClose, onApplyTemplate }) => {
 
 const TAG_COLORS = ['peach', 'mint', 'sky', 'lav', 'honey'];
 
-const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCategoryChange }) => {
+const TemplateCard = ({ template, categories, canApply, targetName, onApply, onCopy, onDelete, onCategoryChange }) => {
     const [copied, setCopied] = useState(false);
+    const [isConfirming, setIsConfirming] = useState(false);
 
     const handleCopyClick = async () => {
         await onCopy(template.content);
@@ -231,8 +274,8 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                 </div>
                 <button
                     type="button"
-                    onClick={() => onDelete(template.id)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity w-7 h-7 b-soft r-btn bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] shrink-0"
+                    onClick={() => setIsConfirming(true)}
+                    className="w-9 h-9 b-soft r-btn bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] shrink-0"
                     aria-label="刪除範本"
                     title="刪除範本"
                 >
@@ -260,15 +303,24 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
             )}
 
             {/* action strip */}
+            {isConfirming ? (
+                <ConfirmStrip
+                    className="mt-3 px-4 py-3"
+                    message="刪除這則範本？刪除後無法復原"
+                    onCancel={() => setIsConfirming(false)}
+                    onConfirm={() => { setIsConfirming(false); onDelete(template.id); }}
+                />
+            ) : (
             <div className="px-4 pt-3 pb-4 flex items-center gap-2">
                 <button
                     type="button"
                     onClick={() => onApply(template)}
+                    disabled={!canApply}
                     style={{ background: 'var(--mint)' }}
-                    className="flex-1 b-ink sh-sm r-btn h-9 inline-flex items-center justify-center gap-1.5 font-bold text-ui-sm btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                    className="flex-1 min-w-0 px-2 disabled:opacity-50 disabled:cursor-not-allowed b-ink sh-sm r-btn h-9 inline-flex items-center justify-center gap-1.5 font-bold text-ui-sm btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                 >
-                    <Check size={16} strokeWidth={1.8} />
-                    套用
+                    <Check size={16} strokeWidth={1.8} className="shrink-0" />
+                    <span className="truncate">{targetName ? `套用給 ${targetName}` : '先選學生再套用'}</span>
                 </button>
                 <button
                     type="button"
@@ -282,6 +334,7 @@ const TemplateCard = ({ template, categories, onApply, onCopy, onDelete, onCateg
                         : <Copy size={16} strokeWidth={1.8} />}
                 </button>
             </div>
+            )}
         </div>
     );
 };

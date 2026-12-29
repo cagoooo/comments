@@ -1,8 +1,5 @@
-import React, { useRef, useState, useCallback, useMemo } from 'react';
+import React, { useRef, useState } from 'react';
 import { Plus, Eraser, Hash, FileSpreadsheet, Upload, ArrowRight } from 'lucide-react';
-// excelHelper 走動態 import (TD7 主 bundle 瘦身)：xlsx ~600 KB 改成只在使用者
-// 拖拽 / 選擇檔案時才下載，主 bundle 砍掉 600 KB
-import { useToast } from '../contexts/ToastContext';
 import { Card, StickerTab } from './atoms';
 
 /**
@@ -19,68 +16,25 @@ const InputPanel = ({
     onGenerateStudents,
     onGenerateNumbers,
     onClearInput,
-    onImportFromExcel,
+    onImportFile, // 選了 Excel 檔 → 打開匯入視窗預覽
+    parsedNames, // 目前輸入框辨識出來的學生（{ number?, name }）
+    duplicateCount,
     isGenerating,
 }) => {
-    const { toast } = useToast();
     const fileInputRef = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
 
-    const lineCount = useMemo(
-        () => rawInput.split('\n').filter(line => line.trim()).length,
-        [rawInput]
-    );
+    const count = parsedNames.length;
+    const numbered = parsedNames.filter(s => s.number);
 
-    // ── Excel 檔案處理（沿用既有邏輯） ─────────────────────
-    const handleExcelFile = async (file) => {
-        if (!file) return;
-        if (!file.name.match(/\.(xlsx|xls|csv)$/i)) {
-            toast.error('請選擇 Excel 或 CSV 檔案');
-            return;
-        }
-        try {
-            // 動態載入 excelHelper (含 xlsx ~600 KB)
-            const { parseExcelFile } = await import('../utils/excelHelper');
-            const { headers, rows } = await parseExcelFile(file);
-            let nameColIndex = 0;
-            let numberColIndex = 1;
-            headers.forEach((header, index) => {
-                const h = String(header || '').toLowerCase();
-                if (h.includes('姓名') || h.includes('name')) nameColIndex = index;
-                if (h.includes('座號') || h.includes('學號') || h.includes('編號')) numberColIndex = index;
-            });
-            const students = rows
-                .map(row => ({
-                    name: String(row[nameColIndex] || '').trim(),
-                    number: row[numberColIndex] ? String(row[numberColIndex]).trim() : '',
-                }))
-                .filter(s => s.name);
-            if (students.length === 0) {
-                toast.error('未找到有效的學生姓名');
-                return;
-            }
-            if (onImportFromExcel) {
-                onImportFromExcel(students);
-                toast.success(`✨ 已匯入 ${students.length} 位學生`);
-            } else {
-                const names = students.map(s => s.name).join('\n');
-                setRawInput(names);
-                toast.success(`已讀取 ${students.length} 位學生，請點擊「加入」`);
-            }
-        } catch (error) {
-            console.error('Excel 解析失敗:', error);
-            toast.error('Excel 解析失敗，請確認檔案格式');
-        }
-    };
-
-    const handleDragOver = useCallback((e) => { e.preventDefault(); setIsDragOver(true); }, []);
-    const handleDragLeave = useCallback((e) => { e.preventDefault(); setIsDragOver(false); }, []);
-    const handleDrop = useCallback((e) => {
+    const handleDragOver = (e) => { e.preventDefault(); setIsDragOver(true); };
+    const handleDragLeave = (e) => { e.preventDefault(); setIsDragOver(false); };
+    const handleDrop = (e) => {
         e.preventDefault();
         setIsDragOver(false);
         const file = e.dataTransfer.files[0];
-        if (file) handleExcelFile(file);
-    }, []);
+        if (file) onImportFile(file);
+    };
 
     return (
         <div className="relative pt-4 flex-1 w-full" data-guide="name-input">
@@ -109,9 +63,9 @@ const InputPanel = ({
                             ].join(' ')}
                             style={{ boxShadow: 'inset 0 1px 0 rgba(31,27,22,0.04)' }}
                         >
-                            {lineCount > 0 && (
+                            {count > 0 && (
                                 <div className="absolute top-2.5 right-3 text-ui-sm font-bold text-[var(--ink-soft)] pointer-events-none z-10">
-                                    {lineCount} 位
+                                    {count} 位
                                 </div>
                             )}
 
@@ -122,8 +76,8 @@ const InputPanel = ({
                                 placeholder={[
                                     '在這裡打字，一行一位學生，例如：',
                                     '王小明',
-                                    '李大華',
-                                    '也可以把 Excel 檔拖進來',
+                                    '2 李大華（可以加座號）',
+                                    '也能從 Excel 複製貼上',
                                 ].join('\n')}
                                 className="w-full min-h-[10rem] p-4 pt-4 bg-transparent outline-none text-ui-md leading-[1.75rem] resize-none text-[var(--ink)] placeholder:text-[var(--ink-mute)] placeholder:leading-[1.75rem]"
                                 aria-label="學生名單輸入區"
@@ -136,6 +90,26 @@ const InputPanel = ({
                                 </div>
                             )}
                         </div>
+
+                        {/* 辨識結果：有認出座號或重複時才說 */}
+                        {(numbered.length > 0 || duplicateCount > 0) && (
+                            <div className="text-ui-sm text-[var(--ink-soft)] leading-relaxed" role="status">
+                                {numbered.length > 0 && (
+                                    <div>
+                                        認出座號：
+                                        <span className="font-bold text-[var(--ink)]">
+                                            {numbered.slice(0, 3).map(s => `${s.number} 號 ${s.name}`).join('、')}
+                                        </span>
+                                        {numbered.length > 3 && ` 等 ${numbered.length} 位`}
+                                    </div>
+                                )}
+                                {duplicateCount > 0 && (
+                                    <div>
+                                        有 <span className="font-bold text-[var(--ink)]">{duplicateCount} 位</span> 已經在名單裡，按「加入名單」時會先問您
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         {/* 批次產生座號 */}
                         <div
@@ -196,7 +170,11 @@ const InputPanel = ({
                             ref={fileInputRef}
                             type="file"
                             accept=".xlsx,.xls,.csv"
-                            onChange={(e) => handleExcelFile(e.target.files[0])}
+                            onChange={(e) => {
+                                const file = e.target.files[0];
+                                e.target.value = ''; // 同一個檔案改完可以再選一次
+                                if (file) onImportFile(file);
+                            }}
                             className="hidden"
                         />
 

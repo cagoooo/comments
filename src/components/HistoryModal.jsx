@@ -2,17 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { Clock, RotateCcw, Trash2 } from 'lucide-react';
 import { historyService } from '../firebase';
 import ModalShell from './ui/ModalShell';
+import ConfirmStrip from './ConfirmStrip';
+import { useToast } from '../contexts/ToastContext';
 import { Btn, Chip } from './atoms';
 
 /**
  * 評語歷史記錄 Modal — 查看單一學生過去的評語版本，支援還原
  *
- * Props 保留：isOpen / onClose / student / onRestore
+ * Props：isOpen / onClose / student
+ * - onRestore(comment, isCurrentKept) → Promise<boolean>，有還原才關閉
  * Firebase: historyService.subscribe / delete
  */
 const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
     const [history, setHistory] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [confirmingId, setConfirmingId] = useState(null);
+    const [isRestoring, setIsRestoring] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         if (!isOpen || !student) return;
@@ -24,17 +30,21 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
         return () => unsubscribe();
     }, [isOpen, student]);
 
-    const handleRestore = (comment) => {
-        onRestore(comment);
-        onClose();
+    const handleRestore = async (comment) => {
+        setIsRestoring(true);
+        // 目前的評語已經在歷史裡，就不用再存一份
+        const restored = await onRestore(comment, history.some(item => item.comment === student.comment));
+        setIsRestoring(false);
+        if (restored) onClose();
     };
 
     const handleDelete = async (historyId) => {
-        if (!window.confirm('確定要刪除此歷史記錄嗎？')) return;
+        setConfirmingId(null);
         try {
             await historyService.delete(student.id, historyId);
         } catch (error) {
             console.error('刪除歷史記錄失敗:', error);
+            toast.error('這個版本沒有刪除成功，請稍後再試');
         }
     };
 
@@ -61,7 +71,7 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
             title={`${student.name} 的評語歷史`}
             subtitle={
                 <>
-                    共 <span className="font-bold text-[var(--ink)]">{history.length}</span> 個版本 · 點「還原」可恢復舊版本
+                    共 <span className="font-bold text-[var(--ink)]">{history.length}</span> 個版本 · 還原前會先保留目前的評語
                 </>
             }
             footer={
@@ -120,25 +130,35 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                                 </div>
 
                                 {/* 操作 */}
+                                {confirmingId === item.id ? (
+                                    <ConfirmStrip
+                                        className="px-3.5 py-2.5"
+                                        message="刪除這個版本？刪除後無法復原"
+                                        onCancel={() => setConfirmingId(null)}
+                                        onConfirm={() => handleDelete(item.id)}
+                                    />
+                                ) : (
                                 <div className="px-3 py-2 flex items-center justify-end gap-2 border-t border-dashed border-[var(--line-soft)]">
                                     <Btn
                                         size="sm"
                                         color="sky"
                                         icon={<RotateCcw size={15} strokeWidth={1.8} />}
                                         onClick={() => handleRestore(item.comment)}
+                                        disabled={isRestoring || item.comment === student.comment}
                                     >
-                                        還原
+                                        {item.comment === student.comment ? '目前使用中' : '還原'}
                                     </Btn>
                                     <button
                                         type="button"
-                                        onClick={() => handleDelete(item.id)}
-                                        className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                                        onClick={() => setConfirmingId(item.id)}
+                                        className="b-soft r-btn h-9 w-9 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                                         aria-label="刪除此版本"
                                         title="刪除此版本"
                                     >
                                         <Trash2 size={16} strokeWidth={1.8} />
                                     </button>
                                 </div>
+                                )}
                             </li>
                         ))}
                     </ol>

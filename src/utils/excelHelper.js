@@ -4,11 +4,12 @@
  */
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import { readTable } from './studentData';
 
 /**
  * 解析 Excel 檔案
  * @param {File} file - Excel 檔案
- * @returns {Promise<Array>} 解析後的資料陣列
+ * @returns {Promise<{ headers: string[], rows: Array<Array>, mapping: Object, sheetName: string }>}
  */
 export const parseExcelFile = (file) => {
     return new Promise((resolve, reject) => {
@@ -19,23 +20,18 @@ export const parseExcelFile = (file) => {
                 const data = new Uint8Array(e.target.result);
                 const workbook = XLSX.read(data, { type: 'array' });
 
-                // 取得第一個工作表
-                const sheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[sheetName];
+                // 每個工作表都看一下：有「姓名」標題的優先（前面可能是封面或說明），再來比誰的資料多
+                const sheets = workbook.SheetNames.map((sheetName) => ({
+                    sheetName,
+                    ...readTable(XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })),
+                })).filter((sheet) => sheet.rows.length > 0);
 
-                // 轉換為 JSON，header: 1 表示第一行是標題
-                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-                if (jsonData.length < 2) {
-                    reject(new Error('檔案內容為空或僅有標題列'));
+                if (sheets.length === 0) {
+                    reject(new Error('檔案裡沒有資料，請確認名單在這個檔案裡'));
                     return;
                 }
-
-                // 第一行是標題
-                const headers = jsonData[0];
-                const rows = jsonData.slice(1).filter(row => row.some(cell => cell)); // 過濾空行
-
-                resolve({ headers, rows, sheetName });
+                const rank = (sheet) => (sheet.hasHeader ? 1e6 : 0) + (sheet.mapping.name >= 0 ? 1e5 : 0) + sheet.rows.length;
+                resolve(sheets.reduce((best, sheet) => (rank(sheet) > rank(best) ? sheet : best)));
             } catch (error) {
                 reject(new Error('無法解析檔案，請確認是有效的 Excel 檔案'));
             }
@@ -47,47 +43,6 @@ export const parseExcelFile = (file) => {
 
         reader.readAsArrayBuffer(file);
     });
-};
-
-/**
- * 智慧欄位對應
- * @param {Array} headers - Excel 標題列
- * @returns {Object} 欄位對應
- */
-export const guessColumnMapping = (headers) => {
-    const mapping = {
-        number: -1,  // 座號
-        name: -1,    // 姓名
-        traits: -1,  // 特質標籤
-        manualTraits: -1, // 自訂特質
-        comment: -1  // 評語
-    };
-
-    const patterns = {
-        number: ['座號', '學號', '編號', 'no', 'number', '號碼'],
-        name: ['姓名', '名字', '學生', 'name', '名稱'],
-        traits: ['特質', '特性', '性格', '優點', 'traits', '描述'],
-        comment: ['評語', '評論', '評價', 'comment', '備註']
-    };
-
-    headers.forEach((header, index) => {
-        if (!header) return;
-        const lowerHeader = String(header).toLowerCase().trim();
-
-        // 「自訂特質」也含有「特質」兩個字，要先分出來，否則會蓋掉「特質標籤」
-        if (['自訂', '手動', '補充'].some(kw => lowerHeader.includes(kw))) {
-            mapping.manualTraits = index;
-            return;
-        }
-
-        for (const [field, keywords] of Object.entries(patterns)) {
-            if (keywords.some(kw => lowerHeader.includes(kw))) {
-                mapping[field] = index;
-            }
-        }
-    });
-
-    return mapping;
 };
 
 /**
@@ -189,7 +144,6 @@ export const downloadTemplate = () => {
 
 export default {
     parseExcelFile,
-    guessColumnMapping,
     studentsToExcel,
     downloadExcel,
     downloadTemplate

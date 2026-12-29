@@ -14,11 +14,11 @@ import { downloadComments } from './utils/downloadHelper';
 
 // Hooks
 import { useDialog } from './hooks/useDialog';
-import { useStudents } from './hooks/useStudents';
+import { useStudents, toggleIds } from './hooks/useStudents';
 import { useTheme } from './hooks/useTheme';
 import { useGuide } from './hooks/useGuide';
 import { guideTo, guideToSoon } from './utils/guide';
-import { withSeatNumbers } from './utils/studentData';
+import { withSeatNumbers, parseNameList, findDuplicates, personalizeComment } from './utils/studentData';
 
 // Components (核心元件 - 同步載入)
 import Header from './components/Header';
@@ -35,6 +35,7 @@ import DataLoading from './components/DataLoading';
 import InstallPrompt from './components/InstallPrompt';
 import LazyLoading from './components/LazyLoading';
 import SearchBar from './components/SearchBar';
+import SaveStatus from './components/SaveStatus';
 import QuickStartBar from './components/guide/QuickStartBar';
 import GuidedTour from './components/guide/GuidedTour';
 import { buildTourSteps } from './components/guide/tourSteps';
@@ -59,6 +60,18 @@ import { templateService, classService, historyService, settingsService, adminCo
 
 /** 有寫好的評語（空白、錯誤訊息都不算） */
 const hasRealComment = (student) => Boolean(student.comment?.trim()) && !student.comment.includes('❌');
+
+/** 「陳小安、林大宇、黃美樂 等 12 位」 */
+const nameSummary = (list, max = 6) => {
+    const names = list.slice(0, max).map(s => s.name).join('、');
+    return list.length > max ? `${names} 等 ${list.length} 位` : `${names}，共 ${list.length} 位`;
+};
+
+/** 等太久就回傳 fallback（離線時雲端寫入不會失敗，只會一直等） */
+const withTimeout = (promise, ms, fallback) => Promise.race([
+    promise,
+    new Promise(resolve => { setTimeout(() => resolve(fallback), ms); }),
+]);
 
 /** 批次產生被老師按「停止」時的記號 */
 const STOPPED = Symbol('stopped');
@@ -86,11 +99,14 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         setStudents,
         selectedIds,
         isLoading,
-        generateStudents,
+        isLoadFailed,
+        saveState,
+        saveNow,
+        addStudents,
         importStudents,
         updateStudent,
         deleteStudent,
-        deleteSelected,
+        deleteStudents,
         resetStudents,
         toggleSelection,
         toggleAllSelection,
@@ -221,6 +237,12 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             return true;
         });
     }, [displayStudents, searchQuery, searchFilters]);
+
+    const isFiltering = Boolean(searchQuery.trim()) || searchFilters.hasComment !== null || searchFilters.hasTag !== null;
+    const clearFilters = () => {
+        setSearchQuery('');
+        setSearchFilters({ hasComment: null, hasTag: null });
+    };
 
     // 從 Firebase 同步 API Key 到 localStorage（使用者隔離 + 共享 API Key 支援）
     useEffect(() => {
@@ -362,13 +384,17 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     };
 
     // 全選/取消全選（查看模式）
-    const toggleViewingAllSelection = () => {
-        if (viewingSelectedIds.size === viewingStudents.length && viewingStudents.length > 0) {
-            setViewingSelectedIds(new Set());
-        } else {
-            setViewingSelectedIds(new Set(viewingStudents.map(s => s.id)));
-        }
+    const toggleViewingAllSelection = (ids) => {
+        setViewingSelectedIds(prev => toggleIds(prev, ids));
     };
+
+    // 已勾選、而且畫面上看得到的學生。產生和刪除只動這些，不會動到被篩選藏起來的
+    const checkedIds = viewingUser ? viewingSelectedIds : selectedIds;
+    const visibleSelected = useMemo(
+        () => filteredStudents.filter(s => checkedIds.has(s.id)),
+        [filteredStudents, checkedIds]
+    );
+    const visibleSelectedIds = useMemo(() => new Set(visibleSelected.map(s => s.id)), [visibleSelected]);
 
     // 更新查看中用戶的學生
     const updateViewingStudent = async (id, field, value) => {
@@ -499,12 +525,40 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // --- 功能函數 ---
 
-    // 產生學生名單
+    // 把輸入框的名單加進來：自動認座號，已經在名單裡的先問
+    const parsedNames = useMemo(() => parseNameList(rawInput), [rawInput]);
+    const duplicateFlags = useMemo(() => findDuplicates(parsedNames, students), [parsedNames, students]);
+
     const handleGenerateStudents = () => {
-        if (!rawInput.trim()) return;
-        generateStudents(rawInput);
-        setRawInput("");
-        guideToSoon('student-list');
+        if (parsedNames.length === 0) return;
+
+        const submit = async (list) => {
+            const original = rawInput;
+            setRawInput('');
+            guideToSoon('student-list');
+            try {
+                await addStudents(list);
+            } catch {
+                // 名單放回輸入框，不用重打
+                setRawInput(current => current || original);
+                toast.error('名單沒有加入成功，已經放回輸入框，請再按一次「加入名單」');
+            }
+        };
+
+        const fresh = parsedNames.filter((_, i) => !duplicateFlags[i]);
+        const repeated = parsedNames.filter((_, i) => duplicateFlags[i]);
+        if (repeated.length === 0) {
+            submit(parsedNames);
+            return;
+        }
+        showChoice(
+            `有 ${repeated.length} 位已經在名單裡`,
+            `重複的是：${nameSummary(repeated)}`,
+            [
+                ...(fresh.length > 0 ? [{ label: `只加入新的 ${fresh.length} 位`, onClick: () => submit(fresh) }] : []),
+                { label: `是同名的學生，${parsedNames.length} 位都加入`, color: 'paper', onClick: () => submit(parsedNames) },
+            ]
+        );
     };
 
     // 產生座號
@@ -523,23 +577,34 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         });
     };
 
+    // 雲端沒刪成功時，學生會放回名單，要告訴老師
+    const reportDelete = async (deleting) => {
+        if (await deleting === false) toast.error('刪除沒有成功，學生已經放回名單，請再試一次');
+    };
+
     // 刪除全班
     const handleResetList = () => {
         const written = students.filter(hasRealComment).length;
         const detail = written > 0 ? `名單、標籤和 ${written} 則寫好的評語` : '名單和標籤';
         showConfirm("刪除全班資料", `會刪除全部 ${students.length} 位學生的${detail}，刪除後無法復原，需要留底請先下載。`, () => {
-            resetStudents();
+            reportDelete(resetStudents());
             closeDialog();
         });
     };
 
     // 刪除已選
     const handleDeleteSelected = () => {
-        if (selectedIds.size === 0) return;
-        showConfirm("刪除確認", `確定要刪除選取的 ${selectedIds.size} 位學生資料嗎？`, () => {
-            deleteSelected();
-            closeDialog();
-        });
+        if (visibleSelected.length === 0) return;
+        const written = visibleSelected.filter(hasRealComment).length;
+        const detail = written > 0 ? `標籤和 ${written} 則寫好的評語` : '標籤';
+        showConfirm(
+            `刪除 ${visibleSelected.length} 位學生`,
+            `會刪除：${nameSummary(visibleSelected, 10)}。他們的${detail}也會一起刪除，刪除後無法復原。`,
+            () => {
+                reportDelete(deleteStudents(visibleSelected.map(s => s.id)));
+                closeDialog();
+            }
+        );
     };
 
     // 刪除單一學生：已經挑過標籤或寫過內容的先問，避免誤觸
@@ -553,21 +618,20 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             student.manualTraits?.trim() && '補充內容',
         ].filter(Boolean);
         if (parts.length === 0) {
-            remove(studentId);
+            reportDelete(remove(studentId));
             return;
         }
         showConfirm('刪除學生', `會刪除「${student.name}」和已經寫好的${parts.join('、')}，刪除後無法復原。`, () => {
-            remove(studentId);
+            reportDelete(remove(studentId));
             closeDialog();
         });
     };
 
     // 成語會加給誰：從卡片打開的那一位 → 已勾選的學生 → 剛點過的那一位
     const idiomTargets = (() => {
-        const checked = viewingUser ? viewingSelectedIds : selectedIds;
         const focused = viewingUser ? viewingFocusedStudentId : focusedStudentId;
         if (sidebarStudentId) return displayStudents.filter(s => s.id === sidebarStudentId);
-        if (checked.size > 0) return displayStudents.filter(s => checked.has(s.id));
+        if (checkedIds.size > 0) return displayStudents.filter(s => checkedIds.has(s.id));
         return displayStudents.filter(s => s.id === focused);
     })();
 
@@ -605,7 +669,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
      */
     const requestBatchGenerate = (onlySelected = false) => {
         if (isGenerating || viewingUser) return;
-        const targets = students.filter(s => onlySelected ? selectedIds.has(s.id) : true);
+        const targets = students.filter(s => onlySelected ? visibleSelectedIds.has(s.id) : true);
         if (targets.length === 0) return;
 
         // 沒有金鑰一定失敗，直接帶去設定
@@ -816,6 +880,23 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         },
     ];
 
+    /**
+     * 換掉評語之前，先把舊的存進歷史。存不進去就回傳 false，呼叫的地方不要覆蓋
+     */
+    const backupComment = async (student) => {
+        if (!hasRealComment(student)) return true;
+        try {
+            const saved = navigator.onLine && await withTimeout(
+                historyService.add(student.id, student.comment, globalStyles).then(() => true), 8000, false
+            );
+            if (saved) return true;
+        } catch (e) {
+            console.error('儲存歷史失敗，保留原本評語:', e);
+        }
+        toast.error(`${student.name} 的舊評語沒有備份成功，先保留原本的，請確認網路後再試一次`);
+        return false;
+    };
+
     // 單一學生即時生成
     const handleSingleGenerate = async (studentId) => {
         const student = students.find(s => s.id === studentId);
@@ -830,13 +911,9 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         setIsGeneratingSingle(studentId);
 
-        // 先儲存舊評語到歷史（如果有的話）
-        if (student.comment && !student.comment.includes("❌")) {
-            try {
-                await historyService.add(studentId, student.comment, globalStyles);
-            } catch (e) {
-                console.error('儲存歷史失敗:', e);
-            }
+        if (!await backupComment(student)) {
+            setIsGeneratingSingle(null);
+            return;
         }
 
         const combinedTraits = [
@@ -922,12 +999,28 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         }
     };
 
-    // 套用範本到當前聚焦的學生
-    const handleApplyTemplate = (content) => {
-        if (focusedStudentId) {
-            updateStudent(focusedStudentId, 'comment', content);
-            syncComment(focusedStudentId, content);
-        }
+    // 套用範本：換成這位學生的名字，舊評語先進歷史。回傳有沒有套用
+    const handleApplyTemplate = async (studentId, template) => {
+        const student = students.find(s => s.id === studentId);
+        if (!student || !await backupComment(student)) return false;
+
+        syncComment(studentId, personalizeComment(template.content, template.studentName, student.name));
+        toast.success(hasRealComment(student)
+            ? `已套用到 ${student.name}，原本的評語在「歷史」裡可以還原`
+            : `已套用到 ${student.name}`);
+        return true;
+    };
+
+    // 還原歷史版本。目前的評語如果還沒在歷史裡，先存一份
+    const handleRestoreComment = async (comment, isCurrentKept) => {
+        const student = students.find(s => s.id === historyStudent?.id);
+        if (!student) return false;
+        if (!isCurrentKept && !await backupComment(student)) return false;
+
+        syncComment(student.id, comment);
+        const kept = hasRealComment(student) ? '，剛才的版本也留在「歷史」裡' : '';
+        toast.success(`已還原 ${student.name} 的評語${kept}`);
+        return true;
     };
 
     // 調整評語（縮短/擴展/換說法）
@@ -937,13 +1030,9 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         setAdjustingStudentId(studentId);
 
-        // 先儲存舊評語到歷史
-        if (!student.comment.includes("❌")) {
-            try {
-                await historyService.add(studentId, student.comment, globalStyles);
-            } catch (e) {
-                console.error('儲存歷史失敗:', e);
-            }
+        if (!await backupComment(student)) {
+            setAdjustingStudentId(null);
+            return;
         }
 
         const adjustedComment = await adjustComment(student.comment, adjustType, tone);
@@ -973,16 +1062,51 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         guideToSoon('student-list');
     };
 
+    // 在「學生名單」區選了 Excel → 打開匯入視窗先預覽
+    const [importFile, setImportFile] = useState(null);
+    const openImportWith = (file) => {
+        setImportFile(file);
+        setIsImportExportOpen(true);
+    };
+
+    // Ctrl+S 和「再試一次」：真的存到雲端了才說存好了
+    const saveAndReport = async () => {
+        if (!navigator.onLine) {
+            toast.warning('目前沒有網路，連上後會自動儲存，請先不要關閉網頁', 5000);
+            return;
+        }
+        const result = await withTimeout(saveNow(), 8000, 'slow');
+        if (result === 'slow') toast.warning('還在儲存，請先不要關閉網頁', 5000);
+        else if (result) toast.success('已經存好了');
+        else toast.error('還是沒有存到，請確認網路後再試一次，先不要關閉網頁');
+    };
+
+    // 登出前先存好，沒存到的話讓老師決定
+    const handleLogout = async () => {
+        if (saveState.pending === 0 && saveState.failed === 0) {
+            onLogout();
+            return;
+        }
+        if (navigator.onLine && await withTimeout(saveNow(), 5000, false)) {
+            onLogout();
+            return;
+        }
+        showChoice('有修改還沒存到雲端', '現在登出的話，剛才的修改會不見。可以先確認網路，等存好再登出。', [
+            { label: '先不登出，再存一次', onClick: saveAndReport },
+            { label: '還是要登出', color: 'peach', onClick: onLogout },
+        ]);
+    };
+
     // 全域搜尋 ref（給 ⌘K 用）
     const searchBarRef = React.useRef(null);
 
     // 鍵盤快捷鍵 (移至此處以確保依賴函數已定義)
     useEffect(() => {
         const handleKeyDown = (e) => {
-            // Ctrl+S: 儲存 (顯示提示，因為是自動儲存)
+            // Ctrl+S: 馬上存到雲端並回報結果
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 e.preventDefault();
-                toast.success("💾 系統已自動儲存您的變更");
+                saveAndReport();
             }
 
             // Ctrl+G: 生成評語
@@ -993,8 +1117,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 if (focusedStudentId) {
                     handleSingleGenerate(focusedStudentId);
                 } else {
-                    const hasSelection = selectedIds.size > 0;
-                    requestBatchGenerate(hasSelection);
+                    requestBatchGenerate(visibleSelectedIds.size > 0);
                 }
             }
 
@@ -1008,7 +1131,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isGenerating, focusedStudentId, selectedIds, dialog.isOpen, handleSingleGenerate, requestBatchGenerate]);
+    }, [isGenerating, focusedStudentId, visibleSelectedIds, dialog.isOpen, handleSingleGenerate, requestBatchGenerate, saveAndReport]);
 
     return (
         <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-20 md:pb-0">{/* pb-20 給 < md 的 MobileTabBar 留空間 */}
@@ -1018,6 +1141,9 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
             {/* 對話框 */}
             <Dialog dialog={dialog} closeDialog={closeDialog} />
+
+            {/* 存檔狀態（儲存中／已儲存／沒存到） */}
+            {!isLoading && <SaveStatus saveState={saveState} onRetry={saveAndReport} />}
 
             {/* 生成中載入層 */}
             {isGenerating && <LoadingOverlay progress={progress} onStop={() => stopBatchRef.current?.()} />}
@@ -1051,6 +1177,8 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     isOpen={isTemplateModalOpen}
                     onClose={() => setIsTemplateModalOpen(false)}
                     onApplyTemplate={handleApplyTemplate}
+                    students={viewingUser ? [] : displayStudents}
+                    defaultStudentId={focusedStudentId}
                 />
 
                 {/* 班級管理 Modal */}
@@ -1078,12 +1206,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         setHistoryStudent(null);
                     }}
                     student={historyStudent}
-                    onRestore={(comment) => {
-                        if (historyStudent) {
-                            updateStudent(historyStudent.id, 'comment', comment);
-                            syncComment(historyStudent.id, comment);
-                        }
-                    }}
+                    onRestore={handleRestoreComment}
                 />
 
                 {/* 管理員面板 */}
@@ -1096,7 +1219,11 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 {/* Excel 匯入/匯出 */}
                 <ImportExportModal
                     isOpen={isImportExportOpen}
-                    onClose={() => setIsImportExportOpen(false)}
+                    onClose={() => {
+                        setIsImportExportOpen(false);
+                        setImportFile(null);
+                    }}
+                    initialFile={importFile}
                     students={displayStudents}
                     onImport={viewingUser ? null : handleImportStudents}
                     currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
@@ -1153,7 +1280,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 effectiveMode={effectiveMode}
                 onSetTheme={setThemePref}
                 onCycleTheme={cycleTheme}
-                onLogout={onLogout}
+                onLogout={handleLogout}
                 hasApiKey={apiKeyConfigured}
                 templateCount={templateCount}
                 currentClassName={currentClassName}
@@ -1183,12 +1310,15 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         onGenerateStudents={handleGenerateStudents}
                         onGenerateNumbers={handleGenerateNumbers}
                         onClearInput={() => setRawInput('')}
+                        onImportFile={openImportWith}
+                        parsedNames={parsedNames}
+                        duplicateCount={duplicateFlags.filter(Boolean).length}
                         isGenerating={isGenerating}
                     />
 
                     <GeneratePanel
                         students={filteredStudents}
-                        selectedIds={viewingUser ? viewingSelectedIds : selectedIds}
+                        selectedIds={visibleSelectedIds}
                         isGenerating={isGenerating}
                         extraSettings={extraSettings}
                         setExtraSettings={setExtraSettings}
@@ -1270,7 +1400,11 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     <div data-guide="student-list">
                     <StudentTable
                         students={filteredStudents}
-                        selectedIds={viewingUser ? viewingSelectedIds : selectedIds}
+                        selectedIds={visibleSelectedIds}
+                        hiddenSelectedCount={checkedIds.size - visibleSelectedIds.size}
+                        isFiltering={isFiltering}
+                        onClearFilters={clearFilters}
+                        isLoadFailed={isLoadFailed && !viewingUser}
                         focusedStudentId={viewingUser ? viewingFocusedStudentId : focusedStudentId}
                         isGenerating={isGenerating}
                         isGeneratingSingle={isGeneratingSingle}

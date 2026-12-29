@@ -67,10 +67,13 @@ const AuthWrapper = ({ children }) => {
         const result = await userService.submitApplication(uid, schoolInfo, requestedClasses);
         if (result.success) {
             // 重新取得使用者資料以更新狀態
-            const updatedUser = await userService.get(uid);
-            if (updatedUser) {
-                setUser(updatedUser);
-            }
+            const updatedUser = await userService.get(uid).catch((error) => {
+                console.error('註冊後讀取使用者資料失敗:', error);
+                return null;
+            });
+            // 已經註冊好了，只是新資料沒讀到：請老師重新整理，不要再送一次
+            if (!updatedUser) return { ...result, needsReload: true };
+            setUser(updatedUser);
         }
         return result;
     };
