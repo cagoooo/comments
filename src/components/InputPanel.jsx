@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useMemo } from 'react';
-import { Plus, RefreshCw, Hash, FileSpreadsheet, Upload, ArrowRight } from 'lucide-react';
+import { Plus, Eraser, Hash, FileSpreadsheet, Upload, ArrowRight } from 'lucide-react';
 // excelHelper 走動態 import (TD7 主 bundle 瘦身)：xlsx ~600 KB 改成只在使用者
 // 拖拽 / 選擇檔案時才下載，主 bundle 砍掉 600 KB
 import { useToast } from '../contexts/ToastContext';
@@ -18,7 +18,7 @@ const InputPanel = ({
     setNumberCount,
     onGenerateStudents,
     onGenerateNumbers,
-    onResetList,
+    onClearInput,
     onImportFromExcel,
     isGenerating,
 }) => {
@@ -109,20 +109,21 @@ const InputPanel = ({
                             ].join(' ')}
                             style={{ boxShadow: 'inset 0 1px 0 rgba(31,27,22,0.04)' }}
                         >
-                            <div className="absolute top-3 right-3 text-[10px] font-mono text-[var(--ink-mute)] tracking-wider pointer-events-none z-10">
-                                {lineCount} lines · drag .xlsx here
-                            </div>
+                            {lineCount > 0 && (
+                                <div className="absolute top-2.5 right-3 text-[12px] font-bold text-[var(--ink-soft)] pointer-events-none z-10">
+                                    {lineCount} 位
+                                </div>
+                            )}
 
                             <textarea
                                 value={rawInput}
                                 onChange={(e) => setRawInput(e.target.value)}
                                 disabled={isGenerating}
                                 placeholder={[
-                                    '一行一位學生姓名，例如：',
+                                    '在這裡打字，一行一位學生，例如：',
                                     '王小明',
                                     '李大華',
-                                    '',
-                                    '或拖拽 .xlsx 到此處批次匯入',
+                                    '也可以把 Excel 檔拖進來',
                                 ].join('\n')}
                                 className="w-full min-h-[160px] p-4 pt-4 bg-transparent outline-none text-[14px] leading-[28px] resize-none text-[var(--ink)] placeholder:text-[var(--ink-mute)] placeholder:leading-[28px]"
                                 aria-label="學生名單輸入區"
@@ -199,15 +200,16 @@ const InputPanel = ({
                             className="hidden"
                         />
 
-                        {/* 清空（ghost） */}
+                        {/* 只清掉輸入框的字，不會動到已加入的學生（刪除全班在下載列右邊） */}
                         <button
-                            onClick={onResetList}
-                            disabled={isGenerating}
+                            onClick={onClearInput}
+                            disabled={isGenerating || !rawInput}
                             className="b-dash r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-[12px] sm:text-[13px] text-[var(--ink-soft)] hover:text-[var(--coral)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
-                            aria-label="清空名單"
+                            title="只清空輸入框，不會刪除已加入的學生"
+                            aria-label="清空輸入框，不會刪除已加入的學生"
                         >
-                            <RefreshCw size={14} strokeWidth={1.8} />
-                            <span>清空</span>
+                            <Eraser size={14} strokeWidth={1.8} />
+                            <span>清空輸入框</span>
                         </button>
                     </div>
                 </div>

@@ -55,6 +55,12 @@ const SemesterReportModal = lazy(() => import('./components/SemesterReportModal'
 // Firebase
 import { templateService, classService, historyService, settingsService, adminConfigService, userService, USER_ROLES, studentService } from './firebase';
 
+/** 有寫好的評語（空白、錯誤訊息都不算） */
+const hasRealComment = (student) => Boolean(student.comment?.trim()) && !student.comment.includes('❌');
+
+/** 批次產生被老師按「停止」時的記號 */
+const STOPPED = Symbol('stopped');
+
 /**
  * 點石成金蜂🐝 - AI 評語產生器
  * 主應用元件
@@ -64,7 +70,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const { toast } = useToast();
 
     // --- 對話框 Hook ---
-    const { dialog, closeDialog, showConfirm, showAlert } = useDialog();
+    const { dialog, closeDialog, showConfirm, showChoice, showAlert } = useDialog();
 
     // --- 管理員面板 ---
     const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
@@ -96,12 +102,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const [isTourOpen, setIsTourOpen] = useState(false);
 
     // --- 本地狀態 ---
-    const [rawInput, setRawInput] = useState("王小明\n李大華\n張美麗");
+    const [rawInput, setRawInput] = useState('');
     const [numberCount, setNumberCount] = useState(30);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [focusedStudentId, setFocusedStudentId] = useState(null);
     const [progress, setProgress] = useState({ current: 0, total: 0 });
+    const stopBatchRef = React.useRef(null); // 批次產生中才有值，呼叫就立刻停止
     const [isMobile, setIsMobile] = useState(false);
 
     // 風格設定
@@ -496,13 +503,19 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             const numStr = i < 10 ? `0${i}` : `${i}`;
             numbers.push(`${numStr}號`);
         }
-        const numbersText = numbers.join('\n');
-        setRawInput(prev => prev ? `${prev}\n${numbersText}` : numbersText);
+        // 已經在框裡的座號不重複加（按兩次也不會變兩倍）
+        setRawInput(prev => {
+            const lines = prev.split('\n').map(line => line.trim()).filter(Boolean);
+            const existing = new Set(lines);
+            return [...lines, ...numbers.filter(n => !existing.has(n))].join('\n');
+        });
     };
 
-    // 清空列表
+    // 刪除全班
     const handleResetList = () => {
-        showConfirm("清空確認", "確定要清空所有學生資料嗎？此操作無法復原。", () => {
+        const written = students.filter(hasRealComment).length;
+        const detail = written > 0 ? `名單、標籤和 ${written} 則寫好的評語` : '名單和標籤';
+        showConfirm("刪除全班資料", `會刪除全部 ${students.length} 位學生的${detail}，刪除後無法復原，需要留底請先下載。`, () => {
             resetStudents();
             closeDialog();
         });
@@ -571,46 +584,103 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         });
     };
 
-    // 批次生成評語（整合 Firebase 同步）
-    const handleBatchGenerate = async (onlySelected = false) => {
-        setIsGenerating(true);
-        const studentsToProcess = students.filter(s => onlySelected ? selectedIds.has(s.id) : true);
-        const total = studentsToProcess.length;
+    /**
+     * 按下「全部生成」「生成已選」或快捷鍵：已經有寫好的評語就先問，不直接蓋掉
+     */
+    const requestBatchGenerate = (onlySelected = false) => {
+        if (isGenerating || viewingUser) return;
+        const targets = students.filter(s => onlySelected ? selectedIds.has(s.id) : true);
+        if (targets.length === 0) return;
 
-        if (total === 0) {
-            setIsGenerating(false);
+        // 沒有金鑰一定失敗，直接帶去設定
+        if (!hasApiKey()) {
+            toast.info('要先設定 AI 金鑰才能產生評語');
+            setIsApiKeyModalOpen(true);
             return;
         }
 
+        const missing = targets.filter(s => !hasRealComment(s));
+        const writtenCount = targets.length - missing.length;
+        if (writtenCount === 0) {
+            runBatchGenerate(targets);
+            return;
+        }
+
+        const scope = onlySelected ? '選取的' : '全班';
+        const historyNote = '重寫前會先把舊評語存進每位學生的「歷史」，之後可以還原。';
+        const rewrite = {
+            label: `${scope} ${targets.length} 位都重寫`,
+            color: 'peach',
+            onClick: () => runBatchGenerate(targets),
+        };
+
+        if (missing.length > 0) {
+            showChoice(
+                `有 ${writtenCount} 位已經寫好評語`,
+                `要保留這些評語，只幫其他 ${missing.length} 位產生嗎？${historyNote}`,
+                [{ label: `只產生還沒有的 ${missing.length} 位`, onClick: () => runBatchGenerate(missing) }, rewrite]
+            );
+        } else {
+            showChoice(`${scope} ${targets.length} 位都有評語了`, `要全部重寫嗎？${historyNote}`, [rewrite]);
+        }
+    };
+
+    /**
+     * 批次生成評語（整合 Firebase 同步）
+     * - 要重寫的學生，先把舊評語存進歷史；存不進去就不重寫，避免救不回來
+     * - 按「停止」會立刻結束：已完成的保留，正在產生的那一位恢復原本的評語
+     */
+    const runBatchGenerate = async (targets) => {
+        const total = targets.length;
+        let stopped = false;
+        const stopSignal = new Promise(resolve => {
+            stopBatchRef.current = () => { stopped = true; resolve(STOPPED); };
+        });
+        const orStop = (promise) => Promise.race([promise, stopSignal]);
+        const showComment = (id, comment) => setStudents(prev => prev.map(s =>
+            s.id === id ? { ...s, comment } : s
+        ));
+
+        setIsGenerating(true);
         setProgress({ current: 0, total });
 
         let successCount = 0;
         let errorCount = 0;
         let fatalMessage = '';
 
-        for (let i = 0; i < total; i++) {
-            const student = studentsToProcess[i];
+        for (let i = 0; i < total && !stopped; i++) {
+            const student = targets[i];
             const previousComment = student.comment || '';
 
+            if (hasRealComment(student)) {
+                try {
+                    if (await orStop(historyService.add(student.id, previousComment, globalStyles)) === STOPPED) break;
+                } catch (e) {
+                    console.error('儲存歷史失敗，保留原本評語:', e);
+                    errorCount++;
+                    setProgress(prev => ({ ...prev, current: i + 1 }));
+                    continue;
+                }
+            }
+
             // 清空當前評語（顯示產生中）
-            setStudents(prev => prev.map(s =>
-                s.id === student.id ? { ...s, comment: "" } : s
-            ));
+            showComment(student.id, '');
 
             const combinedTraits = [
                 ...student.selectedTags,
                 student.manualTraits
             ].filter(Boolean).join("、");
 
-            const aiComment = await callGeminiAPI(student.name, combinedTraits, globalStyles, extraSettings);
-            const failed = aiComment.includes("❌");
+            const aiComment = await orStop(callGeminiAPI(student.name, combinedTraits, globalStyles, extraSettings));
+            if (aiComment === STOPPED) {
+                showComment(student.id, previousComment);
+                break;
+            }
 
-            if (failed) {
+            if (aiComment.includes("❌")) {
                 errorCount++;
                 // 失敗時保留原本的評語，不把錯誤訊息寫進雲端蓋掉老師之前的成果
-                setStudents(prev => prev.map(s =>
-                    s.id === student.id ? { ...s, comment: previousComment || aiComment } : s
-                ));
+                showComment(student.id, previousComment || aiComment);
                 // 金鑰無效、額度用完：下一位一樣會失敗，直接停下來，不要白跑整班
                 if (isFatalFailure(aiComment)) {
                     fatalMessage = aiComment.replace(/^❌\s*/, '');
@@ -618,15 +688,14 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                 }
             } else {
                 successCount++;
-                setStudents(prev => prev.map(s =>
-                    s.id === student.id ? { ...s, comment: aiComment } : s
-                ));
-                await syncComment(student.id, aiComment);
+                showComment(student.id, aiComment);
+                await orStop(syncComment(student.id, aiComment));
             }
 
             setProgress(prev => ({ ...prev, current: i + 1 }));
         }
 
+        stopBatchRef.current = null;
         setIsGenerating(false);
         setProgress({ current: 0, total: 0 });
 
@@ -634,9 +703,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         if (successCount > 0) guideToSoon('student-list');
 
         // Toast 通知 - 根據結果顯示不同類型
+        const untouched = total - successCount - errorCount;
         if (fatalMessage) {
             const done = successCount > 0 ? `已完成 ${successCount} 位，` : '';
             toast.error(`${done}已暫停批次產生：${fatalMessage}`);
+        } else if (stopped && untouched > 0) {
+            const failedText = errorCount > 0 ? `，${errorCount} 位失敗` : '';
+            toast.info(`已停止，完成 ${successCount} 位${failedText}，其他 ${untouched} 位沒有變動`);
         } else if (errorCount > 0 && successCount === 0) {
             // 全部失敗（多半是連線問題）
             toast.error(`生成失敗，請檢查網路後再試一次`);
@@ -732,6 +805,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         const student = students.find(s => s.id === studentId);
         if (!student) return;
 
+        // 沒有金鑰一定失敗，直接帶去設定
+        if (!hasApiKey()) {
+            toast.info('要先設定 AI 金鑰才能產生評語');
+            setIsApiKeyModalOpen(true);
+            return;
+        }
+
         setIsGeneratingSingle(studentId);
 
         // 先儲存舊評語到歷史（如果有的話）
@@ -750,13 +830,15 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         const aiComment = await callGeminiAPI(student.name, combinedTraits, globalStyles, extraSettings);
 
-        // 更新本地狀態
+        // 失敗時保留原本的評語，錯誤訊息不寫進雲端
+        const failed = aiComment.includes("❌");
+        const nextComment = failed && hasRealComment(student) ? student.comment : aiComment;
         setStudents(prev => prev.map(s =>
-            s.id === studentId ? { ...s, comment: aiComment } : s
+            s.id === studentId ? { ...s, comment: nextComment } : s
         ));
 
         // 同步到 Firebase
-        await syncComment(studentId, aiComment);
+        if (!failed) await syncComment(studentId, aiComment);
 
         setIsGeneratingSingle(null);
 
@@ -784,14 +866,16 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         const aiComment = await callGeminiAPI(student.name, combinedTraits, globalStyles, extraSettings);
 
-        // 更新本地狀態
+        // 失敗時保留原本的評語，錯誤訊息不寫進老師的資料
+        const failed = aiComment.includes("❌");
+        const nextComment = failed && hasRealComment(student) ? student.comment : aiComment;
         setViewingStudents(prev => prev.map(s =>
-            s.id === studentId ? { ...s, comment: aiComment } : s
+            s.id === studentId ? { ...s, comment: nextComment } : s
         ));
 
         // 同步到 Firebase
         try {
-            await studentService.updateByUserId(viewingUser.id, studentId, { comment: aiComment });
+            if (!failed) await studentService.updateByUserId(viewingUser.id, studentId, { comment: aiComment });
         } catch (error) {
             console.error('管理員同步評語失敗:', error);
         }
@@ -848,13 +932,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         const adjustedComment = await adjustComment(student.comment, adjustType, tone);
 
-        // 更新本地狀態
-        setStudents(prev => prev.map(s =>
-            s.id === studentId ? { ...s, comment: adjustedComment } : s
-        ));
-
-        // 同步到 Firebase
-        await syncComment(studentId, adjustedComment);
+        // 調整失敗就維持原本的評語，不把錯誤訊息寫進去
+        if (!adjustedComment.includes("❌")) {
+            setStudents(prev => prev.map(s =>
+                s.id === studentId ? { ...s, comment: adjustedComment } : s
+            ));
+            await syncComment(studentId, adjustedComment);
+        }
 
         setAdjustingStudentId(null);
 
@@ -888,13 +972,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             // Ctrl+G: 生成評語
             if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
                 e.preventDefault();
-                if (isGenerating) return;
+                if (isGenerating || dialog.isOpen) return;
 
                 if (focusedStudentId) {
                     handleSingleGenerate(focusedStudentId);
                 } else {
                     const hasSelection = selectedIds.size > 0;
-                    handleBatchGenerate(hasSelection);
+                    requestBatchGenerate(hasSelection);
                 }
             }
 
@@ -908,7 +992,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isGenerating, focusedStudentId, selectedIds, handleSingleGenerate, handleBatchGenerate]);
+    }, [isGenerating, focusedStudentId, selectedIds, dialog.isOpen, handleSingleGenerate, requestBatchGenerate]);
 
     return (
         <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-20 md:pb-0">{/* pb-20 給 < md 的 MobileTabBar 留空間 */}
@@ -920,7 +1004,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             <Dialog dialog={dialog} closeDialog={closeDialog} />
 
             {/* 生成中載入層 */}
-            {isGenerating && <LoadingOverlay progress={progress} />}
+            {isGenerating && <LoadingOverlay progress={progress} onStop={() => stopBatchRef.current?.()} />}
 
             {/* Lazy Modal 區塊 - 使用 Suspense 包裹 */}
             <Suspense fallback={<LazyLoading />}>
@@ -1082,7 +1166,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         setNumberCount={setNumberCount}
                         onGenerateStudents={handleGenerateStudents}
                         onGenerateNumbers={handleGenerateNumbers}
-                        onResetList={handleResetList}
+                        onClearInput={() => setRawInput('')}
                         isGenerating={isGenerating}
                     />
 
@@ -1092,8 +1176,8 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         isGenerating={isGenerating}
                         extraSettings={extraSettings}
                         setExtraSettings={setExtraSettings}
-                        onGenerateSelected={viewingUser ? () => { } : () => handleBatchGenerate(true)}
-                        onGenerateAll={viewingUser ? () => { } : () => handleBatchGenerate(false)}
+                        onGenerateSelected={viewingUser ? () => { } : () => requestBatchGenerate(true)}
+                        onGenerateAll={viewingUser ? () => { } : () => requestBatchGenerate(false)}
                         onDownload={handleDownload}
                         onDeleteSelected={viewingUser ? deleteViewingSelected : handleDeleteSelected}
                         onResetList={viewingUser ? () => { } : handleResetList}

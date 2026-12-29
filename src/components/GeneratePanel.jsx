@@ -183,7 +183,7 @@ const GeneratePanel = ({
                         </div>
                     )}
 
-                    {/* ── 下載 + 全部清空 ───────────────────── */}
+                    {/* ── 下載 + 刪除全班 ───────────────────── */}
                     <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold" data-guide="export">
                         <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-[var(--ink-soft)] mr-1">下載</span>
@@ -230,9 +230,9 @@ const GeneratePanel = ({
                                     onClick={onResetList}
                                     disabled={isGenerating || !hasStudents}
                                     className="text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1 disabled:opacity-50"
-                                    aria-label="全部清空"
+                                    aria-label="刪除全班學生資料"
                                 >
-                                    <Trash2 size={11} strokeWidth={1.8} /> 全部清空
+                                    <Trash2 size={11} strokeWidth={1.8} /> 刪除全班
                                 </button>
                             </div>
                         )}

@@ -27,6 +27,23 @@ export const useDialog = () => {
         });
     }, []);
 
+    /**
+     * 多選一對話框
+     * @param {string} title
+     * @param {string} message
+     * @param {Array<{ label: string, color?: string, onClick?: () => void }>} actions - 第一個是建議選項；按下任一個都會關閉
+     */
+    const showChoice = useCallback((title, message, actions) => {
+        setDialog({
+            isOpen: true,
+            type: 'choice',
+            title,
+            message,
+            actions,
+            onConfirm: null
+        });
+    }, []);
+
     const showAlert = useCallback((message) => {
         setDialog({
             isOpen: true,
@@ -41,6 +58,7 @@ export const useDialog = () => {
         dialog,
         closeDialog,
         showConfirm,
+        showChoice,
         showAlert
     };
 };

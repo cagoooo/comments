@@ -8,12 +8,14 @@ import { Btn } from './atoms';
  *
  * Props 保留：dialog（{ isOpen, type, title, message, onConfirm }）+ closeDialog。
  * - type === 'confirm' → coral 警告色 + 取消/確定 兩鈕
+ * - type === 'choice'  → honey 訊息色 + dialog.actions 多個選項（第一個是建議選項）+ 取消
  * - 其他              → honey 訊息色 + 知道了 單鈕
  */
 const Dialog = ({ dialog, closeDialog }) => {
     if (!dialog.isOpen) return null;
 
     const isConfirm = dialog.type === 'confirm';
+    const isChoice = dialog.type === 'choice';
     const tapeColor = isConfirm ? 'coral' : 'honey';
     const Icon = isConfirm ? AlertTriangle : Info;
 
@@ -21,13 +23,30 @@ const Dialog = ({ dialog, closeDialog }) => {
         <ModalShell
             open={dialog.isOpen}
             onClose={closeDialog}
-            width={420}
+            width={isChoice ? 520 : 420}
             tapeColor={tapeColor}
             icon={<Icon size={18} strokeWidth={1.8} />}
             title={dialog.title}
             footer={
-                <div className="flex justify-end gap-2 sm:gap-3">
-                    {isConfirm ? (
+                <div className={isChoice ? 'flex flex-col gap-2.5' : 'flex justify-end gap-2 sm:gap-3'}>
+                    {isChoice ? (
+                        <>
+                            {dialog.actions.map((action, i) => (
+                                <Btn
+                                    key={action.label}
+                                    size="lg"
+                                    color={action.color || (i === 0 ? 'mint' : 'paper')}
+                                    onClick={() => { closeDialog(); action.onClick?.(); }}
+                                    className="w-full"
+                                >
+                                    {action.label}
+                                </Btn>
+                            ))}
+                            <Btn variant="ghost" onClick={closeDialog} className="w-full">
+                                取消
+                            </Btn>
+                        </>
+                    ) : isConfirm ? (
                         <>
                             <Btn variant="outline" onClick={closeDialog} size="sm">
                                 取消

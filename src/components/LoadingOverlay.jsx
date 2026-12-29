@@ -1,12 +1,13 @@
 import React from 'react';
-import { Card } from './atoms';
+import { Square } from 'lucide-react';
+import { Card, Btn } from './atoms';
 
 /**
  * 載入覆蓋層 — 批次生成評語時顯示
  *
- * 蜜蜂 bee-bob 動畫 + 蜜糖進度條 + 鼓勵語。
+ * 蜜蜂 bee-bob 動畫 + 蜜糖進度條 + 鼓勵語 + 停止按鈕（已完成的會保留）。
  */
-const LoadingOverlay = ({ progress }) => {
+const LoadingOverlay = ({ progress, onStop }) => {
     const percentage = progress?.total > 0
         ? Math.round((progress.current / progress.total) * 100)
         : 0;
@@ -101,6 +102,15 @@ const LoadingOverlay = ({ progress }) => {
                 <p className="text-[14px] sm:text-[16px] font-bold" style={{ color: 'var(--coral)' }}>
                     辛苦了各位老師 ❤️
                 </p>
+
+                {onStop && (
+                    <div className="mt-5 flex flex-col items-center gap-2">
+                        <Btn size="lg" onClick={onStop} icon={<Square size={14} strokeWidth={2.4} />}>
+                            停止產生
+                        </Btn>
+                        <p className="text-[13px] text-[var(--ink-soft)]">已完成的評語會保留，其他學生不會變動</p>
+                    </div>
+                )}
             </Card>
         </div>
     );
