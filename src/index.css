@@ -27,6 +27,9 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 輸入框預設有最小寬度，和按鈕排在同一列時會撐出手機畫面 */
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-width: 0; }
+
 /* 電腦螢幕越大，文字和按鈕一起放大；只限螢幕，不影響列印版面 */
 @media screen and (min-width: 1280px) {
   html { font-size: 106.25%; }
