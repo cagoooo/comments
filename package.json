@@ -31,7 +31,7 @@
     "@grpc/grpc-js": "^1.13.6",
     "dompurify": "^3.5.0",
     "es-toolkit": "^1.53.1",
-    "glob": "^15.0.5",
+    "glob": "^15.0.14",
     "minimatch": "^11.0.8"
   }
 }
