@@ -156,7 +156,7 @@ const PWAUpdatePrompt = () => {
 
     return (
         <div
-            className="fixed left-1/2 -translate-x-1/2 bottom-[88px] md:bottom-6 z-[60] w-[calc(100%-1.5rem)] max-w-[32.5rem] pointer-events-none"
+            className="fixed left-1/2 -translate-x-1/2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-6 z-[60] w-[calc(100%-1.5rem)] max-w-[32.5rem] pointer-events-none"
             role="status"
             aria-live="polite"
         >

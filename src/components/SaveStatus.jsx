@@ -67,7 +67,7 @@ const SaveStatus = ({ saveState, onRetry }) => {
 
     return (
         <div
-            className="fixed z-[45] left-3 bottom-[88px] md:left-6 md:bottom-6 max-w-[calc(100vw-1.5rem)]"
+            className="fixed z-[45] left-3 bottom-[calc(60px+env(safe-area-inset-bottom))] md:left-6 md:bottom-6 max-w-[calc(100vw-1.5rem)]"
             role={view?.canRetry ? 'alert' : 'status'}
         >
             {view && (

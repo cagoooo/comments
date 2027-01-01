@@ -146,12 +146,13 @@ const MobileTabBar = ({
                 </>
             )}
 
-            {/* main tab bar */}
+            {/* main tab bar：貼齊畫面底部的一條細列（圖示和字並排，高度約 48px）。
+                after 往下多鋪一段同色底，iPhone Safari 半透明網址列後面才不會透出內容 */}
             <nav
-                className="fixed bottom-0 left-0 right-0 z-30 md:hidden px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"
+                className="fixed bottom-0 left-0 right-0 z-30 md:hidden bg-[var(--card)] border-t-2 border-[var(--ink)] pb-[env(safe-area-inset-bottom)] after:content-[''] after:absolute after:inset-x-0 after:top-full after:h-32 after:bg-[var(--card)]"
                 aria-label="主要功能列"
             >
-                <div className="max-w-[30rem] mx-auto bg-white b-ink sh-card r-card flex items-center justify-around p-1.5">
+                <div className="max-w-[36rem] mx-auto flex items-stretch gap-0.5 px-1 py-px">
                     <TabButton
                         Icon={List}
                         label="學生"
@@ -200,7 +201,7 @@ const TabButton = ({ Icon, label, active, badge, pulse, onClick, guide, guideWhe
         aria-pressed={active}
         aria-label={label}
         className={[
-            'relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md btn-press',
+            'relative flex-1 min-w-0 min-h-[44px] flex items-center justify-center gap-1 rounded-md whitespace-nowrap btn-press',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft',
             pulse ? 'animate-pulse' : '',
         ].filter(Boolean).join(' ')}
@@ -209,11 +210,11 @@ const TabButton = ({ Icon, label, active, badge, pulse, onClick, guide, guideWhe
             color: 'var(--ink)',
         }}
     >
-        <Icon size={18} strokeWidth={1.8} />
+        <Icon size={18} strokeWidth={1.8} className="shrink-0" />
         <span className="text-ui-xs font-bold">{label}</span>
         {!!badge && (
             <span
-                className="absolute -top-1 -right-0.5 min-w-[1rem] h-[1rem] px-1 b-ink rounded-full text-ui-xs font-mono font-bold flex items-center justify-center"
+                className="absolute -top-1.5 right-0 min-w-[1rem] h-[1rem] px-1 b-ink rounded-full text-ui-xs font-mono font-bold flex items-center justify-center"
                 style={{ background: 'var(--coral)', color: 'white' }}
             >
                 {typeof badge === 'string' ? badge : (badge > 9 ? '9+' : badge)}

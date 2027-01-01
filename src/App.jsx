@@ -1134,7 +1134,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     }, [isGenerating, focusedStudentId, visibleSelectedIds, dialog.isOpen, handleSingleGenerate, requestBatchGenerate, saveAndReport]);
 
     return (
-        <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-20 md:pb-0">{/* pb-20 給 < md 的 MobileTabBar 留空間 */}
+        <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-14 md:pb-0">{/* pb-14 給 < md 的 MobileTabBar 留空間 */}
 
             {/* 資料載入中 */}
             {isLoading && <DataLoading />}
