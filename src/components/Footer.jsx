@@ -29,7 +29,7 @@ const Footer = () => {
                     </div>
 
                     {/* 中：阿凱老師署名（akai-author-footer skill 要求） */}
-                    <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
+                    <div className="flex items-center justify-center flex-wrap gap-x-1.5 text-[var(--ink-soft)]">
                         <span>Made with</span>
                         <Heart size={14} strokeWidth={2} style={{ color: 'var(--coral)' }} fill="var(--coral)" aria-label="愛心" />
                         <span>by</span>
@@ -43,7 +43,7 @@ const Footer = () => {
                             阿凱老師
                         </a>
                         <span className="text-[var(--ink-mute)]">·</span>
-                        <span className="text-[var(--ink-mute)] hidden sm:inline">桃園市石門國小</span>
+                        <span className="text-[var(--ink-mute)]">桃園市石門國小</span>
                     </div>
 
                     {/* 右：版權年份 */}

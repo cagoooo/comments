@@ -600,13 +600,13 @@ const SharedApiKeyPanel = ({
     return (
     <Card style={{ background: 'var(--honey-soft)' }} className="overflow-hidden">
         <div
-            className="p-3 border-b-2 border-[var(--ink)] flex items-center gap-2"
+            className="p-3 border-b-2 border-[var(--ink)] flex flex-wrap items-center gap-2"
             style={{ background: 'var(--honey)' }}
         >
             <Key size={18} strokeWidth={1.8} />
             <span className="font-black text-ui-md">共享 API Key 管理</span>
             {authorizedCount > 0 && (
-                <Chip color="ink" soft={false} size="sm">{authorizedCount} 人已授權</Chip>
+                <Chip color="paper" soft={false} size="sm">{authorizedCount} 人已授權</Chip>
             )}
         </div>
         <div className="p-3 sm:p-4 space-y-3">
@@ -620,7 +620,7 @@ const SharedApiKeyPanel = ({
                         value={sharedApiKeyInput}
                         onChange={(e) => setSharedApiKeyInput(e.target.value)}
                         placeholder="輸入您的付費 API Key…"
-                        className="flex-1 px-3 h-10 b-ink r-btn font-mono text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
+                        className="w-full sm:w-auto sm:flex-1 px-3 h-10 b-ink r-btn font-mono text-ui-base outline-none focus:ring-2 focus:ring-honey-soft"
                         disabled={isSavingSharedKey}
                     />
                     <div className="flex gap-2">

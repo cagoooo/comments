@@ -111,7 +111,7 @@ const Header = ({
                         <div className="flex items-center gap-1.5 sm:gap-2 text-ui-xs sm:text-ui-sm min-w-0">
                             <button
                                 onClick={onOpenClasses}
-                                className="inline-flex items-center gap-1 h-7 min-h-0 min-w-0 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] focus-visible:outline-none focus-visible:text-[var(--ink)]"
+                                className="relative after:content-[''] after:absolute after:-inset-x-1 after:-top-1 after:-bottom-3 inline-flex items-center gap-1 h-7 min-h-0 min-w-0 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] focus-visible:outline-none focus-visible:text-[var(--ink)]"
                                 aria-label="選擇班級"
                             >
                                 <School size={15} strokeWidth={1.8} className="shrink-0" />

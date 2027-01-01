@@ -227,7 +227,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                             style={{
                                 background: schoolMode === 'custom' ? 'var(--lav)' : 'var(--card)',
                             }}
-                            className="flex-1 b-ink r-btn px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 whitespace-nowrap b-ink r-btn px-1 sm:px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             aria-pressed={schoolMode === 'custom'}
                         >
                             ✏️ 輸入學校
@@ -239,7 +239,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                 style={{
                                     background: schoolMode === 'select' ? 'var(--lav)' : 'var(--card)',
                                 }}
-                                className="flex-1 b-ink r-btn px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="flex-1 whitespace-nowrap b-ink r-btn px-1 sm:px-3 h-9 font-bold text-ui-sm btn-press inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-pressed={schoolMode === 'select'}
                             >
                                 📋 選擇現有
@@ -249,7 +249,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
 
                     {schoolMode === 'custom' ? (
                         <div className="space-y-2">
-                            <div className="flex gap-2">
+                            <div className="flex flex-col sm:flex-row gap-2">
                                 <select
                                     value={customCity}
                                     onChange={(e) => setCustomCity(e.target.value)}
@@ -265,7 +265,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                     value={customSchoolName}
                                     onChange={(e) => setCustomSchoolName(e.target.value)}
                                     placeholder="輸入學校名稱（例：石門國小）"
-                                    className="flex-1 px-3 h-10 b-ink r-btn text-ui-base font-medium outline-none focus:ring-2 focus:ring-honey-soft"
+                                    className="w-full sm:w-auto sm:flex-1 px-3 h-10 b-ink r-btn text-ui-base font-medium outline-none focus:ring-2 focus:ring-honey-soft"
                                     aria-label="學校名稱"
                                 />
                             </div>

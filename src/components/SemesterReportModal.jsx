@@ -114,7 +114,7 @@ const SemesterReportModal = ({
 
                     {/* ── 報告基本資訊 ───────────────────────── */}
                     <Card className="p-4 sm:p-5">
-                        <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
+                        <h4 className="font-black text-ui-md flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-3">
                             <Settings size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
                             報告基本資訊
                             <span className="text-ui-xs font-mono text-[var(--ink-mute)]">會顯示在封面與每頁頁首</span>

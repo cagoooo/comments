@@ -219,7 +219,7 @@ const PWAUpdatePrompt = () => {
                             type="button"
                             onClick={handleUpdate}
                             disabled={updating}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-5 text-ui-lg font-bold btn-press disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-2 b-ink sh-btn r-btn h-11 px-3 sm:px-5 text-ui-lg font-bold btn-press disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             style={{ background: 'var(--mint)' }}
                         >
                             <RefreshCw size={17} strokeWidth={2.2} className={updating ? 'animate-spin' : ''} />
@@ -228,7 +228,7 @@ const PWAUpdatePrompt = () => {
                         <button
                             type="button"
                             onClick={handleDismiss}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center b-ink sh-sm r-btn h-11 px-5 text-ui-lg font-bold bg-white btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                            className="flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center b-ink sh-sm r-btn h-11 px-5 text-ui-lg font-bold bg-white btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         >
                             稍後
                         </button>

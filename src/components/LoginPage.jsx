@@ -366,14 +366,14 @@ const LoginPage = ({ onLogin }) => {
                                         type="button"
                                         onClick={handleGoogleLogin}
                                         disabled={isLoading}
-                                        className="mt-5 w-full b-ink sh-btn r-btn h-14 lg:h-16 inline-flex items-center justify-center gap-3 font-bold text-[1.125rem] lg:text-[1.1875rem] btn-press bg-white disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                        className="mt-5 w-full b-ink sh-btn r-btn h-14 lg:h-16 inline-flex items-center justify-center gap-2 sm:gap-3 font-bold text-ui-md min-[360px]:text-[1.125rem] lg:text-[1.1875rem] btn-press bg-white disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                     >
                                         {isLoading ? (
                                             <span className="text-2xl bee-bob inline-block" aria-hidden="true">🐝</span>
                                         ) : (
                                             <>
                                                 <GoogleG />
-                                                <span>使用 Google 帳號登入</span>
+                                                <span className="whitespace-nowrap">使用 Google 帳號登入</span>
                                             </>
                                         )}
                                     </button>

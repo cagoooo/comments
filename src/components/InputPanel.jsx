@@ -113,10 +113,10 @@ const InputPanel = ({
 
                         {/* 批次產生座號 */}
                         <div
-                            className="b-ink r-btn flex items-center gap-2 sm:gap-3 px-3 sm:px-3.5 h-12"
+                            className="b-ink r-btn flex items-center gap-1.5 sm:gap-3 lg:gap-1.5 xl:gap-3 px-2 sm:px-3.5 lg:px-2 xl:px-3.5 h-12"
                             style={{ background: 'var(--peach-soft)' }}
                         >
-                            <Hash size={17} strokeWidth={1.8} className="shrink-0 hidden sm:block" />
+                            <Hash size={17} strokeWidth={1.8} className="shrink-0 hidden sm:block lg:hidden xl:block" />
                             <span className="font-bold text-ui-base shrink-0">批次產生</span>
                             <input
                                 type="number"
@@ -125,16 +125,16 @@ const InputPanel = ({
                                 value={numberCount}
                                 onChange={(e) => setNumberCount(Number(e.target.value))}
                                 disabled={isGenerating}
-                                className="w-14 h-8 bg-white text-center b-ink r-btn font-mono font-bold text-ui-base outline-none disabled:opacity-50"
+                                className="w-12 sm:w-14 lg:w-12 xl:w-14 h-9 shrink-0 bg-white text-center b-ink r-btn font-mono font-bold text-ui-base outline-none disabled:opacity-50"
                                 aria-label="座號數量"
                             />
                             <span className="font-bold text-ui-base shrink-0">個座號</span>
                             <button
                                 onClick={onGenerateNumbers}
                                 disabled={isGenerating}
-                                className="ml-auto h-8 min-h-0 px-2.5 sm:px-3 bg-white b-ink r-btn font-bold text-ui-sm btn-press sh-sm inline-flex items-center gap-1 shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="ml-auto h-9 min-h-0 px-2 sm:px-3 lg:px-2 xl:px-3 bg-white b-ink r-btn font-bold text-ui-sm btn-press sh-sm inline-flex items-center gap-1 shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             >
-                                產生序號 <ArrowRight size={14} strokeWidth={1.8} className="hidden sm:block" />
+                                產生序號 <ArrowRight size={14} strokeWidth={1.8} className="hidden sm:block lg:hidden xl:block" />
                             </button>
                         </div>
                     </div>

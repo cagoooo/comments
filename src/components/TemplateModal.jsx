@@ -262,7 +262,7 @@ const TemplateCard = ({ template, categories, canApply, targetName, onApply, onC
                             value={template.category || '其他'}
                             onChange={(e) => onCategoryChange(template.id, e.target.value)}
                             onClick={(e) => e.stopPropagation()}
-                            className="b-soft r-btn bg-white px-1.5 py-0.5 text-ui-xs font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-honey-soft"
+                            className="b-soft r-btn bg-white px-1.5 h-9 sm:h-8 text-ui-xs font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-honey-soft"
                             aria-label="變更分類"
                         >
                             {categories.filter(c => c !== '全部').map(cat => (
@@ -284,8 +284,9 @@ const TemplateCard = ({ template, categories, canApply, targetName, onApply, onC
             </div>
 
             {/* preview（bg-lined 紙線稿） */}
-            <div className="px-4 py-3 bg-lined text-ui-base leading-[1.75rem] clamp-3 text-[var(--ink)]/90">
-                {template.content}
+            <div className="px-4 py-3 bg-lined text-ui-base leading-[1.75rem] text-[var(--ink)]/90">
+                {/* 截斷要放在內層：和內距同一層的話，第 4 行會從下方內距露出半截 */}
+                <div className="clamp-3">{template.content}</div>
             </div>
 
             {/* tags */}

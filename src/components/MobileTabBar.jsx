@@ -82,7 +82,7 @@ const MobileTabBar = ({
                         aria-hidden="true"
                     />
                     <div
-                        className="fixed inset-x-0 bottom-0 z-50 md:hidden p-3 pb-3 bg-[var(--paper)] b-ink border-x-2 border-b-0 border-t-2 rounded-t-[24px] sh-card"
+                        className="fixed inset-x-0 bottom-0 z-50 md:hidden max-h-[92dvh] overflow-y-auto overscroll-contain p-3 pb-3 bg-[var(--paper)] b-ink border-x-2 border-b-0 border-t-2 rounded-t-[24px] sh-card"
                         role="dialog"
                         aria-modal="true"
                         aria-label="更多功能"

@@ -46,7 +46,7 @@ const QuickStartBar = ({ steps, onReplayTour, onHide }) => {
                 </div>
             </div>
 
-            <ol className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2.5">
+            <ol className="mt-3 grid grid-cols-5 gap-1 sm:gap-2.5">
                 {steps.map((step, index) => {
                     const isCurrent = current?.id === step.id;
                     return (
@@ -56,7 +56,7 @@ const QuickStartBar = ({ steps, onReplayTour, onHide }) => {
                                 onClick={step.action}
                                 aria-current={isCurrent ? 'step' : undefined}
                                 aria-label={`第 ${index + 1} 步：${step.label}${step.done ? '（已完成）' : ''}`}
-                                className="w-full h-full b-ink r-btn px-1 sm:px-2 py-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="w-full h-full b-ink r-btn px-0 sm:px-2 py-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 style={{
                                     background: step.done
                                         ? 'var(--mint-soft)'
@@ -70,7 +70,7 @@ const QuickStartBar = ({ steps, onReplayTour, onHide }) => {
                                 >
                                     {step.done ? <Check size={16} strokeWidth={3} /> : index + 1}
                                 </span>
-                                <span className="text-ui-xs sm:text-ui-base font-bold leading-tight text-center text-[var(--ink)]">
+                                <span className="text-ui-xs sm:text-ui-base font-bold leading-tight text-center [text-wrap:balance] text-[var(--ink)]">
                                     {step.label}
                                 </span>
                             </button>

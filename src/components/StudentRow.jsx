@@ -161,7 +161,7 @@ const StudentRow = ({
             {/* ── 第 2 欄：學生資訊（號碼 + 姓名 + status + 標籤 + 手動補充） ───────────────────── */}
             <div className="p-4 md:border-r md:border-[var(--line-soft)] space-y-3">
                 {/* mobile 用 header row：NO. 方塊 + checkbox + 姓名 + status */}
-                <div className="md:hidden flex items-center gap-2.5 mb-2">
+                <div className="md:hidden flex items-center gap-2 mb-2">
                     {/* NO. 大方塊 — 對齊 mobile.html 設計 */}
                     <div
                         className="w-12 h-12 shrink-0 b-ink r-btn flex flex-col items-center justify-center font-black"
@@ -174,10 +174,11 @@ const StudentRow = ({
                         </div>
                     </div>
                     {checkbox}
-                    <span className="font-black text-ui-lg truncate flex-1">
+                    <span className="font-black text-ui-lg leading-tight flex-1 min-w-0 [overflow-wrap:anywhere]">
                         <HighlightText text={student.name} highlight={searchQuery} />
                     </span>
-                    <StatusBadge status={status} />
+                    {/* 很窄的手機把位置讓給姓名 */}
+                    <span className="hidden min-[360px]:block shrink-0"><StatusBadge status={status} /></span>
                     {status === 'done' && (
                         <button
                             type="button"

@@ -207,7 +207,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                 value={editName}
                                                 onChange={(e) => setEditName(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleUpdate(cls.id)}
-                                                className="flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md outline-none focus:ring-2 focus:ring-honey-soft"
+                                                className="w-full sm:w-auto sm:flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md outline-none focus:ring-2 focus:ring-honey-soft"
                                                 autoFocus
                                                 aria-label="編輯班級名稱"
                                             />
@@ -244,7 +244,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                             aria-expanded={isExpanded}
                                                         >
                                                             <Users size={15} strokeWidth={1.8} />
-                                                            <span className="hidden sm:inline">{owners.length}</span>
+                                                            <span>{owners.length}</span>
                                                             {isExpanded ? <ChevronUp size={15} strokeWidth={1.8} /> : <ChevronDown size={15} strokeWidth={1.8} />}
                                                         </button>
                                                     )}
@@ -347,7 +347,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                         onChange={(e) => setNewClassName(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                                         placeholder="輸入班級名稱…"
-                                        className="flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md bg-white outline-none focus:ring-2 focus:ring-honey-soft"
+                                        className="w-full sm:w-auto sm:flex-1 px-3 h-10 b-ink r-btn font-bold text-ui-md bg-white outline-none focus:ring-2 focus:ring-honey-soft"
                                         autoFocus
                                         aria-label="新班級名稱"
                                     />

@@ -281,6 +281,20 @@ body {
   }
 }
 
+/* iPhone 點到 16px 以下的輸入框會自動放大整個畫面，手機版一律 16px 起跳 */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px) !important;
+  }
+}
+
+/* 平板用手指點：版面和電腦一樣，但按鈕至少 40px 高（min-h-0 的小按鈕另有放大的感應範圍） */
+@media (min-width: 640.02px) and (pointer: coarse) {
+  button { min-height: 2.5rem; min-width: 2.5rem; }
+}
+
 /* ============================================================
    引導教學（components/guide、utils/guide.js）
    ============================================================ */

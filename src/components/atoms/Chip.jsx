@@ -43,7 +43,7 @@ const Chip = ({
             } : undefined}
             style={{ background: bgVar, color: 'var(--ink)' }}
             className={[
-                'inline-flex items-center gap-1 rounded-full font-bold',
+                'inline-flex items-center gap-1 rounded-full font-bold whitespace-nowrap',
                 'border-2 border-ink',
                 sizes[size],
                 interactive ? 'cursor-pointer btn-press' : '',
@@ -55,7 +55,7 @@ const Chip = ({
                 <button
                     onClick={(e) => { e.stopPropagation(); onClose(); }}
                     aria-label="移除"
-                    className="-mr-1 w-6 h-6 min-w-0 min-h-0 opacity-60 hover:opacity-100 inline-flex items-center justify-center"
+                    className="relative after:content-[''] after:absolute after:-inset-y-1 after:-left-1 after:-right-2 -mr-1 w-6 h-6 min-w-0 min-h-0 opacity-60 hover:opacity-100 inline-flex items-center justify-center"
                     type="button"
                 >
                     <X size={14} strokeWidth={2.3} />

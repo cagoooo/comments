@@ -201,7 +201,7 @@ const BarTeachers = ({ teachers }) => {
                         tick={{ fontSize: 13, fill: ink, fontWeight: 700 }}
                         stroke={ink}
                         strokeWidth={1.5}
-                        width={70}
+                        width={108}
                     />
                     <Tooltip
                         content={({ active, payload }) => {
