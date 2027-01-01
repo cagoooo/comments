@@ -49,7 +49,7 @@ const InstallPrompt = () => {
     if (!showBanner) return null;
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-[100] animate-in">
+        <div className="fixed bottom-[calc(60px+env(safe-area-inset-bottom)+var(--dock,0px))] md:bottom-[calc(1rem+var(--dock,0px))] left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-[100] animate-in">
             <div className="bg-[#2D3436] text-white p-4 rounded-lg border-3 border-[#FECA57] shadow-[4px_4px_0_#FECA57] flex items-center gap-3">
                 <div className="text-3xl">🐝</div>
                 <div className="flex-1">
@@ -65,7 +65,8 @@ const InstallPrompt = () => {
                 </button>
                 <button
                     onClick={handleDismiss}
-                    className="text-white/50 hover:text-white p-1"
+                    className="text-white/80 hover:text-white p-1"
+                    aria-label="關閉安裝提醒"
                 >
                     <X size={18} />
                 </button>

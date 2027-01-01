@@ -275,7 +275,7 @@ const TemplateCard = ({ template, categories, canApply, targetName, onApply, onC
                 <button
                     type="button"
                     onClick={() => setIsConfirming(true)}
-                    className="w-9 h-9 b-soft r-btn bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] shrink-0"
+                    className="w-9 h-9 b-soft r-btn bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral-ink)] shrink-0"
                     aria-label="刪除範本"
                     title="刪除範本"
                 >
@@ -331,7 +331,7 @@ const TemplateCard = ({ template, categories, canApply, targetName, onApply, onC
                     aria-label={copied ? '已複製' : '複製內容'}
                 >
                     {copied
-                        ? <Check size={16} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                        ? <Check size={16} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} />
                         : <Copy size={16} strokeWidth={1.8} />}
                 </button>
             </div>

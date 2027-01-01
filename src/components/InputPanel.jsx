@@ -20,6 +20,7 @@ const InputPanel = ({
     parsedNames, // 目前輸入框辨識出來的學生（{ number?, name }）
     duplicateCount,
     isGenerating,
+    targetClassName = '', // 目前看的班級，新學生會加到這一班
 }) => {
     const fileInputRef = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
@@ -111,6 +112,12 @@ const InputPanel = ({
                             </div>
                         )}
 
+                        {targetClassName && (
+                            <div className="text-ui-sm text-[var(--ink-soft)]">
+                                新加入的學生會放在「<span className="font-bold text-[var(--ink)]">{targetClassName}</span>」
+                            </div>
+                        )}
+
                         {/* 批次產生座號 */}
                         <div
                             className="b-ink r-btn flex items-center gap-1.5 sm:gap-3 lg:gap-1.5 xl:gap-3 px-2 sm:px-3.5 lg:px-2 xl:px-3.5 h-12"
@@ -182,7 +189,7 @@ const InputPanel = ({
                         <button
                             onClick={onClearInput}
                             disabled={isGenerating || !rawInput}
-                            className="b-dash r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-ui-sm sm:text-ui-base text-[var(--ink-soft)] hover:text-[var(--coral)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                            className="b-dash r-btn flex-1 md:flex-none md:h-11 py-2.5 md:py-0 flex items-center justify-center gap-2 font-bold text-ui-sm sm:text-ui-base text-[var(--ink-soft)] hover:text-[var(--coral-ink)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                             title="只清空輸入框，不會刪除已加入的學生"
                             aria-label="清空輸入框，不會刪除已加入的學生"
                         >

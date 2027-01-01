@@ -5,15 +5,17 @@ import {
 import { classService, userService, schoolService } from '../firebase';
 import ModalShell from './ui/ModalShell';
 import { Btn } from './atoms';
+import { UNASSIGNED, classesFor, countByClass, schoolIdOf } from '../utils/classes';
 
 /**
  * 班級管理 Modal
  *
  * Props 保留：isOpen / onClose / currentClassId / onSelectClass / currentUser / onViewUserStudents
+ * students：老師自己的全部學生，用來算每一班有幾位
  * Firebase: classService / userService / schoolService 三 subscribe
  * 邏輯保留：admin 看全部、非 admin 過濾 assignedClasses + 同學校；展開經營者；查看學生
  */
-const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUser, onViewUserStudents }) => {
+const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUser, onViewUserStudents, students = [] }) => {
     const [allClasses, setAllClasses] = useState([]);
     const [allUsers, setAllUsers] = useState([]);
     const [allSchools, setAllSchools] = useState([]);
@@ -48,24 +50,8 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
         return () => unsub();
     }, [isOpen]);
 
-    const getUserSchoolId = (user) => {
-        if (user?.customSchoolName) {
-            return `${user.customSchoolCity || ''}_${user.customSchoolName}`.trim();
-        }
-        return null;
-    };
-
-    const currentUserSchoolId = getUserSchoolId(currentUser);
-
-    const classes = useMemo(() => {
-        if (isAdmin) return allClasses;
-        const assignedClassIds = currentUser?.assignedClasses || [];
-        return allClasses.filter(cls => {
-            if (!assignedClassIds.includes(cls.id)) return false;
-            if (cls.schoolId && currentUserSchoolId && cls.schoolId !== currentUserSchoolId) return false;
-            return true;
-        });
-    }, [allClasses, currentUser, isAdmin, currentUserSchoolId]);
+    const classes = useMemo(() => classesFor(currentUser, allClasses, isAdmin), [allClasses, currentUser, isAdmin]);
+    const counts = useMemo(() => countByClass(students, classes), [students, classes]);
 
     const classOwners = useMemo(() => {
         const map = {};
@@ -81,7 +67,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
             await classService.add({
                 name: newClassName.trim(),
                 year: new Date().getFullYear(),
-                schoolId: currentUserSchoolId,
+                schoolId: schoolIdOf(currentUser),
             });
             setNewClassName('');
             setIsAdding(false);
@@ -144,10 +130,10 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
             eyebrow="Class Management"
             tapeColor="lav"
             icon={<School size={18} strokeWidth={1.8} />}
-            title="班級管理"
+            title="選擇班級"
             subtitle={
                 <>
-                    共 <span className="font-bold text-[var(--ink)]">{classes.length}</span> 個班級
+                    選了班級，名單、產生、下載和列印都只算那一班，共 <span className="font-bold text-[var(--ink)]">{classes.length}</span> 個班級
                     {isAdmin && ' · 點擊展開查看經營者'}
                 </>
             }
@@ -182,9 +168,27 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                         >
                             <span className="font-bold flex items-center gap-2 text-ui-md">
                                 <span className="text-lg" aria-hidden="true">📚</span> 全部學生
+                                {!currentClassId && <Check size={18} strokeWidth={2.2} />}
                             </span>
-                            {!currentClassId && <Check size={18} strokeWidth={2.2} />}
+                            <span className="text-ui-base font-bold">{students.length} 位</span>
                         </button>
+
+                        {/* 還沒分班的學生 */}
+                        {classes.length > 1 && counts[UNASSIGNED] > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => handleSelect(UNASSIGNED)}
+                                style={{ background: currentClassId === UNASSIGNED ? 'var(--honey-soft)' : 'var(--card)' }}
+                                className="w-full p-3 sm:p-4 b-ink sh-sm r-btn flex items-center justify-between gap-2 text-[var(--ink)] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                aria-pressed={currentClassId === UNASSIGNED}
+                            >
+                                <span className="font-bold flex items-center gap-2 text-ui-md">
+                                    <span className="text-lg" aria-hidden="true">🙋</span> 還沒分班
+                                    {currentClassId === UNASSIGNED && <Check size={18} strokeWidth={2.2} />}
+                                </span>
+                                <span className="text-ui-base font-bold text-[var(--ink-soft)]">{counts[UNASSIGNED]} 位</span>
+                            </button>
+                        )}
 
                         {/* 班級列表 */}
                         {classes.map(cls => {
@@ -222,19 +226,25 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="p-3 sm:p-4 flex items-center justify-between gap-2">
+                                            <div className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleSelect(cls.id)}
-                                                    className="flex-1 text-left font-bold flex items-center gap-2 text-ui-md min-w-0 focus-visible:outline-none focus-visible:text-[var(--ink)]"
+                                                    className="flex-1 basis-[12rem] min-h-11 -my-2 r-btn text-left font-bold flex items-center gap-2 text-ui-md min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                                     aria-pressed={isActive}
                                                 >
                                                     <span className="text-lg shrink-0" aria-hidden="true">🏫</span>
-                                                    <span className="truncate text-[var(--ink)]">{cls.name}</span>
+                                                    <span className="min-w-0 leading-tight [overflow-wrap:anywhere] text-[var(--ink)]">{cls.name}</span>
                                                     {isActive && <Check size={18} strokeWidth={2.2} className="shrink-0 text-[var(--ink)]" />}
+                                                    {/* 管理員看得到別人的班級，只標出自己有學生的，免得以為那班是空的 */}
+                                                    {(!isAdmin || counts[cls.id] > 0) && (
+                                                        <span className="ml-auto shrink-0 text-ui-base text-[var(--ink-soft)]">
+                                                            {isAdmin && '我的 '}{counts[cls.id]} 位
+                                                        </span>
+                                                    )}
                                                 </button>
 
-                                                <div className="flex items-center gap-1 shrink-0">
+                                                <div className="ml-auto flex items-center gap-1 shrink-0">
                                                     {isAdmin && owners.length > 0 && (
                                                         <button
                                                             type="button"
@@ -253,7 +263,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                             <button
                                                                 type="button"
                                                                 onClick={() => { setEditingId(cls.id); setEditName(cls.name); }}
-                                                                className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--sky)] btn-press"
+                                                                className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--sky-ink)] btn-press"
                                                                 aria-label="編輯班級"
                                                                 title="編輯"
                                                             >
@@ -262,7 +272,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleDelete(cls.id)}
-                                                                className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] btn-press"
+                                                                className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral-ink)] btn-press"
                                                                 aria-label="刪除班級"
                                                                 title="刪除"
                                                             >
@@ -365,7 +375,7 @@ const ClassModal = ({ isOpen, onClose, currentClassId, onSelectClass, currentUse
                             <button
                                 type="button"
                                 onClick={() => setIsAdding(true)}
-                                className="w-full p-3 sm:p-4 b-dash r-card text-[var(--mint)] font-bold flex items-center justify-center gap-2 hover:bg-[var(--mint-soft)]/40 transition-colors text-ui-md focus-visible:outline-none focus-visible:bg-[var(--mint-soft)]/40"
+                                className="w-full p-3 sm:p-4 b-dash r-card text-[var(--mint-ink)] font-bold flex items-center justify-center gap-2 hover:bg-[var(--mint-soft)]/40 transition-colors text-ui-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                             >
                                 <Plus size={18} strokeWidth={2} />
                                 新增班級

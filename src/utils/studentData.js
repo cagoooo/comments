@@ -216,6 +216,16 @@ export const findDuplicates = (incoming, existing) => {
     });
 };
 
+/** 從 existing 找出和 incoming 是同一位的學生（同名、座號沒有衝突），每位只配對一次 */
+export const findSameStudents = (incoming, existing) => {
+    const left = [...existing];
+    return incoming.flatMap(({ name, number }) => {
+        const index = left.findIndex((s) => s.name === name
+            && (!text(s.number) || !text(number) || text(s.number) === text(number)));
+        return index < 0 ? [] : left.splice(index, 1);
+    });
+};
+
 /**
  * 範本是照另一位學生寫的，套用時把名字換成這一位
  * 「陳小安」→ 全名；評語裡常只寫「小安」→ 換成這一位的名字（不含姓）

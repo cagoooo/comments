@@ -11,24 +11,20 @@ const ToastContext = createContext(null);
  */
 const TOAST_STYLES = {
     success: {
-        bg: 'bg-[#1DD1A1]',
-        icon: CheckCircle,
-        iconColor: 'text-white'
+        bg: 'var(--mint)',
+        icon: CheckCircle
     },
     error: {
-        bg: 'bg-[#FF6B6B]',
-        icon: XCircle,
-        iconColor: 'text-white'
+        bg: 'var(--coral)',
+        icon: XCircle
     },
     warning: {
-        bg: 'bg-[#FECA57]',
-        icon: AlertCircle,
-        iconColor: 'text-[#2D3436]'
+        bg: 'var(--honey)',
+        icon: AlertCircle
     },
     info: {
-        bg: 'bg-[#54A0FF]',
-        icon: Info,
-        iconColor: 'text-white'
+        bg: 'var(--sky)',
+        icon: Info
     }
 };
 
@@ -41,16 +37,17 @@ const ToastItem = ({ id, message, type, onRemove }) => {
 
     return (
         <div
-            className={`${style.bg} text-white px-4 py-3 rounded-lg shadow-lg border-2 border-[#2D3436] 
-                       flex items-center gap-3 min-w-[17.5rem] max-w-[25rem] animate-in 
-                       slide-in-from-right-5 duration-300`}
-            role="alert"
+            style={{ background: style.bg }}
+            className="b-ink sh-card r-btn text-[var(--ink)] px-4 py-3 flex items-center gap-3 min-w-[17.5rem] max-w-[min(25rem,calc(100vw-2rem))] animate-in slide-in-from-right-5 duration-300"
+            role={type === 'error' ? 'alert' : 'status'}
         >
-            <Icon size={20} className={style.iconColor} />
-            <span className="flex-1 font-medium text-sm">{message}</span>
+            <Icon size={20} className="shrink-0" aria-hidden="true" />
+            <span className="flex-1 font-bold text-ui-base">{message}</span>
             <button
+                type="button"
                 onClick={() => onRemove(id)}
-                className="p-1 hover:bg-white/20 rounded transition-colors"
+                className="shrink-0 p-1 hover:bg-white/30 rounded transition-colors"
+                aria-label="關閉訊息"
             >
                 <X size={18} />
             </button>

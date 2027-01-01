@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import StudentRow, { isStudentDone } from './StudentRow';
 import { Btn } from './atoms';
+import { UNASSIGNED } from '../utils/classes';
 
 const COLLAPSE_DONE_KEY = 'collapse_done_students';
 
@@ -41,6 +42,7 @@ const StudentTable = ({
     isFiltering = false,
     onClearFilters,
     isLoadFailed = false,
+    emptyClass = null, // 這個班級還沒有學生時，{ name, unassignedCount, onFill, onPick, onShowAll }
     focusedStudentId,
     isGenerating,
     isGeneratingSingle,
@@ -131,6 +133,29 @@ const StudentTable = ({
         );
     }
 
+    if (total === 0 && emptyClass) {
+        const { id, name, unassignedCount, onFill, onPick, onShowAll } = emptyClass;
+        if (id === UNASSIGNED) {
+            return (
+                <EmptyCard icon="🎉" title="學生都分好班了" hint="從左上角的班級名稱可以切換要看哪一班">
+                    <Btn color="honey" onClick={onShowAll}>看全部學生</Btn>
+                </EmptyCard>
+            );
+        }
+        return unassignedCount > 0 ? (
+            <EmptyCard icon="🏫" title={`「${name}」還沒有學生`} hint={`有 ${unassignedCount} 位學生還沒分班，要放到這一班嗎？`}>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <Btn color="honey" onClick={onFill}>{unassignedCount} 位都放到「{name}」</Btn>
+                    <Btn onClick={onPick}>我要自己挑</Btn>
+                </div>
+            </EmptyCard>
+        ) : (
+            <EmptyCard icon="🏫" title={`「${name}」還沒有學生`} hint="在上方「① 學生名單」輸入姓名，會直接加到這一班">
+                <Btn onClick={onShowAll}>看全部學生</Btn>
+            </EmptyCard>
+        );
+    }
+
     if (total === 0) {
         return (
             <EmptyCard icon="📝" title="還沒有學生資料" hint="在上方「① 學生名單」輸入姓名，或把 Excel 檔拖進去" />
@@ -141,7 +166,7 @@ const StudentTable = ({
         <div className="space-y-3">
             {/* 頂部 strip — 全選 + 計數 */}
             <div className="flex items-center justify-between text-ui-xs font-bold uppercase tracking-[0.18em] text-[var(--ink-soft)] px-1 flex-wrap gap-2">
-                <label className="flex items-center gap-3 cursor-pointer normal-case tracking-normal">
+                <label className="flex items-center gap-3 min-h-11 pr-2 cursor-pointer normal-case tracking-normal">
                     <input
                         type="checkbox"
                         checked={allSelected}

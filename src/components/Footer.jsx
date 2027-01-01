@@ -31,13 +31,13 @@ const Footer = () => {
                     {/* 中：阿凱老師署名（akai-author-footer skill 要求） */}
                     <div className="flex items-center justify-center flex-wrap gap-x-1.5 text-[var(--ink-soft)]">
                         <span>Made with</span>
-                        <Heart size={14} strokeWidth={2} style={{ color: 'var(--coral)' }} fill="var(--coral)" aria-label="愛心" />
+                        <Heart size={14} strokeWidth={2} style={{ color: 'var(--coral-ink)' }} fill="var(--coral)" aria-label="愛心" />
                         <span>by</span>
                         <a
                             href="https://cagoooo.github.io/Akai/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-bold text-[var(--ink)] hover:text-[var(--honey)] underline-offset-2 hover:underline"
+                            className="font-bold text-[var(--ink)] hover:text-[var(--honey-ink)] underline-offset-2 hover:underline"
                             title="阿凱老師教育科技創新專區"
                         >
                             阿凱老師

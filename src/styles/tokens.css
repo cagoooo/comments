@@ -5,8 +5,8 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   --ink: #1F1B16;
-  --ink-soft: #6B6258;
-  --ink-mute: #A39C8F;
+  --ink-soft: #5C5349;
+  --ink-mute: #6F675B;
   --paper: #FBF5E6;
   --paper-2: #F5ECD4;
   --card: #FFFFFF;
@@ -32,6 +32,16 @@
   --shadow-card: 3px 3px 0 var(--ink);
   --shadow-btn: 2px 2px 0 var(--ink);
   --shadow-sm: 1.5px 1.5px 0 var(--ink);
+
+  /* 亮色塊的顏色拿來寫字會太淡，文字和圖示一律用這一組（白底、米色底對比都在 4.5 以上） */
+  --honey-ink: #7A5200;
+  --coral-ink: #B0301F;
+  --mint-ink: #1B6B40;
+  --sky-ink: #1F5F94;
+  --lav-ink: #5B45A0;
+  --peach-ink: #8A4B12;
+  /* 鍵盤焦點框 */
+  --focus: #1B5FAF;
 
   --paper-noise-a: 0.05;
   --paper-noise-b: 0.035;
@@ -105,7 +115,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   font-size: 0.9rem; font-weight: 700;
 }
 
-input[type="text"]:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--honey-soft); }
+input[type="text"]:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 input[type="range"] { accent-color: var(--honey); }
 input[type="checkbox"] { accent-color: var(--honey); width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
 
@@ -125,7 +136,7 @@ input[type="checkbox"] { accent-color: var(--honey); width: 1.375rem; height: 1.
 [data-mode="dark"] {
   --ink: #FCEEC9;
   --ink-soft: #C2B596;
-  --ink-mute: #9C927B;
+  --ink-mute: #B3A88C;
   --paper: #1E1A14;
   --paper-2: #2A2519;
   --card: #2A2519;
@@ -137,6 +148,13 @@ input[type="checkbox"] { accent-color: var(--honey); width: 1.375rem; height: 1.
   --sky-soft: #1E3B53;
   --lav-soft: #322846;
   --peach-soft: #4A331F;
+  --honey-ink: #F4B826;
+  --coral-ink: #FF9385;
+  --mint-ink: #6FCB94;
+  --sky-ink: #76B7E6;
+  --lav-ink: #C9BBEF;
+  --peach-ink: #F8C8A1;
+  --focus: #8EC9FF;
   --shadow-card: 3px 3px 0 #000;
   --shadow-btn:  2px 2px 0 #000;
   --shadow-sm:   1.5px 1.5px 0 #000;
@@ -179,7 +197,8 @@ input[type="checkbox"] { accent-color: var(--honey); width: 1.375rem; height: 1.
 ) {
   --ink: #1F1B16;
   --ink-soft: #4F473D;
-  --ink-mute: #5E564B;
+  --ink-mute: #4F473D;
+  --coral-ink: #7A1D10;
   --paper: #FBF5E6;
   --paper-2: #F5ECD4;
   --card: #FFFFFF;

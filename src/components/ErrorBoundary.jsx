@@ -102,7 +102,7 @@ class ErrorBoundary extends React.Component {
                             </button>
                             <button
                                 onClick={this.handleReload}
-                                className="btn-pop flex-1 py-3 px-4 bg-[#FF6B9D] text-white font-bold flex items-center justify-center gap-2"
+                                className="btn-pop flex-1 py-3 px-4 bg-[#FF6B9D] text-[#1F1B16] font-bold flex items-center justify-center gap-2"
                             >
                                 <RefreshCw size={18} />
                                 重新載入

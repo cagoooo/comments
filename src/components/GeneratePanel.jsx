@@ -19,13 +19,14 @@ const GeneratePanel = ({
     selectedIds,
     isGenerating,
     extraSettings,
-    setExtraSettings,
+    onChangeSettings, // ({ tone } 或 { wordCount })，會記住下次再用
     onGenerateSelected,
     onGenerateAll,
     onDownload,
     onDeleteSelected,
     onResetList,
     isViewingMode = false,
+    resetLabel = '刪除全班',
 }) => {
     const tones = [
         { id: 'normal', label: '標準', desc: '溫和平衡' },
@@ -38,8 +39,8 @@ const GeneratePanel = ({
     const wordCount = Math.max(WORDS_MIN, Math.min(WORDS_MAX, extraSettings.wordCount || 80));
     const wordsPct = ((wordCount - WORDS_MIN) / (WORDS_MAX - WORDS_MIN)) * 100;
 
-    const setTone = (id) => setExtraSettings(p => ({ ...p, tone: id }));
-    const setWords = (n) => setExtraSettings(p => ({ ...p, wordCount: n }));
+    const setTone = (id) => onChangeSettings({ tone: id });
+    const setWords = (n) => onChangeSettings({ wordCount: n });
 
     const selectedCount = selectedIds?.size ?? 0;
     const hasStudents = students?.length > 0;
@@ -130,11 +131,11 @@ const GeneratePanel = ({
                                     value={wordCount}
                                     onChange={(e) => setWords(Number(e.target.value))}
                                     disabled={isGenerating}
-                                    className="absolute inset-0 w-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                                    className="peer absolute inset-x-0 -top-5 w-full h-12 opacity-0 cursor-pointer disabled:cursor-not-allowed"
                                     aria-label="評語字數上限"
                                 />
                                 <div
-                                    className="progress-nub absolute top-1/2 -translate-y-1/2 pointer-events-none"
+                                    className="progress-nub absolute top-1/2 -translate-y-1/2 pointer-events-none peer-focus-visible:ring-4 peer-focus-visible:ring-honey-soft"
                                     style={{ left: `calc(${wordsPct}% - 8px)` }}
                                 />
                             </div>
@@ -186,12 +187,12 @@ const GeneratePanel = ({
 
                     {/* ── 下載 + 刪除全班 ───────────────────── */}
                     <div className="pt-2 border-t-2 border-dashed border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-ui-sm font-bold" data-guide="export">
-                        <div className="flex items-center gap-1 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[var(--ink-soft)] mr-1">下載</span>
                             <button
                                 onClick={() => onDownload('txt')}
                                 disabled={!hasStudents}
-                                className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="px-3 h-9 md:h-10 lg:h-9 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 TXT"
                             >
                                 <Download size={14} strokeWidth={1.8} /> TXT
@@ -199,7 +200,7 @@ const GeneratePanel = ({
                             <button
                                 onClick={() => onDownload('csv')}
                                 disabled={!hasStudents}
-                                className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="px-3 h-9 md:h-10 lg:h-9 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 CSV"
                             >
                                 <Download size={14} strokeWidth={1.8} /> CSV
@@ -207,7 +208,7 @@ const GeneratePanel = ({
                             <button
                                 onClick={() => onDownload('xlsx')}
                                 disabled={!hasStudents}
-                                className="px-2.5 h-7 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                className="px-3 h-9 md:h-10 lg:h-9 b-ink r-btn sh-sm bg-white inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                                 aria-label="下載 XLSX"
                             >
                                 <FileSpreadsheet size={14} strokeWidth={1.8} /> XLSX
@@ -221,7 +222,7 @@ const GeneratePanel = ({
                                         onClick={onDeleteSelected}
                                         disabled={isGenerating}
                                         style={{ background: 'var(--coral-soft)' }}
-                                        className="px-2.5 h-7 b-ink r-btn sh-sm inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                                        className="px-3 h-9 md:h-10 lg:h-9 b-ink r-btn sh-sm inline-flex items-center gap-1 btn-press disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                                         aria-label={`刪除已選 ${selectedCount} 位學生`}
                                     >
                                         <Trash2 size={14} strokeWidth={1.8} /> 刪除 ({selectedCount})
@@ -230,10 +231,10 @@ const GeneratePanel = ({
                                 <button
                                     onClick={onResetList}
                                     disabled={isGenerating || !hasStudents}
-                                    className="text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1 disabled:opacity-50"
-                                    aria-label="刪除全班學生資料"
+                                    className="h-9 md:h-10 lg:h-9 px-1 r-btn text-[var(--ink-soft)] hover:text-[var(--coral-ink)] inline-flex items-center gap-1 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                                    aria-label={`${resetLabel}學生資料`}
                                 >
-                                    <Trash2 size={14} strokeWidth={1.8} /> 刪除全班
+                                    <Trash2 size={14} strokeWidth={1.8} /> {resetLabel}
                                 </button>
                             </div>
                         )}

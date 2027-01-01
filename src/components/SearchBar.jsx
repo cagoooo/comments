@@ -147,7 +147,7 @@ const SearchBar = forwardRef(function SearchBar({
                         {searchQuery ? (
                             <button
                                 onClick={clearSearch}
-                                className="text-[var(--ink-soft)] hover:text-[var(--coral)] transition-colors shrink-0"
+                                className="text-[var(--ink-soft)] hover:text-[var(--coral-ink)] transition-colors shrink-0"
                                 aria-label="清除搜尋"
                                 type="button"
                             >
@@ -170,14 +170,19 @@ const SearchBar = forwardRef(function SearchBar({
                             {searchHistory.map((item, idx) => (
                                 <div
                                     key={`${item}-${idx}`}
-                                    onClick={() => selectHistory(item)}
-                                    className="px-4 py-2.5 text-ui-base font-medium text-[var(--ink)] hover:bg-[var(--honey-soft)] cursor-pointer flex items-center justify-between group transition-colors"
+                                    className="pr-2 text-ui-base font-medium text-[var(--ink)] hover:bg-[var(--honey-soft)] flex items-center transition-colors"
                                 >
-                                    <span className="truncate">{item}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => selectHistory(item)}
+                                        className="flex-1 min-w-0 min-h-11 px-4 text-left truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-honey-soft"
+                                    >
+                                        {item}
+                                    </button>
                                     <button
                                         onClick={(e) => removeHistoryItem(e, item)}
-                                        className="opacity-0 group-hover:opacity-100 text-[var(--ink-soft)] hover:text-[var(--coral)] transition-all shrink-0 ml-2"
-                                        aria-label="移除此筆歷史"
+                                        className="w-9 h-9 r-btn inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral-ink)] transition-all shrink-0 ml-2"
+                                        aria-label={`移除搜尋紀錄「${item}」`}
                                         type="button"
                                     >
                                         <X size={16} strokeWidth={1.8} />

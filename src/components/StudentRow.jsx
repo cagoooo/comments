@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    Sparkles, Trash2, Heart, Clock, Loader2, Check, AlertCircle, BookOpen, ChevronDown, ChevronUp,
+    Sparkles, Trash2, Heart, Clock, Loader2, Check, AlertCircle, BookOpen, ChevronDown, ChevronUp, School,
 } from 'lucide-react';
 import { Chip } from './atoms';
 import HighlightText from './HighlightText';
@@ -54,10 +54,9 @@ const StatusBadge = ({ status }) => {
 const TAG_COLORS = ['peach', 'mint', 'sky', 'lav', 'honey'];
 
 const getWordCountColor = (length) => {
-    if (length === 0) return 'text-[var(--ink-mute)]';
-    if (length < 40) return 'text-[var(--coral)]';
-    if (length > 140) return 'text-[var(--peach)]';
-    return 'text-[var(--mint)]';
+    if (length < 40) return 'text-[var(--coral-ink)]';
+    if (length > 140) return 'text-[var(--peach-ink)]';
+    return 'text-[var(--mint-ink)]';
 };
 
 const StudentRow = ({
@@ -99,9 +98,18 @@ const StudentRow = ({
             disabled={isGenerating || isThisGenerating}
             onChange={(e) => { e.stopPropagation(); onToggleSelection(student.id); }}
             onClick={(e) => e.stopPropagation()}
-            className="shrink-0"
+            className="shrink-0 cursor-pointer"
             aria-label={`選取學生 ${student.name}`}
         />
+    );
+    // 方框旁邊一整塊都按得到；負的外距讓版面維持原本大小
+    const checkboxArea = (
+        <label
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0 w-11 h-11 -m-2.5 inline-flex items-center justify-center cursor-pointer"
+        >
+            {checkbox}
+        </label>
     );
     const seatNumber = String(student.number).padStart(2, '0');
 
@@ -111,7 +119,7 @@ const StudentRow = ({
                 onClick={() => onToggleCollapse(student.id)}
                 className={`r-card b-ink sh-sm cursor-pointer flex items-center gap-2.5 sm:gap-4 px-3 sm:px-4 py-2 ${isSelected ? 'bg-[var(--paper-2)]' : 'bg-white'}`}
             >
-                {checkbox}
+                {checkboxArea}
                 <span className="font-mono text-ui-md font-black shrink-0">{seatNumber}</span>
                 <div className="flex-1 min-w-0 sm:flex sm:items-baseline sm:gap-4">
                     <div className="font-black text-ui-lg truncate sm:shrink-0 sm:w-28">
@@ -154,9 +162,12 @@ const StudentRow = ({
             }}
         >
             {/* ── 第 1 欄：checkbox ───────────────────── */}
-            <div className="hidden md:flex p-4 items-start justify-center border-r border-[var(--line-soft)]">
+            <label
+                onClick={(e) => e.stopPropagation()}
+                className="hidden md:flex p-4 items-start justify-center border-r border-[var(--line-soft)] cursor-pointer hover:bg-[var(--honey-soft)]"
+            >
                 {checkbox}
-            </div>
+            </label>
 
             {/* ── 第 2 欄：學生資訊（號碼 + 姓名 + status + 標籤 + 手動補充） ───────────────────── */}
             <div className="p-4 md:border-r md:border-[var(--line-soft)] space-y-3">
@@ -173,7 +184,7 @@ const StudentRow = ({
                             {seatNumber}
                         </div>
                     </div>
-                    {checkbox}
+                    {checkboxArea}
                     <span className="font-black text-ui-lg leading-tight flex-1 min-w-0 [overflow-wrap:anywhere]">
                         <HighlightText text={student.name} highlight={searchQuery} />
                     </span>
@@ -210,13 +221,21 @@ const StudentRow = ({
                     <StatusBadge status={status} />
                 </div>
 
+                {/* 哪一班（看全部學生時才有） */}
+                {student.className && (
+                    <div className="inline-flex items-center gap-1.5 text-ui-sm font-bold text-[var(--ink-soft)] max-w-full">
+                        <School size={15} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+                        <span className="truncate">{student.className}</span>
+                    </div>
+                )}
+
                 {/* 標籤區 */}
                 <div>
                     <div className="text-ui-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)] mb-1.5">
                         特質標籤
                     </div>
 
-                    {/* 已選標籤 chips（點 chip 區也可開成語庫） */}
+                    {/* 已選標籤 chips（滑鼠點 chip 區也可開成語庫，鍵盤用下面的按鈕） */}
                     {student.selectedTags?.length > 0 && (
                         <div
                             onClick={(e) => {
@@ -225,9 +244,6 @@ const StudentRow = ({
                                 onOpenSidebar?.(student.id);
                             }}
                             className="flex flex-wrap gap-1.5 cursor-pointer mb-2"
-                            role="button"
-                            tabIndex={0}
-                            aria-label="點擊以開啟成語庫選擇標籤"
                         >
                             {student.selectedTags.map((tag, idx) => (
                                 <Chip
@@ -282,12 +298,12 @@ const StudentRow = ({
                     <div className="flex items-center gap-2 text-ui-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
                         🐝 AI 評語
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                         {onOpenHistory && !isEmpty && !isError && (
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onOpenHistory(student); }}
-                                className="text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1"
+                                className="h-8 px-1.5 r-btn text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] inline-flex items-center gap-1"
                                 title="查看評語歷史"
                             >
                                 <Clock size={14} strokeWidth={1.8} /> 歷史
@@ -297,7 +313,7 @@ const StudentRow = ({
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onSaveTemplate(student); }}
-                                className="text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center gap-1"
+                                className="h-8 px-1.5 r-btn text-ui-xs font-bold text-[var(--ink-soft)] hover:text-[var(--coral-ink)] inline-flex items-center gap-1"
                                 title="收藏為範本"
                             >
                                 <Heart size={14} strokeWidth={1.8} /> 收藏
@@ -345,7 +361,7 @@ const StudentRow = ({
                             'block w-full min-h-[7.5rem] md:min-h-[8.75rem] outline-none',
                             'text-[var(--ink)] focus:border-[var(--ink)] focus:ring-2 focus:ring-honey-soft',
                             isThisGenerating ? 'opacity-70 animate-pulse' : '',
-                            isError ? 'text-[var(--coral)]' : '',
+                            isError ? 'text-[var(--coral-ink)]' : '',
                         ].filter(Boolean).join(' ')}
                         placeholder="等待 AI 魔法產生…"
                         aria-label={`${student.name} 的評語`}
@@ -392,7 +408,7 @@ const StudentRow = ({
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onDeleteStudent(student.id); }}
                     disabled={isGenerating || isThisGenerating}
-                    className="md:h-7 px-2 md:px-0 r-btn text-[var(--ink-soft)] hover:text-[var(--coral)] inline-flex items-center justify-center gap-1 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                    className="md:h-9 px-2 md:px-0 r-btn text-[var(--ink-soft)] hover:text-[var(--coral-ink)] inline-flex items-center justify-center gap-1 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                     title="刪除學生"
                     aria-label={`刪除學生 ${student.name}`}
                 >
@@ -404,7 +420,7 @@ const StudentRow = ({
                     <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); onToggleCollapse(student.id); }}
-                        className="hidden md:inline-flex h-7 r-btn text-ui-sm font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                        className="hidden md:inline-flex h-9 r-btn text-ui-sm font-bold text-[var(--ink-soft)] hover:text-[var(--ink)] items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
                         aria-expanded="true"
                         aria-label={`收合 ${student.name}`}
                     >
@@ -422,6 +438,7 @@ const areEqual = (prev, next) => {
     if (prev.student.id !== next.student.id) return false;
     if (prev.student.name !== next.student.name) return false;
     if (prev.student.number !== next.student.number) return false;
+    if (prev.student.className !== next.student.className) return false;
     if (prev.student.comment !== next.student.comment) return false;
     if (prev.student.manualTraits !== next.student.manualTraits) return false;
     if (prev.student.selectedTags?.length !== next.student.selectedTags?.length) return false;

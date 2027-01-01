@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Square } from 'lucide-react';
 import { Card, Btn } from './atoms';
+import { useModalLayer } from '../hooks/useModalLayer';
 
 /**
  * 載入覆蓋層 — 批次生成評語時顯示
@@ -8,13 +9,18 @@ import { Card, Btn } from './atoms';
  * 蜜蜂 bee-bob 動畫 + 蜜糖進度條 + 鼓勵語 + 停止按鈕（已完成的會保留）。
  */
 const LoadingOverlay = ({ progress, onStop }) => {
+    const overlayRef = useRef(null);
+    useModalLayer(overlayRef, true);
+
     const percentage = progress?.total > 0
         ? Math.round((progress.current / progress.total) * 100)
         : 0;
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-md"
+            ref={overlayRef}
+            tabIndex={-1}
+            className="fixed inset-0 z-[100] outline-none flex items-center justify-center p-4 backdrop-blur-md"
             style={{ background: 'rgba(31, 27, 22, 0.55)' }}
             role="dialog"
             aria-modal="true"
@@ -99,7 +105,7 @@ const LoadingOverlay = ({ progress, onStop }) => {
                 </p>
 
                 {/* 鼓勵語 */}
-                <p className="text-ui-md sm:text-ui-lg font-bold" style={{ color: 'var(--coral)' }}>
+                <p className="text-ui-md sm:text-ui-lg font-bold" style={{ color: 'var(--coral-ink)' }}>
                     辛苦了各位老師 ❤️
                 </p>
 

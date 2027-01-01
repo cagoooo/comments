@@ -78,7 +78,7 @@ const DashboardModal = ({
                 {/* 完成進度 */}
                 <Card className="p-4 sm:p-5">
                     <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                        <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                        <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} />
                         評語完成進度
                     </h4>
 
@@ -115,7 +115,7 @@ const DashboardModal = ({
                 {/* 字數統計 */}
                 <Card className="p-4 sm:p-5">
                     <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                        <FileText size={18} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
+                        <FileText size={18} strokeWidth={1.8} style={{ color: 'var(--sky-ink)' }} />
                         字數統計
                     </h4>
 
@@ -131,7 +131,7 @@ const DashboardModal = ({
                 {stats.topTags.length > 0 && (
                     <Card className="p-4 sm:p-5">
                         <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                            <Award size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
+                            <Award size={18} strokeWidth={1.8} style={{ color: 'var(--honey-ink)' }} />
                             熱門特質 TOP {stats.topTags.length}
                         </h4>
 
@@ -160,7 +160,7 @@ const DashboardModal = ({
                 {stats.pending.length > 0 && (
                     <Card className="p-4 sm:p-5" style={{ background: 'var(--coral-soft)' }}>
                         <h4 className="font-black text-ui-md flex items-center gap-2 mb-3" style={{ color: 'var(--ink)' }}>
-                            <Clock size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                            <Clock size={18} strokeWidth={1.8} style={{ color: 'var(--coral-ink)' }} />
                             待完成學生 ({stats.pending.length} 人)
                         </h4>
 
@@ -187,7 +187,7 @@ const DashboardModal = ({
                 {/* 全部完成提示 */}
                 {stats.total > 0 && stats.completionRate === 100 && (
                     <Card className="p-6 text-center" style={{ background: 'var(--mint-soft)' }}>
-                        <PartyPopper size={36} strokeWidth={1.5} className="mx-auto mb-2" style={{ color: 'var(--mint)' }} />
+                        <PartyPopper size={36} strokeWidth={1.5} className="mx-auto mb-2" style={{ color: 'var(--mint-ink)' }} />
                         <h4 className="font-black text-ui-lg" style={{ color: 'var(--ink)' }}>
                             恭喜！全部完成！
                         </h4>

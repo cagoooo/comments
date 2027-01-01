@@ -17,8 +17,11 @@ import { useDialog } from './hooks/useDialog';
 import { useStudents, toggleIds } from './hooks/useStudents';
 import { useTheme } from './hooks/useTheme';
 import { useGuide } from './hooks/useGuide';
+import { useWritingPrefs } from './hooks/useWritingPrefs';
+import { isLayerOpen } from './hooks/useModalLayer';
 import { guideTo, guideToSoon } from './utils/guide';
-import { withSeatNumbers, parseNameList, findDuplicates, personalizeComment } from './utils/studentData';
+import { withSeatNumbers, parseNameList, findDuplicates, findSameStudents, personalizeComment } from './utils/studentData';
+import { UNASSIGNED, classIdOf, classesFor, countByClass, resolveClassView, studentsInClass } from './utils/classes';
 
 // Components (核心元件 - 同步載入)
 import Header from './components/Header';
@@ -36,6 +39,8 @@ import InstallPrompt from './components/InstallPrompt';
 import LazyLoading from './components/LazyLoading';
 import SearchBar from './components/SearchBar';
 import SaveStatus from './components/SaveStatus';
+import SelectionBar from './components/SelectionBar';
+import { Btn } from './components/atoms';
 import QuickStartBar from './components/guide/QuickStartBar';
 import GuidedTour from './components/guide/GuidedTour';
 import { buildTourSteps } from './components/guide/tourSteps';
@@ -45,6 +50,7 @@ const StyleModal = lazy(() => import('./components/StyleModal'));
 const ApiKeyModal = lazy(() => import('./components/ApiKeyModal'));
 const TemplateModal = lazy(() => import('./components/TemplateModal'));
 const ClassModal = lazy(() => import('./components/ClassModal'));
+const MoveClassModal = lazy(() => import('./components/MoveClassModal'));
 const HistoryModal = lazy(() => import('./components/HistoryModal'));
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
 const ImportExportModal = lazy(() => import('./components/ImportExportModal'));
@@ -105,11 +111,13 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         addStudents,
         importStudents,
         updateStudent,
+        moveToClass,
         deleteStudent,
         deleteStudents,
         resetStudents,
         toggleSelection,
         toggleAllSelection,
+        clearSelection,
         addTagToStudents,
         removeTag,
         syncComment
@@ -118,6 +126,14 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     // --- 引導教學（要放在 useStudents 後面，settings 需要先有使用者 ID） ---
     const { state: guide, isReady: isGuideReady, update: updateGuide } = useGuide(currentUser?.uid);
     const [isTourOpen, setIsTourOpen] = useState(false);
+
+    // --- 語氣、字數、評語風格：記住上次的選擇（一樣要放在 useStudents 後面） ---
+    const { prefs: writingPrefs, change: changeWritingPrefs } = useWritingPrefs(currentUser?.uid);
+    const globalStyles = writingPrefs.styles;
+    const extraSettings = useMemo(
+        () => ({ tone: writingPrefs.tone, wordCount: writingPrefs.wordCount }),
+        [writingPrefs.tone, writingPrefs.wordCount]
+    );
 
     // --- 本地狀態 ---
     const [rawInput, setRawInput] = useState('');
@@ -140,18 +156,11 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     const [isMobile, setIsMobile] = useState(false);
 
     // 風格設定
-    const [globalStyles, setGlobalStyles] = useState(['qualitative']);
     const [isStyleModalOpen, setIsStyleModalOpen] = useState(false);
 
     // API Key 設定
     const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
     const [apiKeyConfigured, setApiKeyConfigured] = useState(hasApiKey());
-
-    // 額外條件設定
-    const [extraSettings, setExtraSettings] = useState({
-        tone: 'normal',
-        wordCount: 80
-    });
 
     // 單一學生生成狀態
     const [isGeneratingSingle, setIsGeneratingSingle] = useState(null);
@@ -165,9 +174,11 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // 班級管理
     const [isClassModalOpen, setIsClassModalOpen] = useState(false);
-    const [currentClassId, setCurrentClassId] = useState(null);
-    const [currentClassName, setCurrentClassName] = useState('全部學生');
+    const [isMoveClassOpen, setIsMoveClassOpen] = useState(false);
     const [classes, setClasses] = useState([]);
+    // 目前看哪一班，記在這台裝置（電腦和手機可以各看各的）
+    const classViewKey = `class_view_${currentUser?.uid}`;
+    const [savedClassId, setSavedClassId] = useState(() => localStorage.getItem(classViewKey));
 
     // 歷史記錄
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
@@ -198,11 +209,27 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         hasTag: null       // true: 有標籤, false: 無標籤, null: 不篩選
     });
 
-    // 顯示用名單（帶座號）：畫面、匯出、列印、報告都用這份
-    const displayStudents = useMemo(
-        () => withSeatNumbers(viewingUser ? viewingStudents : students),
-        [students, viewingStudents, viewingUser]
+    // 目前的班級：沒選就是全部學生。產生、刪除、匯入取代都只動 classStudents
+    const myClasses = useMemo(() => classesFor(currentUser, classes, isAdmin), [currentUser, classes, isAdmin]);
+    const { id: currentClassId, name: currentClassName } = resolveClassView(savedClassId, myClasses);
+    const classStudents = useMemo(
+        () => studentsInClass(students, currentClassId, myClasses),
+        [students, currentClassId, myClasses]
     );
+    const classCounts = useMemo(() => countByClass(students, myClasses), [students, myClasses]);
+    const isRealClass = Boolean(currentClassId) && currentClassId !== UNASSIGNED;
+    const hasManyClasses = myClasses.length > 1;
+
+    // 顯示用名單（帶座號）：畫面、匯出、列印、報告都用這份
+    const displayStudents = useMemo(() => {
+        if (viewingUser) return withSeatNumbers(viewingStudents);
+        const numbered = withSeatNumbers(classStudents);
+        // 好幾班混在一起看時，標出每位是哪一班
+        if (currentClassId || !hasManyClasses) return numbered;
+        const names = new Map(myClasses.map(cls => [cls.id, cls.name]));
+        return numbered.map(s => ({ ...s, className: names.get(classIdOf(s, myClasses)) || '' }));
+    }, [classStudents, viewingStudents, viewingUser, currentClassId, hasManyClasses, myClasses]);
+    const listName = viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName;
 
     // 計算篩選後的學生列表
     const filteredStudents = useMemo(() => {
@@ -303,14 +330,20 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
     useEffect(() => {
         const unsubscribe = classService.subscribe((data) => {
             setClasses(data);
-            // 更新當前班級名稱
-            if (currentClassId) {
-                const cls = data.find(c => c.id === currentClassId);
-                setCurrentClassName(cls ? cls.name : '全部學生');
-            }
         });
         return () => unsubscribe();
-    }, [currentClassId]);
+    }, []);
+
+    // 換班級：勾選、篩選、點過的學生都清掉，免得動到看不見的那一班
+    const selectClass = (classId) => {
+        setSavedClassId(classId);
+        if (classId) localStorage.setItem(classViewKey, classId);
+        else localStorage.removeItem(classViewKey);
+        setViewingUser(null);
+        clearSelection();
+        clearFilters();
+        setFocusedStudentId(null);
+    };
 
     // 訂閱待審核用戶數量（僅管理員）
     useEffect(() => {
@@ -527,17 +560,31 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // 把輸入框的名單加進來：自動認座號，已經在名單裡的先問
     const parsedNames = useMemo(() => parseNameList(rawInput), [rawInput]);
-    const duplicateFlags = useMemo(() => findDuplicates(parsedNames, students), [parsedNames, students]);
+    // 看某一班時，別班的同名學生不算重複，還沒分班的要算（可能就是同一位）
+    const unassignedStudents = useMemo(
+        () => (hasManyClasses ? studentsInClass(students, UNASSIGNED, myClasses) : []),
+        [students, myClasses, hasManyClasses]
+    );
+    const duplicateFlags = useMemo(
+        () => findDuplicates(parsedNames, isRealClass ? [...classStudents, ...unassignedStudents] : students),
+        [parsedNames, students, classStudents, unassignedStudents, isRealClass]
+    );
+
+    // 新加入的學生放在目前看的班級；只帶一個班就直接放那一班
+    const targetClassId = isRealClass ? currentClassId : (myClasses.length === 1 ? myClasses[0].id : null);
+    const withClass = (list) => (targetClassId ? list.map(s => ({ ...s, classId: targetClassId })) : list);
 
     const handleGenerateStudents = () => {
         if (parsedNames.length === 0) return;
 
-        const submit = async (list) => {
+        const submit = async (list, moving = []) => {
             const original = rawInput;
             setRawInput('');
             guideToSoon('student-list');
+            if (moving.length > 0) moveToClass(moving.map(s => s.id), currentClassId);
+            if (list.length === 0) return;
             try {
-                await addStudents(list);
+                await addStudents(withClass(list));
             } catch {
                 // 名單放回輸入框，不用重打
                 setRawInput(current => current || original);
@@ -551,11 +598,19 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             submit(parsedNames);
             return;
         }
+        // 名字已經在「還沒分班」裡：移過來就好，不要變成兩位
+        const moving = isRealClass ? findSameStudents(repeated, unassignedStudents) : [];
         showChoice(
             `有 ${repeated.length} 位已經在名單裡`,
-            `重複的是：${nameSummary(repeated)}`,
+            `重複的是：${nameSummary(repeated)}${moving.length > 0 ? `。其中 ${moving.length} 位還沒分班，可以直接移到「${currentClassName}」` : ''}`,
             [
-                ...(fresh.length > 0 ? [{ label: `只加入新的 ${fresh.length} 位`, onClick: () => submit(fresh) }] : []),
+                ...(moving.length > 0 ? [{
+                    label: fresh.length > 0
+                        ? `把 ${moving.length} 位移過來，再加入新的 ${fresh.length} 位`
+                        : `把 ${moving.length} 位移到「${currentClassName}」`,
+                    onClick: () => submit(fresh, moving),
+                }] : []),
+                ...(fresh.length > 0 ? [{ label: `只加入新的 ${fresh.length} 位`, color: moving.length > 0 ? 'paper' : 'mint', onClick: () => submit(fresh) }] : []),
                 { label: `是同名的學生，${parsedNames.length} 位都加入`, color: 'paper', onClick: () => submit(parsedNames) },
             ]
         );
@@ -582,14 +637,28 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
         if (await deleting === false) toast.error('刪除沒有成功，學生已經放回名單，請再試一次');
     };
 
-    // 刪除全班
+    // 刪除全班（看某一班時只刪那一班，看全部時刪掉每一班）
     const handleResetList = () => {
-        const written = students.filter(hasRealComment).length;
+        const written = classStudents.filter(hasRealComment).length;
         const detail = written > 0 ? `名單、標籤和 ${written} 則寫好的評語` : '名單和標籤';
-        showConfirm("刪除全班資料", `會刪除全部 ${students.length} 位學生的${detail}，刪除後無法復原，需要留底請先下載。`, () => {
-            reportDelete(resetStudents());
-            closeDialog();
-        });
+        const who = currentClassId ? `「${currentClassName}」` : (hasManyClasses ? '每一班，總共 ' : '全部 ');
+        const others = currentClassId && students.length > classStudents.length ? '其他班級不會動到。' : '';
+        showConfirm(
+            currentClassId ? `刪除「${currentClassName}」的學生` : (hasManyClasses ? '刪除所有班級的學生' : '刪除全班資料'),
+            `會刪除${who}${classStudents.length} 位學生的${detail}，刪除後無法復原，需要留底請先下載。${others}`,
+            () => {
+                reportDelete(currentClassId ? deleteStudents(classStudents.map(s => s.id)) : resetStudents());
+                closeDialog();
+            }
+        );
+    };
+
+    // 把學生移到某一班
+    const handleMoveToClass = (ids, cls) => {
+        moveToClass(ids, cls.id === UNASSIGNED ? null : cls.id);
+        clearSelection();
+        setIsMoveClassOpen(false);
+        toast.success(cls.id === UNASSIGNED ? `${ids.length} 位改成還沒分班` : `已把 ${ids.length} 位放到「${cls.name}」`);
     };
 
     // 刪除已選
@@ -653,14 +722,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // 切換風格
     const toggleGlobalStyle = (styleId) => {
-        setGlobalStyles(prevStyles => {
-            const isSelected = prevStyles.includes(styleId);
-            if (isSelected) {
-                return prevStyles.filter(id => id !== styleId);
-            } else {
-                if (prevStyles.length >= 2) return prevStyles;
-                return [...prevStyles, styleId];
-            }
+        const isSelected = globalStyles.includes(styleId);
+        if (!isSelected && globalStyles.length >= 2) return;
+        changeWritingPrefs({
+            styles: isSelected ? globalStyles.filter(id => id !== styleId) : [...globalStyles, styleId],
         });
     };
 
@@ -669,7 +734,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
      */
     const requestBatchGenerate = (onlySelected = false) => {
         if (isGenerating || viewingUser) return;
-        const targets = students.filter(s => onlySelected ? visibleSelectedIds.has(s.id) : true);
+        const targets = classStudents.filter(s => onlySelected ? visibleSelectedIds.has(s.id) : true);
         if (targets.length === 0) return;
 
         // 沒有金鑰一定失敗，直接帶去設定
@@ -686,7 +751,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             return;
         }
 
-        const scope = onlySelected ? '選取的' : '全班';
+        const scope = onlySelected ? '選取的' : (!currentClassId && hasManyClasses ? '所有班級' : '全班');
         const historyNote = '重寫前會先把舊評語存進每位學生的「歷史」，之後可以還原。';
         const rewrite = {
             label: `${scope} ${targets.length} 位都重寫`,
@@ -804,9 +869,37 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // 下載處理（支援管理員檢視模式）
     const handleDownload = (format) => {
-        // 使用 filteredStudents 以支援管理員查看其他用戶學生時的匯出
-        downloadComments(filteredStudents, format);
-        markExported();
+        const download = async (list) => {
+            try {
+                await downloadComments(list, format, viewingUser || currentClassId ? listName : '');
+            } catch (error) {
+                console.error('下載失敗:', error);
+                toast.error('下載沒有成功，請確認網路後再試一次');
+                return;
+            }
+            markExported();
+            const missing = list.filter(s => !hasRealComment(s)).length;
+            if (missing > 0) toast.warning(`已下載 ${list.length} 位，其中 ${missing} 位還沒有評語`, 5000);
+            else toast.success(`已下載 ${list.length} 位的評語`);
+        };
+
+        const all = displayStudents.length;
+        const shown = filteredStudents.length;
+        if (shown === all) {
+            download(displayStudents);
+            return;
+        }
+        // 正在搜尋或篩選：先問要全部還是只要看到的，不要默默少人
+        showChoice(
+            '要下載哪些學生？',
+            shown > 0
+                ? `您正在搜尋或篩選，畫面上只有 ${shown} 位，名單裡總共有 ${all} 位。`
+                : `您正在搜尋或篩選，畫面上沒有學生，名單裡總共有 ${all} 位。`,
+            [
+                { label: `全部 ${all} 位`, onClick: () => download(displayStudents) },
+                ...(shown > 0 ? [{ label: `只要畫面上的 ${shown} 位`, color: 'paper', onClick: () => download(filteredStudents) }] : []),
+            ]
+        );
     };
 
     // ===== 引導教學 =====
@@ -1058,7 +1151,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
     // 處理 Excel 匯入（失敗時丟出錯誤，由匯入視窗顯示）
     const handleImportStudents = async (newStudents, mode) => {
-        await importStudents(newStudents, mode);
+        await importStudents(withClass(newStudents), mode === 'replace' ? classStudents.map(s => s.id) : []);
         guideToSoon('student-list');
     };
 
@@ -1112,7 +1205,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             // Ctrl+G: 生成評語
             if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
                 e.preventDefault();
-                if (isGenerating || dialog.isOpen) return;
+                if (isGenerating || isLayerOpen()) return;
 
                 if (focusedStudentId) {
                     handleSingleGenerate(focusedStudentId);
@@ -1124,6 +1217,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
             // Ctrl+K / Cmd+K: 聚焦搜尋框
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
+                if (isLayerOpen()) return;
                 searchBarRef.current?.focus();
                 searchBarRef.current?.select();
             }
@@ -1131,10 +1225,10 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isGenerating, focusedStudentId, visibleSelectedIds, dialog.isOpen, handleSingleGenerate, requestBatchGenerate, saveAndReport]);
+    }, [isGenerating, focusedStudentId, visibleSelectedIds, handleSingleGenerate, requestBatchGenerate, saveAndReport]);
 
     return (
-        <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-14 md:pb-0">{/* pb-14 給 < md 的 MobileTabBar 留空間 */}
+        <div className="min-h-screen max-w-full overflow-x-hidden text-[var(--ink)] font-sans flex flex-col relative pb-[calc(3.5rem+var(--dock,0px))] md:pb-[var(--dock,0px)]">{/* pb-14 給 < md 的 MobileTabBar 留空間 */}
 
             {/* 資料載入中 */}
             {isLoading && <DataLoading />}
@@ -1186,16 +1280,20 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     isOpen={isClassModalOpen}
                     onClose={() => setIsClassModalOpen(false)}
                     currentClassId={currentClassId}
-                    onSelectClass={(classId) => {
-                        setCurrentClassId(classId);
-                        if (!classId) {
-                            setCurrentClassName('全部學生');
-                        }
-                        // 切換班級時清除正在查看的用戶
-                        setViewingUser(null);
-                    }}
+                    onSelectClass={selectClass}
                     currentUser={currentUser}
                     onViewUserStudents={handleViewUserStudents}
+                    students={students}
+                />
+
+                {/* 把勾選的學生移到某一班 */}
+                <MoveClassModal
+                    isOpen={isMoveClassOpen}
+                    onClose={() => setIsMoveClassOpen(false)}
+                    students={visibleSelected}
+                    classes={myClasses}
+                    counts={classCounts}
+                    onMove={(cls) => handleMoveToClass(visibleSelected.map(s => s.id), cls)}
                 />
 
                 {/* 歷史記錄 Modal */}
@@ -1226,7 +1324,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     initialFile={importFile}
                     students={displayStudents}
                     onImport={viewingUser ? null : handleImportStudents}
-                    currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
+                    currentClassName={listName}
                 />
 
                 {/* 列印與 PDF 匯出 */}
@@ -1234,7 +1332,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     isOpen={isPrintModalOpen}
                     onClose={() => setIsPrintModalOpen(false)}
                     students={displayStudents}
-                    currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
+                    currentClassName={listName}
                 />
 
                 {/* 班級統計儀表板 */}
@@ -1242,7 +1340,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     isOpen={isDashboardOpen}
                     onClose={() => setIsDashboardOpen(false)}
                     students={displayStudents}
-                    currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
+                    currentClassName={listName}
                 />
 
                 {/* 使用量儀表板（API 配額 / 30 天趨勢 / admin 全校排行）*/}
@@ -1257,7 +1355,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     isOpen={isSemesterReportOpen}
                     onClose={() => setIsSemesterReportOpen(false)}
                     students={displayStudents}
-                    currentClassName={viewingUser ? `${viewingUser.displayName} 的學生` : currentClassName}
+                    currentClassName={listName}
                     currentUser={currentUser}
                 />
             </Suspense>
@@ -1309,6 +1407,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         setNumberCount={setNumberCount}
                         onGenerateStudents={handleGenerateStudents}
                         onGenerateNumbers={handleGenerateNumbers}
+                        targetClassName={isRealClass && hasManyClasses && !viewingUser ? currentClassName : ''}
                         onClearInput={() => setRawInput('')}
                         onImportFile={openImportWith}
                         parsedNames={parsedNames}
@@ -1317,11 +1416,12 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     />
 
                     <GeneratePanel
-                        students={filteredStudents}
+                        students={displayStudents}
                         selectedIds={visibleSelectedIds}
                         isGenerating={isGenerating}
                         extraSettings={extraSettings}
-                        setExtraSettings={setExtraSettings}
+                        onChangeSettings={changeWritingPrefs}
+                        resetLabel={!currentClassId && hasManyClasses ? '刪除全部' : '刪除全班'}
                         onGenerateSelected={viewingUser ? () => { } : () => requestBatchGenerate(true)}
                         onGenerateAll={viewingUser ? () => { } : () => requestBatchGenerate(false)}
                         onDownload={handleDownload}
@@ -1384,7 +1484,7 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                             setSearchQuery={setSearchQuery}
                             filters={searchFilters}
                             setFilters={setSearchFilters}
-                            totalCount={students.length}
+                            totalCount={displayStudents.length}
                             filteredCount={filteredStudents.length}
                         />
                     )}
@@ -1396,6 +1496,14 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         isGenerating={isGenerating}
                     />
 
+                    {/* 還有學生沒分班 */}
+                    {isRealClass && !viewingUser && classStudents.length > 0 && unassignedStudents.length > 0 && (
+                        <div className="mb-3 b-ink r-btn px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2" style={{ background: 'var(--lav-soft)' }}>
+                            <span className="text-ui-md font-bold">還有 {unassignedStudents.length} 位學生沒分班</span>
+                            <Btn size="sm" onClick={() => selectClass(UNASSIGNED)}>看這些學生</Btn>
+                        </div>
+                    )}
+
                     {/* 學生表格/卡片 */}
                     <div data-guide="student-list">
                     <StudentTable
@@ -1405,6 +1513,14 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                         isFiltering={isFiltering}
                         onClearFilters={clearFilters}
                         isLoadFailed={isLoadFailed && !viewingUser}
+                        emptyClass={currentClassId && !viewingUser && students.length > 0 ? {
+                            id: currentClassId,
+                            name: currentClassName,
+                            unassignedCount: unassignedStudents.length,
+                            onFill: () => handleMoveToClass(unassignedStudents.map(s => s.id), { id: currentClassId, name: currentClassName }),
+                            onPick: () => selectClass(UNASSIGNED),
+                            onShowAll: () => selectClass(null),
+                        } : null}
                         focusedStudentId={viewingUser ? viewingFocusedStudentId : focusedStudentId}
                         isGenerating={isGenerating}
                         isGeneratingSingle={isGeneratingSingle}
@@ -1441,6 +1557,17 @@ const App = ({ currentUser, onLogout, isAdmin }) => {
                     userId={currentUser?.uid}
                 />
             </div>
+
+            {/* 勾選後的動作列：捲到哪裡都按得到 */}
+            {!viewingUser && !isGenerating && visibleSelected.length > 0 && (
+                <SelectionBar
+                    count={visibleSelected.length}
+                    onGenerate={() => requestBatchGenerate(true)}
+                    onMove={hasManyClasses ? () => setIsMoveClassOpen(true) : null}
+                    onDelete={handleDeleteSelected}
+                    onClear={clearSelection}
+                />
+            )}
 
             {/* 頁尾 */}
             <Footer />

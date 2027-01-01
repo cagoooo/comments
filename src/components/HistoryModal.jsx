@@ -151,7 +151,7 @@ const HistoryModal = ({ isOpen, onClose, student, onRestore }) => {
                                     <button
                                         type="button"
                                         onClick={() => setConfirmingId(item.id)}
-                                        className="b-soft r-btn h-9 w-9 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
+                                        className="b-soft r-btn h-9 w-9 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral-ink)] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-soft"
                                         aria-label="刪除此版本"
                                         title="刪除此版本"
                                     >

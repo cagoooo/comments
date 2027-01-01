@@ -311,7 +311,7 @@ const ImportExportModal = ({
                                     />
 
                                     {isProcessing ? (
-                                        <Loader2 size={40} strokeWidth={1.5} className="mx-auto text-[var(--coral)] animate-spin mb-3" />
+                                        <Loader2 size={40} strokeWidth={1.5} className="mx-auto text-[var(--coral-ink)] animate-spin mb-3" />
                                     ) : (
                                         <Upload size={40} strokeWidth={1.5} className="mx-auto text-[var(--ink-soft)] mb-3" />
                                     )}
@@ -416,7 +416,7 @@ const ImportExportModal = ({
                                             <div key={key} className="flex items-center gap-3">
                                                 <span className="w-16 font-bold text-ui-sm text-[var(--ink)]">
                                                     {label}
-                                                    {required && <span style={{ color: 'var(--coral)' }}>*</span>}
+                                                    {required && <span style={{ color: 'var(--coral-ink)' }}>*</span>}
                                                 </span>
                                                 <select
                                                     value={columnMapping[key] ?? -1}
@@ -435,7 +435,7 @@ const ImportExportModal = ({
                                                     ))}
                                                 </select>
                                                 {columnMapping[key] >= 0 && (
-                                                    <Check size={18} strokeWidth={2} style={{ color: 'var(--mint)' }} className="shrink-0" />
+                                                    <Check size={18} strokeWidth={2} style={{ color: 'var(--mint-ink)' }} className="shrink-0" />
                                                 )}
                                             </div>
                                         ))}

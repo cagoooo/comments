@@ -271,7 +271,7 @@ const LoginPage = ({ onLogin }) => {
                                     role="alert"
                                 >
                                     <div className="flex items-start gap-2 mb-2.5">
-                                        <AlertTriangle size={20} strokeWidth={1.8} className="shrink-0 mt-0.5" style={{ color: 'var(--coral)' }} />
+                                        <AlertTriangle size={20} strokeWidth={1.8} className="shrink-0 mt-0.5" style={{ color: 'var(--coral-ink)' }} />
                                         <div>
                                             <p className="font-bold text-ui-lg lg:text-[1.125rem] text-[var(--ink)]">
                                                 偵測到您使用 App 內建瀏覽器
@@ -338,7 +338,7 @@ const LoginPage = ({ onLogin }) => {
                                         >
                                             {error === 'popup-blocked' ? (
                                                 <>
-                                                    <p className="font-bold text-ui-lg mb-2" style={{ color: 'var(--coral)' }}>
+                                                    <p className="font-bold text-ui-lg mb-2" style={{ color: 'var(--coral-ink)' }}>
                                                         ⚠️ Google 登入彈出視窗被阻擋
                                                     </p>
                                                     <p className="text-ui-md text-[var(--ink-soft)] mb-2">
@@ -356,7 +356,7 @@ const LoginPage = ({ onLogin }) => {
                                                     </button>
                                                 </>
                                             ) : (
-                                                <p className="text-ui-lg font-bold" style={{ color: 'var(--coral)' }}>⚠️ {error}</p>
+                                                <p className="text-ui-lg font-bold" style={{ color: 'var(--coral-ink)' }}>⚠️ {error}</p>
                                             )}
                                         </div>
                                     )}

@@ -211,7 +211,7 @@ const BarTeachers = ({ teachers }) => {
                                 <div className="b-ink r-btn sh-btn px-3 py-2 text-ui-xs" style={{ background: 'var(--paper)' }}>
                                     <div className="font-black text-[var(--ink)]">{p.fullName}</div>
                                     {p.role === 'admin' && (
-                                        <div className="text-ui-xs text-[var(--coral)] font-bold uppercase">Admin</div>
+                                        <div className="text-ui-xs text-[var(--coral-ink)] font-bold uppercase">Admin</div>
                                     )}
                                     <div className="font-mono mt-1">
                                         <span className="text-[var(--ink-soft)]">本月呼叫</span>

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     List, Heart, BarChart3, BookOpen, MoreHorizontal,
     Shield, FileSpreadsheet, Printer, Settings, School, X, Activity, FileText,
 } from 'lucide-react';
+import { useModalLayer } from '../hooks/useModalLayer';
 
 /**
  * 行動裝置底部 Tab Bar — 僅在 < md (768px) 顯示
@@ -37,6 +38,9 @@ const MobileTabBar = ({
     }, [isSidebarOpen]);
 
     const closeAll = () => setIsMoreOpen(false);
+
+    const sheetRef = useRef(null);
+    useModalLayer(sheetRef, isMoreOpen, closeAll);
 
     const handleStudents = () => {
         closeAll();
@@ -82,7 +86,9 @@ const MobileTabBar = ({
                         aria-hidden="true"
                     />
                     <div
-                        className="fixed inset-x-0 bottom-0 z-50 md:hidden max-h-[92dvh] overflow-y-auto overscroll-contain p-3 pb-3 bg-[var(--paper)] b-ink border-x-2 border-b-0 border-t-2 rounded-t-[24px] sh-card"
+                        ref={sheetRef}
+                        tabIndex={-1}
+                        className="fixed inset-x-0 bottom-0 z-50 md:hidden max-h-[92dvh] overflow-y-auto overscroll-contain outline-none p-3 pb-3 bg-[var(--paper)] b-ink border-x-2 border-b-0 border-t-2 rounded-t-[24px] sh-card"
                         role="dialog"
                         aria-modal="true"
                         aria-label="更多功能"
@@ -215,7 +221,7 @@ const TabButton = ({ Icon, label, active, badge, pulse, onClick, guide, guideWhe
         {!!badge && (
             <span
                 className="absolute -top-1.5 right-0 min-w-[1rem] h-[1rem] px-1 b-ink rounded-full text-ui-xs font-mono font-bold flex items-center justify-center"
-                style={{ background: 'var(--coral)', color: 'white' }}
+                style={{ background: 'var(--coral)' }}
             >
                 {typeof badge === 'string' ? badge : (badge > 9 ? '9+' : badge)}
             </span>

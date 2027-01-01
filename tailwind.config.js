@@ -42,6 +42,12 @@ export default {
                     soft: 'var(--peach-soft)',
                 },
             },
+            // 鍵盤焦點框：各元件寫的 ring-honey-soft／ring-coral-soft 在米色底上看不到，統一換成深色
+            ringColor: {
+                'honey-soft': 'var(--focus)',
+                'coral-soft': 'var(--focus)',
+            },
+            ringWidth: { 2: '3px' },
             // 介面文字五級（rem，跟著 index.css 的根字級在大螢幕放大），不要再寫死 px 小字
             fontSize: {
                 'ui-xs': '0.875rem',

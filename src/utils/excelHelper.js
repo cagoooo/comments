@@ -65,6 +65,9 @@ export const studentsToExcel = (students, options = {}) => {
 
     // 標題列
     const headers = [];
+    // 好幾班一起匯出時，最前面加一欄班級
+    const hasClass = students.some((student) => student.className);
+    if (hasClass) headers.push('班級');
     if (includeNumber) headers.push('座號');
     if (includeName) headers.push('姓名');
     if (includeTraits) headers.push('特質標籤');
@@ -75,6 +78,7 @@ export const studentsToExcel = (students, options = {}) => {
     // 資料列
     students.forEach((student, index) => {
         const row = [];
+        if (hasClass) row.push(student.className || '');
         if (includeNumber) row.push(student.number || index + 1);
         if (includeName) row.push(student.name || '');
         if (includeTraits) row.push((student.selectedTags || []).join('、'));
@@ -88,6 +92,7 @@ export const studentsToExcel = (students, options = {}) => {
 
     // 設定欄寬
     worksheet['!cols'] = [
+        ...(hasClass ? [{ wch: 12 }] : []), // 班級
         { wch: 6 },   // 座號
         { wch: 10 },  // 姓名
         { wch: 30 },  // 特質

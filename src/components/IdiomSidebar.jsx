@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { X, Search, Star, ChevronDown, Sparkles, Check } from 'lucide-react';
 import { IDIOM_CATEGORIES } from '../data/idiomData';
 import { Chip } from './atoms';
+import { useModalLayer } from '../hooks/useModalLayer';
 
 /**
  * 把 15 個既有成語分類映射到 5 個 token 色（語義 mapping）：
@@ -38,6 +39,8 @@ const IdiomSidebar = ({
     userId,
 }) => {
     const [searchQuery, setSearchQuery] = useState('');
+    const panelRef = useRef(null);
+    useModalLayer(panelRef, isOpen, onClose);
 
     // localStorage usage tracking（依帳號隔離）
     const storageKey = userId ? `idiom_usage_${userId}` : 'idiom_usage';
@@ -116,8 +119,11 @@ const IdiomSidebar = ({
 
             {/* Sidebar / BottomSheet */}
             <aside
+                ref={panelRef}
+                tabIndex={-1}
+                inert={isOpen ? undefined : ''} // 收起來時按 Tab 不要跑進去
                 className={[
-                    'fixed z-50 bg-[var(--paper)] flex flex-col transition-transform duration-200 ease-out',
+                    'fixed z-50 outline-none bg-[var(--paper)] flex flex-col transition-transform duration-200 ease-out',
                     // mobile: bottom sheet
                     'inset-x-0 bottom-0 max-h-[85vh] rounded-t-[24px] border-t-2 border-x-2 border-[var(--ink)]',
                     // desktop ≥ sm: right sidebar
@@ -199,7 +205,7 @@ const IdiomSidebar = ({
                             <button
                                 type="button"
                                 onClick={() => setSearchQuery('')}
-                                className="text-[var(--ink-soft)] hover:text-[var(--coral)] shrink-0"
+                                className="text-[var(--ink-soft)] hover:text-[var(--coral-ink)] shrink-0"
                                 aria-label="清除搜尋"
                             >
                                 <X size={16} strokeWidth={2.2} />
@@ -251,7 +257,7 @@ const IdiomSidebar = ({
                                 <button
                                     type="button"
                                     onClick={() => onToggleCategory(cat)}
-                                    className="w-full px-3.5 h-11 flex items-center gap-3 hover:bg-[var(--paper-2)]/60 transition focus-visible:outline-none focus-visible:bg-[var(--honey-soft)]"
+                                    className="w-full px-3.5 h-11 flex items-center gap-3 hover:bg-[var(--paper-2)]/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-honey-soft"
                                     aria-expanded={isOpen}
                                     aria-controls={`idiom-cat-${cat}`}
                                 >

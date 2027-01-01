@@ -156,7 +156,7 @@ const PWAUpdatePrompt = () => {
 
     return (
         <div
-            className="fixed left-1/2 -translate-x-1/2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-6 z-[60] w-[calc(100%-1.5rem)] max-w-[32.5rem] pointer-events-none"
+            className="fixed left-1/2 -translate-x-1/2 bottom-[calc(60px+env(safe-area-inset-bottom)+var(--dock,0px))] md:bottom-[calc(1.5rem+var(--dock,0px))] z-[60] w-[calc(100%-1.5rem)] max-w-[32.5rem] pointer-events-none"
             role="status"
             aria-live="polite"
         >
@@ -236,7 +236,7 @@ const PWAUpdatePrompt = () => {
                 </div>
             ) : (
                 <div className="pointer-events-auto b-ink sh-card r-card bg-[var(--paper)] px-4 py-3 flex items-center gap-2.5 text-ui-lg font-bold text-[var(--ink)]">
-                    <WifiOff size={17} strokeWidth={2} style={{ color: 'var(--mint)' }} aria-hidden="true" />
+                    <WifiOff size={17} strokeWidth={2} style={{ color: 'var(--mint-ink)' }} aria-hidden="true" />
                     已可離線使用 ✓
                 </div>
             )}

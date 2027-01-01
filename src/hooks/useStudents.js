@@ -101,14 +101,16 @@ export const useStudents = (userId) => {
         }))));
     }, [queue]);
 
-    // 匯入學生（Excel）。先寫入新資料、成功後才刪舊的：中途失敗原本名單還在
-    const importStudents = useCallback(async (incoming, mode) => {
-        const oldIds = latest.current.map(s => s.id);
+    /**
+     * 匯入學生（Excel），replaceIds 是要被換掉的舊學生
+     * 先寫入新資料、成功後才刪舊的：中途失敗原本名單還在
+     */
+    const importStudents = useCallback(async (incoming, replaceIds = []) => {
         await addStudents(incoming);
 
-        if (mode === 'replace' && oldIds.length > 0) {
-            queue.drop(oldIds);
-            await queue.run(() => studentService.deleteBatch(oldIds));
+        if (replaceIds.length > 0) {
+            queue.drop(replaceIds);
+            await queue.run(() => studentService.deleteBatch(replaceIds));
             setSelectedIds(new Set());
         }
     }, [addStudents, queue]);
@@ -124,6 +126,11 @@ export const useStudents = (userId) => {
     }, [saveFields]);
 
     const syncComment = useCallback((id, comment) => saveFields(id, { comment }, { now: true }), [saveFields]);
+
+    /** 把學生移到某一班 */
+    const moveToClass = useCallback((ids, classId) => {
+        ids.forEach(id => saveFields(id, { classId }, { now: true }));
+    }, [saveFields]);
 
     // 刪除學生：先從畫面拿掉，雲端沒刪成功就放回來。回傳有沒有成功
     const removeStudents = useCallback(async (ids, job) => {
@@ -175,6 +182,8 @@ export const useStudents = (userId) => {
         setSelectedIds(prev => toggleIds(prev, ids));
     }, []);
 
+    const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
+
     // 加入標籤到指定學生
     const addTagToStudents = useCallback((targetIds, idiom) => {
         latest.current
@@ -203,11 +212,13 @@ export const useStudents = (userId) => {
         addStudents,
         importStudents,
         updateStudent,
+        moveToClass,
         deleteStudent,
         deleteStudents,
         resetStudents,
         toggleSelection,
         toggleAllSelection,
+        clearSelection,
         addTagToStudents,
         removeTag,
         syncComment

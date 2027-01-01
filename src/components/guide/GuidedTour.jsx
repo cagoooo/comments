@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { findGuideTarget, headerOffset, scrollToTarget } from '../../utils/guide';
+import { useModalLayer } from '../../hooks/useModalLayer';
 
 const PAD = 8;
 const GAP = 14;
@@ -18,6 +19,7 @@ const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) =
     const [cardStyle, setCardStyle] = useState({ visibility: 'hidden' });
     const cardRef = useRef(null);
     const primaryRef = useRef(null);
+    useModalLayer(cardRef, true, onSkip);
 
     const step = steps[index];
     const isLast = index === steps.length - 1;
@@ -115,13 +117,12 @@ const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) =
 
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key === 'Escape') onSkip();
             if (e.key === 'ArrowRight') next();
             if (e.key === 'ArrowLeft') prev();
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [next, prev, onSkip]);
+    }, [next, prev]);
 
     return (
         <div className="fixed inset-0 z-[110]">
@@ -135,6 +136,7 @@ const GuidedTour = ({ steps, onFinish, onSkip, finishLabel = '開始使用' }) =
 
             <div
                 ref={cardRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="guide-tour-title"

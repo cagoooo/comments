@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
     School, ChevronDown, Shield, Heart, FileSpreadsheet, Printer,
     BarChart3, Settings, BookOpen, X, MoreVertical, LogOut, Activity,
@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Btn, BeeMascot } from './atoms';
 import { getAcademicTerm } from '../utils/academicTerm';
+import { useModalLayer } from '../hooks/useModalLayer';
 
 /**
  * NavBtn — Header 內用的彩色動作按鈕（含 badge 槽位）。
@@ -67,6 +68,10 @@ const Header = ({
 }) => {
     const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const moreMenuRef = useRef(null);
+    const userMenuRef = useRef(null);
+    useModalLayer(moreMenuRef, isMoreMenuOpen, () => setIsMoreMenuOpen(false));
+    useModalLayer(userMenuRef, isUserMenuOpen, () => setIsUserMenuOpen(false));
 
     // MoreMenu 項目分組：
     //   - alwaysItems: 在 md+ 全部尺寸都顯示（lg+ 主列無對應按鈕的進階功能）
@@ -111,8 +116,8 @@ const Header = ({
                         <div className="flex items-center gap-1.5 sm:gap-2 text-ui-xs sm:text-ui-sm min-w-0">
                             <button
                                 onClick={onOpenClasses}
-                                className="relative after:content-[''] after:absolute after:-inset-x-1 after:-top-1 after:-bottom-3 inline-flex items-center gap-1 h-7 min-h-0 min-w-0 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] focus-visible:outline-none focus-visible:text-[var(--ink)]"
-                                aria-label="選擇班級"
+                                className="relative after:content-[''] after:absolute after:-inset-x-1 after:-top-1 after:-bottom-3 inline-flex items-center gap-1 h-7 min-h-0 min-w-0 text-[var(--ink-soft)] font-bold hover:text-[var(--ink)] r-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey-soft"
+                                aria-label={`選擇班級，目前是${currentClassName}`}
                             >
                                 <School size={15} strokeWidth={1.8} className="shrink-0" />
                                 <span className="truncate max-w-[6.875rem] sm:max-w-[11.25rem] lg:max-w-none">
@@ -242,7 +247,7 @@ const Header = ({
                                     className="fixed inset-0 z-40"
                                     onClick={() => setIsMoreMenuOpen(false)}
                                 />
-                                <div className="absolute right-0 top-full mt-2 bg-white b-ink sh-card r-card py-2 w-56 z-50">
+                                <div ref={moreMenuRef} tabIndex={-1} className="absolute right-0 top-full mt-2 outline-none bg-white b-ink sh-card r-card py-2 w-56 z-50">
                                     {/* 只在 md~lg 渲染：lg+ 已有對應的主列按鈕 */}
                                     <div className="lg:hidden">
                                         {moreMenuTabletOnlyItems.map((item) => (
@@ -365,8 +370,10 @@ const Header = ({
                                     onClick={() => setIsUserMenuOpen(false)}
                                 />
                                 <div
+                                    ref={userMenuRef}
+                                    tabIndex={-1}
                                     role="menu"
-                                    className="absolute right-0 top-full mt-2 bg-white b-ink sh-card r-card p-3 w-60 sm:w-64 z-50"
+                                    className="absolute right-0 top-full mt-2 outline-none bg-white b-ink sh-card r-card p-3 w-60 sm:w-64 z-50"
                                 >
                                     {/* 使用者基本資訊 */}
                                     <div className="text-ui-base font-black text-[var(--ink)] truncate">
@@ -387,15 +394,15 @@ const Header = ({
                                     {/* 管理員角色標識 */}
                                     {isAdmin && (
                                         <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-ui-xs flex items-center gap-1.5">
-                                            <Shield size={15} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
-                                            <span className="font-bold" style={{ color: 'var(--coral)' }}>系統管理員</span>
+                                            <Shield size={15} strokeWidth={1.8} style={{ color: 'var(--coral-ink)' }} />
+                                            <span className="font-bold" style={{ color: 'var(--coral-ink)' }}>系統管理員</span>
                                         </div>
                                     )}
 
                                     {/* 班級資訊 */}
                                     {currentUser?.assignedClassNames && currentUser.assignedClassNames.length > 0 && (
                                         <div className="mt-2 pt-2 border-t border-dashed border-[var(--line-soft)] text-ui-xs flex items-start gap-1.5">
-                                            <School size={15} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--sky)' }} />
+                                            <School size={15} strokeWidth={1.8} className="mt-0.5 shrink-0" style={{ color: 'var(--sky-ink)' }} />
                                             <span className="font-bold text-[var(--ink)]">
                                                 {currentUser.assignedClassNames.join('、')}
                                             </span>

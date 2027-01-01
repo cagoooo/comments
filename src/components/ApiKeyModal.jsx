@@ -318,7 +318,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
             <div className="px-5 sm:px-7 py-4 sm:py-5 space-y-4">
                 {isLoading ? (
                     <div className="flex items-center justify-center py-8">
-                        <Loader2 size={24} className="animate-spin text-[var(--honey)]" strokeWidth={1.8} />
+                        <Loader2 size={24} className="animate-spin text-[var(--honey-ink)]" strokeWidth={1.8} />
                     </div>
                 ) : (
                     <>
@@ -349,7 +349,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                 <div className="flex items-center gap-2 text-ui-lg font-bold flex-wrap">
                                     {savedKey ? (
                                         <>
-                                            <CheckCircle size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                                            <CheckCircle size={18} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} />
                                             <span>已設定</span>
                                             <span className="font-mono text-ui-base text-[var(--ink-soft)]">
                                                 ({maskKey(savedKey)})
@@ -357,7 +357,7 @@ const ApiKeyModal = ({ isOpen, onClose, currentUser }) => {
                                         </>
                                     ) : (
                                         <>
-                                            <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                                            <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral-ink)' }} />
                                             <span>尚未設定 API Key</span>
                                         </>
                                     )}

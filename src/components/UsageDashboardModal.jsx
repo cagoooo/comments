@@ -175,7 +175,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {error && (
                     <Card className="p-4" style={{ background: 'var(--coral-soft)' }}>
                         <div className="flex items-start gap-3">
-                            <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} className="mt-0.5 shrink-0" />
+                            <AlertCircle size={18} strokeWidth={1.8} style={{ color: 'var(--coral-ink)' }} className="mt-0.5 shrink-0" />
                             <div className="min-w-0">
                                 <div className="font-black text-ui-base text-[var(--ink)]">載入失敗</div>
                                 <div className="text-ui-sm text-[var(--ink-soft)] mt-0.5 break-all">{error}</div>
@@ -203,7 +203,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {quota && stats && (
                     <Card className="p-4 sm:p-5">
                         <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                            <Gauge size={18} strokeWidth={1.8} style={{ color: 'var(--honey)' }} />
+                            <Gauge size={18} strokeWidth={1.8} style={{ color: 'var(--honey-ink)' }} />
                             配額狀況
                             {quota.isAdmin && (
                                 <Chip color="coral" size="sm" soft>管理員</Chip>
@@ -272,7 +272,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {history && stats && (
                     <Card className="p-4 sm:p-5">
                         <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                            <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />
+                            <TrendingUp size={18} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} />
                             過去 30 天趨勢
                             <span className="text-ui-xs font-mono text-[var(--ink-soft)] ml-1">
                                 · 共 {history.totals.apiCalls} 次呼叫
@@ -365,7 +365,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                 {isAdmin && adminData && (
                     <Card className="p-4 sm:p-5" style={{ background: 'var(--coral-soft)' }}>
                         <h4 className="font-black text-ui-md flex items-center gap-2 mb-3">
-                            <Users size={18} strokeWidth={1.8} style={{ color: 'var(--coral)' }} />
+                            <Users size={18} strokeWidth={1.8} style={{ color: 'var(--coral-ink)' }} />
                             管理員視角 · 本月教師排行
                             <span className="text-ui-xs font-mono text-[var(--ink-soft)] ml-1">
                                 · {adminData.yearMonth}
@@ -443,7 +443,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                                 {hint.tip}
                                                             </div>
                                                         </div>
-                                                        <span className="font-mono font-black text-ui-base shrink-0" style={{ color: 'var(--coral)' }}>
+                                                        <span className="font-mono font-black text-ui-base shrink-0" style={{ color: 'var(--coral-ink)' }}>
                                                             ×{count}
                                                         </span>
                                                     </li>
@@ -455,7 +455,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                             本月失敗皆為未記錄錯誤代碼的舊版紀錄（共 {totalErrors} 次）
                                         </div>
                                     ) : (
-                                        <div className="text-ui-sm font-bold" style={{ color: 'var(--mint)' }}>
+                                        <div className="text-ui-sm font-bold" style={{ color: 'var(--mint-ink)' }}>
                                             ✅ 本月零錯誤紀錄，系統運作順暢
                                         </div>
                                     )}
@@ -489,7 +489,7 @@ const UsageDashboardModal = ({ isOpen, onClose, isAdmin }) => {
                                                         <td className="py-1.5 pr-2">
                                                             <div className="font-bold">
                                                                 {t.displayName}
-                                                                {t.monthlySuccess === 0 && <span className="ml-1 text-ui-xs text-[var(--coral)]">🆘 從沒成功</span>}
+                                                                {t.monthlySuccess === 0 && <span className="ml-1 text-ui-xs text-[var(--coral-ink)]">🆘 從沒成功</span>}
                                                             </div>
                                                             {t.schoolName && (
                                                                 <div className="text-ui-xs text-[var(--ink-soft)] mt-0.5">

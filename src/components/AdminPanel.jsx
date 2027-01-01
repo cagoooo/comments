@@ -373,7 +373,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                             <UserSection
                                 title="待審核"
                                 count={pendingReviewUsers.length}
-                                icon={<Clock size={18} strokeWidth={1.8} style={{ color: 'var(--peach)' }} />}
+                                icon={<Clock size={18} strokeWidth={1.8} style={{ color: 'var(--peach-ink)' }} />}
                                 color="peach"
                             >
                                 {pendingReviewUsers.map(u => (
@@ -397,7 +397,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                             <UserSection
                                 title="待填資料"
                                 count={pendingInfoUsers.length}
-                                icon={<FileText size={18} strokeWidth={1.8} style={{ color: 'var(--lav)' }} />}
+                                icon={<FileText size={18} strokeWidth={1.8} style={{ color: 'var(--lav-ink)' }} />}
                                 color="lav"
                             >
                                 {pendingInfoUsers.map(u => (
@@ -420,7 +420,7 @@ const AdminPanel = ({ isOpen, onClose, currentUser }) => {
                         <UserSection
                             title="已審核使用者"
                             count={approvedUsers.length}
-                            icon={<Users size={18} strokeWidth={1.8} style={{ color: 'var(--mint)' }} />}
+                            icon={<Users size={18} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} />}
                             color="mint"
                         >
                             {approvedUsers.map(u => (
@@ -505,7 +505,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                         </div>
                         <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
                         {assignedClassNames && (
-                            <div className="text-ui-xs text-[var(--sky)] flex items-center gap-1 mt-0.5">
+                            <div className="text-ui-xs text-[var(--sky-ink)] flex items-center gap-1 mt-0.5">
                                 <School size={14} strokeWidth={1.8} />
                                 <span className="truncate">{assignedClassNames}</span>
                             </div>
@@ -516,7 +516,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                 {/* 申請資訊（待審核才顯示） */}
                 {showApplication && (user.requestedSchoolId || user.requestedSchoolName || user.requestedClasses?.length > 0) && (
                     <div className="b-soft r-btn p-2 text-ui-xs flex-shrink-0" style={{ background: 'var(--sky-soft)' }}>
-                        <div className="font-bold text-[var(--sky)] mb-1 inline-flex items-center gap-1">
+                        <div className="font-bold text-[var(--sky-ink)] mb-1 inline-flex items-center gap-1">
                             <FileText size={14} strokeWidth={1.8} /> 申請資訊
                         </div>
                         {user.requestedSchoolName && (
@@ -570,7 +570,7 @@ const UserRow = ({ user, onEdit, onReject, onDelete, onViewStudents, classes, sc
                                 <button
                                     type="button"
                                     onClick={() => onDelete(user.id)}
-                                    className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral)] btn-press"
+                                    className="b-soft r-btn h-8 w-8 bg-white inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--coral-ink)] btn-press"
                                     title="刪除申請"
                                     aria-label="刪除申請"
                                 >
@@ -646,7 +646,7 @@ const SharedApiKeyPanel = ({
                     </div>
                 </div>
                 {sharedConfig?.sharedApiKey && (
-                    <p className="text-ui-xs text-[var(--mint)] mt-2 font-mono">
+                    <p className="text-ui-xs text-[var(--mint-ink)] mt-2 font-mono">
                         ✓ 已設定：{maskApiKey(sharedConfig.sharedApiKey)}
                     </p>
                 )}
@@ -718,7 +718,7 @@ const SharedApiKeyPanel = ({
                                         })()}
                                     </div>
                                     {authorized && (
-                                        <Gift size={17} strokeWidth={1.8} style={{ color: 'var(--mint)' }} className="flex-shrink-0" />
+                                        <Gift size={17} strokeWidth={1.8} style={{ color: 'var(--mint-ink)' }} className="flex-shrink-0" />
                                     )}
                                 </div>
                             );
@@ -780,7 +780,7 @@ const EditUserPanel = ({
             {/* 申請資訊 */}
             {(user.requestedSchoolId || user.requestedSchoolName || user.requestedClasses?.length > 0) && (
                 <Card className="p-4 b-dash" style={{ background: 'var(--sky-soft)' }}>
-                    <h4 className="font-bold text-[var(--sky)] mb-2 flex items-center gap-2 text-ui-base uppercase tracking-wider">
+                    <h4 className="font-bold text-[var(--sky-ink)] mb-2 flex items-center gap-2 text-ui-base uppercase tracking-wider">
                         <FileText size={17} strokeWidth={1.8} />
                         用戶申請資訊
                     </h4>
@@ -935,12 +935,12 @@ const ViewStudents = ({
                 )}
                 <div className="min-w-0 flex-1">
                     <div className="font-bold text-ui-base flex items-center gap-2">
-                        <Eye size={17} strokeWidth={1.8} style={{ color: 'var(--sky)' }} />
+                        <Eye size={17} strokeWidth={1.8} style={{ color: 'var(--sky-ink)' }} />
                         正在查看：{user.displayName}
                     </div>
                     <div className="text-ui-xs text-[var(--ink-soft)] truncate font-mono">{user.email}</div>
                 </div>
-                <div className="text-ui-sm font-mono font-bold text-[var(--sky)]">
+                <div className="text-ui-sm font-mono font-bold text-[var(--sky-ink)]">
                     共 {students.length} 位
                 </div>
             </div>
@@ -948,7 +948,7 @@ const ViewStudents = ({
 
         {isLoadingStudents ? (
             <div className="flex items-center justify-center py-10">
-                <Loader2 size={28} className="animate-spin text-[var(--sky)]" strokeWidth={1.8} />
+                <Loader2 size={28} className="animate-spin text-[var(--sky-ink)]" strokeWidth={1.8} />
             </div>
         ) : students.length === 0 ? (
             <div className="text-center py-10 text-[var(--ink-soft)]">
@@ -965,7 +965,7 @@ const ViewStudents = ({
                         {editingStudent?.id === s.id ? (
                             <div className="p-4 space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="font-bold text-[var(--mint)] flex items-center gap-2 text-ui-base">
+                                    <h4 className="font-bold text-[var(--mint-ink)] flex items-center gap-2 text-ui-base">
                                         <Edit3 size={17} strokeWidth={1.8} />
                                         編輯學生資料
                                     </h4>

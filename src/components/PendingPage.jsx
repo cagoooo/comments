@@ -270,7 +270,7 @@ const PendingPage = ({ user, onLogout, schools = [], onSubmitApplication, needsI
                                 />
                             </div>
                             {customSchoolName.trim() && (
-                                <div className="flex items-center gap-2 text-ui-sm" style={{ color: 'var(--mint)' }}>
+                                <div className="flex items-center gap-2 text-ui-sm" style={{ color: 'var(--mint-ink)' }}>
                                     <Check size={17} strokeWidth={2} />
                                     <span>將申請：{customCity} {customSchoolName.trim()}</span>
                                 </div>

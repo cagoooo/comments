@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useModalLayer } from '../../hooks/useModalLayer';
 
 /**
  * 共用 Modal 外殼 — 紙感卡片 + 紙膠帶 + eyebrow + wave underline 標題
@@ -53,15 +54,8 @@ const ModalShell = ({
 }) => {
     const dialogRef = useRef(null);
 
-    // ESC 關閉
-    useEffect(() => {
-        if (!open || !dismissOnEsc) return;
-        const handler = (e) => {
-            if (e.key === 'Escape') onClose?.();
-        };
-        document.addEventListener('keydown', handler);
-        return () => document.removeEventListener('keydown', handler);
-    }, [open, dismissOnEsc, onClose]);
+    // 焦點留在視窗裡、ESC 關閉、關閉後回到原本的按鈕
+    useModalLayer(dialogRef, open, dismissOnEsc ? onClose : undefined);
 
     // 鎖捲動
     useEffect(() => {
@@ -83,10 +77,11 @@ const ModalShell = ({
         >
             <div
                 ref={dialogRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={typeof title === 'string' ? title : 'Modal'}
-                className="bg-[var(--paper)] b-ink sh-card r-card relative flex flex-col"
+                className="bg-[var(--paper)] b-ink sh-card r-card relative flex flex-col outline-none"
                 style={{
                     width: '100%',
                     maxWidth: widthStyle,

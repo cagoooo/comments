@@ -143,7 +143,7 @@ const PrintModal = ({
                             </strong> 人
                         </p>
                         {studentsWithComments.length === 0 && (
-                            <p className="mt-2 text-ui-sm font-bold" style={{ color: 'var(--coral)' }}>
+                            <p className="mt-2 text-ui-sm font-bold" style={{ color: 'var(--coral-ink)' }}>
                                 ⚠️ 目前沒有任何學生有評語，請先生成評語後再匯出
                             </p>
                         )}
